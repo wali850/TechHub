@@ -149,7 +149,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ffd54f;border-color:#
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=x=>Number(x||0).toLocaleString("en-US");
-const BASE=location.origin+location.pathname.replace(/[^/]*$/,"");
+const BASE=(location.hostname.endsWith("github.io")||location.protocol==="file:")
+  ? "https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/"
+  : location.origin+location.pathname.replace(/[^/]*$/,"");
 let token=localStorage.getItem("hs_token")||"", D=null, view="dashboard", selPatient=null, portal=null, msg="";
 const ROLES={admin:"اډمین",doctor:"ډاکټر",reception:"رسیپشن",lab:"لابراتوار",ultrasound:"الټراساونډ",xray:"ایکسرې",ecg:"ECG",other:"نور معاینات",emergency:"ایمرجنسي",pharmacy_seller:"دواخانه — سیلر",pharmacy_purchase:"دواخانه — پرچیز",administration:"اداره"};
 const DEPTS=["lab","ultrasound","xray","ecg","other"];
@@ -221,10 +223,34 @@ setInterval(async()=>{ if(!D||!token) return;
 },20000);
 </script>
 <script>
+function showUpdateBanner(){
+  const u=window.APP_UPDATE||{}; if(!u.apkUrl) return;
+  const native=window.__hospitalAppVersion||(window.AndroidBridge&&window.AndroidBridge.appVersion?window.AndroidBridge.appVersion():"");
+  if(native&&u.apkVersionName&&native!==u.apkVersionName){
+    const d=document.createElement("div");
+    d.style.cssText="position:fixed;bottom:12px;left:12px;right:12px;z-index:999;background:linear-gradient(135deg,#0b6e6e,#0077c8);color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)";
+    d.innerHTML="🆕 نوی اپډیټ شته (بڼه "+esc(u.apkVersionName)+") — "+esc(u.changelog||"")+
+      ' <a href="'+esc(u.apkUrl)+'" style="background:#fff;color:#0a4d68;padding:8px 18px;border-radius:10px;text-decoration:none;display:inline-block;margin-top:8px">اوس یې نصب کړه</a>';
+    document.body.appendChild(d);
+  }
+}
 async function boot(){
   $("nav").style.display="none";
   try{
-    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[];
+    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[]; window.APP_UPDATE=st.appUpdate||{};
+    // Server update: if web UI version changed, reload fresh (no manual download).
+    try{ const lv=localStorage.getItem("hs_web_version");
+      if(st.appUpdate&&st.appUpdate.webVersion&&lv&&lv!==st.appUpdate.webVersion
+         &&!sessionStorage.getItem("hs_reloaded_"+st.appUpdate.webVersion)){
+        sessionStorage.setItem("hs_reloaded_"+st.appUpdate.webVersion,"1");
+        localStorage.setItem("hs_web_version",st.appUpdate.webVersion);
+        location.replace(location.pathname+"?v="+encodeURIComponent(st.appUpdate.webVersion));
+        return;
+      }
+      if(st.appUpdate&&st.appUpdate.webVersion)
+        localStorage.setItem("hs_web_version",st.appUpdate.webVersion);
+    }catch(e){}
+    showUpdateBanner();
     if(st.setupNeeded) return renderSetup();
     if(token){ try{ bridge(); await refresh(); return; }catch(e){ token=""; localStorage.removeItem("hs_token"); } }
     renderLogin();
