@@ -3334,12 +3334,14 @@ const _renderBest=render;
 render=function(){ _renderBest();
   if(view==="doctor"&&D&&!document.getElementById("pathwayCard")){
     const div=document.createElement("div"); div.className="card"; div.id="pathwayCard";
-    div.innerHTML=`<h3>🛤️ کلینیکي لارې (Clinical Pathways / Order Sets)</h3>
-    <p class="small">ناروغ پورته په نسخه کې وټاکئ، بیا لاره وټاکئ — معاینات په خپله ټاکل کېږي، ډاکټر یې تاییدوي.</p>
-    <div class="row"><select id="pw_key">${(D.pathways||[]).map(pw=>
-      `<option value="${pw.key}">${esc(pw.namePs)} — ${esc(pw.icd)}</option>`).join("")}</select>
-    <button onclick="applyPathwayUI()">لاره پلي کړه</button></div><div id="pwOut"></div>`;
+    div.innerHTML=`<h3>🛤️ کلینیکي لارې (Clinical Pathways / Order Sets) — ${(D.pathways||[]).length}</h3>
+    <p class="small">ناروغ پورته وټاکئ، ناروغي په سرچ پیدا کړئ — معاینات جلا ټاکل کېږي، درمل نسخې ته ځي، ډاکټر یې تاییدوي.</p>
+    <input id="pw_q" placeholder="🔎 ناروغي ولټوه: pneumonia, asthma, ولادت, MI, sepsis..."
+      oninput="filterPathways()" autocomplete="off" style="width:100%">
+    <div id="pw_list" style="max-height:320px;overflow:auto;margin-top:8px"></div>
+    <div id="pwOut"></div>`;
     document.getElementById("main").appendChild(div);
+    filterPathways();
   }
   if(view==="beds"&&D&&!document.getElementById("closedLoopCard")){
     const admitted=(D.admissions||[]).filter(a=>a.status==="admitted");
@@ -3364,18 +3366,42 @@ render=function(){ _renderBest();
     document.getElementById("main").appendChild(div);
   }
 };
-async function applyPathwayUI(){
+function filterPathways(){
+  const q=(($("pw_q")||{}).value||"").trim().toLowerCase();
+  const list=(D.pathways||[]).filter(pw=>!q||
+    (pw.namePs+" "+pw.icd+" "+(pw.dept||"")+" "+pw.key).toLowerCase().includes(q));
+  const box=$("pw_list"); if(!box) return;
+  box.innerHTML=list.length?list.map(pw=>`<div style="display:flex;gap:8px;align-items:center;
+    padding:8px 4px;border-bottom:1px solid #eef3f5">
+    <span style="flex:1;white-space:normal;overflow:visible"><b>${esc(pw.namePs)}</b>
+    <span class="pill">${esc(pw.dept||"")}</span><br><span class="small">${esc(pw.icd)} ·
+    ${(pw.tests||[]).length} معاینات · ${(pw.medicines||[]).length} درمل</span></span>
+    <button class="btn2" style="flex:0 0 auto" onclick="applyPathwayUI('${pw.key}')">پلي کړه</button></div>`).join("")
+    :"<p>ونه موندل شوه.</p>";
+}
+async function applyPathwayUI(key){
   try{ const patientId=Number(($("rx_patient")||{}).value||0);
     if(!patientId) throw new Error("لومړی پورته ناروغ وټاکئ.");
-    const r=await api("applyPathway",{patientId,pathwayKey:$("pw_key").value});
+    const r=await api("applyPathway",{patientId,pathwayKey:key});
     if($("rx_diag")) $("rx_diag").value=r.pathway.icd;
-    let n=0; document.querySelectorAll(".testchk").forEach(c=>{
-      if(r.catalogIds.includes(Number(c.value))){ c.checked=true; n++; } });
-    if(typeof updTotal==="function") updTotal();
-    $("pwOut").innerHTML=`<div class="ok">✅ ${esc(r.pathway.namePs)}: ${n} معاینات وټاکل شول
+    window.__selTests=window.__selTests||{};
+    r.catalogIds.forEach(id=>window.__selTests[id]=1);
+    if(typeof renderSelTests==="function") renderSelTests("doc");
+    const docPat=$("doc_patient"); if(docPat) docPat.value=String(patientId);
+    (r.pathway.medicines||[]).forEach(m=>{
+      const empty=[...document.querySelectorAll(".medrow")]
+        .find(row=>!row.querySelector(".m_name").value.trim());
+      const row=empty||(addMedRow(),document.querySelectorAll(".medrow")[document.querySelectorAll(".medrow").length-1]);
+      const parts=m.split(" — ");
+      row.querySelector(".m_name").value=parts[0]||m;
+      if(parts[1]) row.querySelector(".m_dose").value=parts[1];
+      if(parts[2]) row.querySelector(".m_dur").value=parts[2];
+    });
+    $("pwOut").innerHTML=`<div class="ok">✅ ${esc(r.pathway.namePs)}: ${r.catalogIds.length} معاینات جلا وټاکل شول
       (${r.tests.map(t=>esc(t.name)).join("، ")}).<br>
-      وړاندیز شوي درمل: ${(r.pathway.medicines||[]).map(esc).join(" | ")||"—"}<br>
-      ${esc(r.pathway.notes||"")}<br>اوس «نسخه ثبت کړه» ووهئ.</div>`;
+      درمل نسخې ته ور اضافه شول: ${(r.pathway.medicines||[]).map(esc).join(" | ")||"—"}<br>
+      څارنه: ${esc(r.pathway.notes||"")}<br>
+      ډاکټر تایید کړي: «نسخه ثبت کړه» او جلا «معاینات رسیپشن ته واستوه» ووهئ.</div>`;
   }catch(e){ $("pwOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
 async function administerUI(){
   try{ const r=await api("administerMedicine",{patientId:Number($("cl_patient").value),
