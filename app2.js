@@ -1,4 +1,331 @@
 
+function vImport(){
+  return `<div class="card"><h2>له ایکسل څخه ټولې دواوې او معاینات په یو ځل پورته کړئ</h2>
+  <p class="small">یو فایل (.xlsx یا .csv) وټاکئ چې پکې معاینات او دواوې دواړه وي.
+  په ایکسل کې دوه شیټونه جوړ کړئ: <b>Tests</b> او <b>Medicines</b> — یا لاندې ټېمپلېټ ډانلوډ کړئ او ډک یې کړئ.
+  که معاینه/درمل مخکې وي، تازه کېږي (ډبل نه جوړېږي).</p>
+  <div class="row">
+  <button class="btn2" onclick="downloadTemplate('tests')">د معایناتو ټېمپلېټ (CSV)</button>
+  <button class="btn2" onclick="downloadTemplate('meds')">د دواوو ټېمپلېټ (CSV)</button>
+  <button class="btn2" onclick="downloadTemplate('both')">ګډ ټېمپلېټ — دواړه په یو فایل کې</button></div>
+  <br><label>ایکسل/CSV فایل وټاکئ</label>
+  <input type="file" id="imp_file" accept=".xlsx,.csv">
+  <button onclick="doImport()">پورته کړه</button>
+  <div id="impOut"></div></div>`;
+}
+function downloadTemplate(kind){
+  let csv="";
+  if(kind==="tests") csv="name,department,price,normal_range\nCBC — د وینې بشپړ معاینه,lab,300,4,000-11,000\nChest X-Ray,xray,500,\n";
+  else if(kind==="meds") csv="name,generic,strength_form,sale_price,purchase_price,stock,expiry\nParacetamol,Paracetamol,500mg Tablet,50,30,100,2027-12-31\nAmoxicillin,Amoxicillin,250mg Capsule,120,80,50,2027-06-30\n";
+  else csv="type,name,department,price,normal_range,generic,strength_form,sale_price,purchase_price,stock,expiry\ntest,CBC,lab,300,,,,,,,\nmedicine,Paracetamol,,,,Paracetamol,500mg Tablet,50,30,100,2027-12-31\n";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="hospital-template-"+kind+".csv"; a.click();
+}
+function parseCSV(text){
+  const rows=[];let row=[],cell="",q=false;
+  text=text.replace(/^\ufeff/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"')q=true;
+    else if(c===","){row.push(cell);cell="";}
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell=""; if(row.some(x=>x.trim()!==""))rows.push(row); row=[]; }
+    else cell+=c; }
+  row.push(cell); if(row.some(x=>x.trim()!==""))rows.push(row);
+  return rows;
+}
+async function unzipEntries(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),entries={};
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=0;i--) if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  if(eocd<0) throw new Error("ایکسل فایل سم نه دی.");
+  const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    const method=dv.getUint16(off+10,true),compSize=dv.getUint32(off+20,true);
+    const nameLen=dv.getUint16(off+28,true),extraLen=dv.getUint16(off+30,true),
+      commentLen=dv.getUint16(off+32,true),localOff=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.subarray(off+46,off+46+nameLen));
+    const lNameLen=dv.getUint16(localOff+26,true),lExtraLen=dv.getUint16(localOff+28,true);
+    const dataStart=localOff+30+lNameLen+lExtraLen;
+    const comp=u8.subarray(dataStart,dataStart+compSize);
+    if(method===0) entries[name]=comp;
+    else if(method===8){
+      const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      entries[name]=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function xmlText(bytes){ return new DOMParser().parseFromString(
+  new TextDecoder().decode(bytes),"application/xml"); }
+async function parseXLSX(buf){
+  const entries=await unzipEntries(buf);
+  let shared=[];
+  if(entries["xl/sharedStrings.xml"]){
+    const doc=xmlText(entries["xl/sharedStrings.xml"]);
+    shared=[...doc.getElementsByTagName("si")].map(si=>
+      [...si.getElementsByTagName("t")].map(t=>t.textContent).join(""));
+  }
+  const sheets=[];
+  const sheetNames=Object.keys(entries).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();
+  for(const sn of sheetNames){
+    const doc=xmlText(entries[sn]);const rows=[];
+    for(const rowEl of doc.getElementsByTagName("row")){
+      const cells=[];
+      for(const c of rowEl.getElementsByTagName("c")){
+        const ref=c.getAttribute("r")||"";
+        const colLetters=(ref.match(/^[A-Z]+/)||["A"])[0];
+        let col=0;for(const ch of colLetters)col=col*26+(ch.charCodeAt(0)-64);
+        col--;
+        const t=c.getAttribute("t");
+        const v=c.getElementsByTagName("v")[0];
+        const is=c.getElementsByTagName("is")[0];
+        let val="";
+        if(t==="s"&&v)val=shared[Number(v.textContent)]||"";
+        else if(is)val=[...is.getElementsByTagName("t")].map(x=>x.textContent).join("");
+        else if(v)val=v.textContent;
+        cells[col]=val;
+      }
+      if(cells.some(x=>String(x||"").trim()!==""))rows.push(cells.map(x=>x||""));
+    }
+    if(rows.length)sheets.push(rows);
+  }
+  return sheets;
+}
+function rowsToImport(rowsList){
+  const tests=[],medicines=[];
+  const norm=s=>String(s||"").trim().toLowerCase().replace(/[\s_-]+/g,"");
+  for(const rows of rowsList){
+    if(!rows.length)continue;
+    const header=rows[0].map(norm);
+    const idx=name=>header.indexOf(norm(name));
+    const hasType=idx("type")>=0, isMed=idx("stock")>=0||idx("saleprice")>=0||idx("generic")>=0;
+    for(const r of rows.slice(1)){
+      const get=(...names)=>{for(const n of names){const i=idx(n);if(i>=0&&r[i]!==undefined)return String(r[i]).trim();}return "";};
+      const type=hasType?get("type").toLowerCase():"";
+      if(type==="test"||(!hasType&&!isMed)){
+        tests.push({name:get("name","test","testname"),dept:get("department","dept"),
+          price:get("price"),normalRange:get("normalrange","normal_range","range")});
+      }else if(type==="medicine"||type==="med"||(!hasType&&isMed)){
+        medicines.push({name:get("name","medicine"),generic:get("generic"),
+          strength:get("strengthform","strength","form"),form:get("form"),
+          salePrice:get("saleprice","price"),purchasePrice:get("purchaseprice"),
+          stock:get("stock","quantity","qty"),expiry:get("expiry","expirydate")});
+      }
+    }
+  }
+  return {tests:tests.filter(t=>t.name),medicines:medicines.filter(m=>m.name)};
+}
+async function doImport(){
+  const f=$("imp_file").files[0];
+  if(!f){alert("فایل وټاکئ.");return;}
+  try{
+    let data;
+    if(f.name.toLowerCase().endsWith(".xlsx"))
+      data=rowsToImport(await parseXLSX(await f.arrayBuffer()));
+    else data=rowsToImport([parseCSV(await f.text())]);
+    if(!data.tests.length&&!data.medicines.length)
+      throw new Error("په فایل کې معاینه یا درمل ونه موندل شول. ټېمپلېټ وکاروئ.");
+    const r=await api("importBulk",data);
+    const rep=r.report;
+    await refresh(); view="import"; renderNav(); render();
+    $("impOut").innerHTML=`<div class="ok">✅ پورته کول بشپړ شول:<br>
+    معاینات نوي: <b>${rep.testsImported}</b> | تازه شوي: <b>${rep.testsUpdated}</b><br>
+    دواوې نوې: <b>${rep.medsImported}</b> | تازه شوې: <b>${rep.medsUpdated}</b>
+    ${rep.failed.length?`<br>⚠️ ناکامې کرښې (${rep.failed.length}):<br>`+
+      rep.failed.map(x=>`کرښه ${x.row} (${x.kind}): ${esc(x.reason)}`).join("<br>"):""}</div>`;
+  }catch(e){ $("impOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+// ---------- waiting-room display + boot ----------
+async function renderDisplay(){
+  $("nav").style.display="none";
+  const draw=async()=>{
+    try{ const r=await api("displayQueue");
+      $("hName").textContent=r.hospital;
+      $("main").innerHTML=`<div class="card center"><h1>د انتظار نوبت</h1>
+      ${r.queue.length?r.queue.map(q=>`<div class="card" style="border:2px solid #0b6e6e">
+        <h2>${esc(q.doctor)}</h2>
+        <div style="font-size:72px;font-weight:800;color:#0b6e6e">${q.nowServing??"—"}</div>
+        <div>اوس رابلل کېږي</div>
+        <div class="small">په تمه ټوکنونه: ${q.waiting.join("، ")||"—"}</div></div>`).join("")
+      :"<p>اوس نوبت نشته.</p>"}</div>`;
+    }catch(e){}
+  };
+  draw(); setInterval(draw,5000);
+}
+if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.html"))) renderDisplay();
+else{
+  const qp=new URLSearchParams(location.search).get("patient");
+  boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+;
+
+// ===== OT / inpatient / dossier / professional additions (override views) =====
+function navItems(){ const r=D.user.role; const n=[["dashboard"],["patients"],["queue"],["notifications"]];
+  if(["admin","reception","administration"].includes(r)) n.push(["reception"]);
+  if(DEPTS.includes(r)||r==="admin") n.push(["department"]);
+  if(["doctor","admin"].includes(r)) n.push(["doctor"],["results"],["pad"]);
+  if(["emergency","doctor","admin"].includes(r)) n.push(["emergency"]);
+  n.push(["beds"],["operations"],["blood"]);
+  if(["pharmacy_seller","pharmacy_purchase","admin"].includes(r)) n.push(["pharmacy"]);
+  n.push(["catalog"]);
+  if(["admin","reception","administration","pharmacy_purchase",...DEPTS].includes(r)) n.push(["import"]);
+  if(["admin","administration","reception"].includes(r)) n.push(["accounts"],["staff"]);
+  if(r==="admin") n.push(["users"],["audit"],["settings"]);
+  return n.map(([v])=>[v,v==="operations"?"عملیات خونه (OT)":t(v)]); }
+function render(){
+  if(!D) return;
+  const v={dashboard:vDashboard,patients:vPatients,reception:vReception,department:vDepartment,
+    doctor:vDoctor,results:vResults,pad:vPad,emergency:vEmergency,pharmacy:vPharmacy,
+    catalog:vCatalog,import:vImport,accounts:vAccounts,users:vUsers,audit:vAudit,
+    settings:vSettings,notifications:vNotifications,queue:vQueue,beds:vBeds,
+    blood:vBlood,staff:vStaff,operations:vOperations}[view]||vDashboard;
+  $("main").innerHTML=msg+v(); msg="";
+  if(view==="pad") initPadDrag();
+}
+function billHTML(bill,adm,pat){
+  return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+  <div>د بستر ناروغ بل</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
+  <p>ناروغ: <b>${esc(pat?pat.name:adm.patientName||"")}</b> (${esc(pat?pat.code:adm.patientCode||"")})
+  | بستر: ${esc(adm.bedName)} | تشخیص: ${esc(adm.diagnosis||"")}<br>
+  بستر کېدل: ${esc(adm.admittedAt)} ${adm.dischargedAt?"| رخصت: "+esc(adm.dischargedAt):""}</p>
+  <table><tr><th>توکی</th><th>تفصیل</th><th>مبلغ</th></tr>
+  <tr><td>بستر</td><td>${bill.bedDays} ورځې × ${money(bill.bedRatePerDay)}</td><td>${money(bill.bedCharge)}</td></tr>
+  <tr><td>عملیات خونه (OT)</td><td>${bill.otList.map(o=>esc(o.type)).join("، ")}</td><td>${money(bill.otCharge)}</td></tr>
+  <tr><td>معاینات</td><td>${bill.testsList.map(o=>esc(o.testName)).join("، ")}</td><td>${money(bill.testsCharge)}</td></tr>
+  <tr><td>دواوې</td><td></td><td>${money(bill.medsCharge)}</td></tr>
+  <tr><td>پروسیجرونه</td><td>${bill.procedures.map(p=>esc(p.name)).join("، ")}</td><td>${money(bill.procCharge)}</td></tr>
+  <tr><th>ټولټال</th><th></th><th>${money(bill.total)} افغانۍ</th></tr>
+  <tr><td>ډیپازټ (مخکې ورکړل شوی)</td><td></td><td>${money(bill.deposit)}</td></tr>
+  <tr><th>پاتې د ورکړې</th><th></th><th>${money(bill.balance)} افغانۍ</th></tr></table></div>`;
+}
+function vBeds(){
+  const wards=[...new Set(D.beds.map(b=>b.ward))];
+  const admitted=D.admissions.filter(a=>a.status==="admitted");
+  return `<div class="card"><h2>بسترونه او وارډونه — د اشغال بورډ</h2>
+  <p>ټول: ${D.beds.length} | نیول شوي: ${D.beds.filter(b=>b.patientId).length} |
+  خالي: ${D.beds.filter(b=>!b.patientId).length}</p>
+  ${wards.map(w=>`<h3>${esc(w)} (${D.beds.filter(b=>b.ward===w&&b.patientId).length}/${D.beds.filter(b=>b.ward===w).length})</h3>
+  <div class="grid">${D.beds.filter(b=>b.ward===w).map(b=>`<div class="card" style="border:2px solid ${b.patientId?"#b3261e":"#0b6e6e"}">
+    <b>${esc(b.name)}</b><br>${b.patientId
+      ?`🔴 ${esc(b.patientName)} (${esc(b.patientCode)})<br><span class="small">${esc(b.admittedAt)}</span>
+        <br><button class="btn2" onclick="printBedCard(${b.id})">د بستر کارت چاپ</button>
+        <button class="btn2" onclick="discharge(${b.id})">رخصت + وروستی بل</button>`
+      :`🟢 خالي`}</div>`).join("")}</div>`).join("")}</div>
+  <div class="card"><h2>ناروغ بستر کړئ (Admission)</h2>
+  <label>ناروغ</label>${patientSelect("adm_patient")}
+  <div class="row"><div><label>خالي بستر</label><select id="adm_bed">
+    ${D.beds.filter(b=>!b.patientId).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select></div>
+  <div><label>ډاکټر</label><select id="adm_doctor">${doctorOptions(0)}</select></div>
+  <div><label>تشخیص</label><input id="adm_diag"></div></div>
+  <div class="row"><div><label>ډیپازټ (افغانۍ)</label><input id="adm_deposit" type="number" value="0"></div>
+  <div><label>د بستر ورځنی نرخ</label><input id="adm_rate" type="number" value="0"></div></div>
+  <button onclick="admitFull()">بستر کړه او د بستر کېدو کارت چاپ کړه</button></div>
+  ${admitted.map(a=>admPanel(a)).join("")}
+  ${["admin","administration"].includes(D.user.role)?`<div class="card"><h3>نوی بستر</h3>
+  <div class="row"><input id="bed_ward" placeholder="وارډ"><input id="bed_name" placeholder="د بستر نوم">
+  <button onclick="addBed()">زیات کړه</button></div></div>`:""}`;
+}
+function admPanel(a){
+  return `<div class="card" style="border:2px solid #0a4d68">
+  <h3>${esc(a.patientName)} (${esc(a.patientCode)}) — ${esc(a.bedName)}</h3>
+  <p class="small">ډاکټر ${esc(a.doctorName)} | تشخیص: ${esc(a.diagnosis)} |
+  بستر کېدل: ${esc(a.admittedAt)} | ډیپازټ: ${money(a.deposit)} | ورځنی نرخ: ${money(a.bedRatePerDay)}</p>
+  <div class="row">
+    <div><label>د ډاکټر ورځنی راونډ یادښت</label><input id="round_${a.id}">
+    <button class="btn2" onclick="admNote(${a.id},'round')">ثبت</button></div>
+    <div><label>د نرسنګ یادښت</label><input id="nurse_${a.id}">
+    <button class="btn2" onclick="admNote(${a.id},'nursing')">ثبت</button></div></div>
+  <div class="row">
+    <div><label>ورکړل شوی درمل (چارټ)</label><input id="medc_${a.id}" placeholder="درمل + مقدار">
+    <button class="btn2" onclick="admNote(${a.id},'medchart')">ثبت</button></div>
+    <div><label>پروسیجر + فیس</label><div class="row"><input id="proc_${a.id}" placeholder="پروسیجر">
+    <input id="procc_${a.id}" type="number" placeholder="فیس" style="max-width:110px"></div>
+    <button class="btn2" onclick="admNote(${a.id},'procedure')">ثبت</button></div></div>
+  <div class="row">
+    <div><label>بل بستر ته لېږد</label><select id="trans_${a.id}">
+      ${D.beds.filter(b=>!b.patientId).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+    <button class="btn2" onclick="transfer(${a.id})">ولېږده</button></div>
+    <div><label>حیاتي نښې (نرسنګ چارټ)</label>
+    <div class="row"><input id="v_bp_${a.id}" placeholder="BP"><input id="v_pulse_${a.id}" placeholder="نبض">
+    <input id="v_temp_${a.id}" placeholder="تودوخه"><input id="v_spo2_${a.id}" placeholder="SpO2">
+    <input id="v_resp_${a.id}" placeholder="تنفس"></div>
+    <button class="btn2" onclick="addVitals(${a.patientId},${a.id})">ثبت</button></div></div>
+  <button onclick="runningBill(${a.id})">روان بل وګوره/چاپ کړه</button>
+  <button class="btn2" onclick="showRecord(${a.patientId})">بشپړه دوسیه</button>
+  <div id="bill_${a.id}"></div>
+  <h4>راونډ یادښتونه</h4>${a.roundNotes.map(n=>`<p>${esc(n.created)} — ${esc(n.byName)}: ${esc(n.text)}</p>`).join("")||"<p>نشسته.</p>"}
+  <h4>نرسنګ یادښتونه</h4>${a.nursingNotes.map(n=>`<p>${esc(n.created)} — ${esc(n.byName)}: ${esc(n.text)}</p>`).join("")||"<p>نشسته.</p>"}
+  <h4>د درملو چارټ</h4>${a.medChart.map(n=>`<p>${esc(n.created)} ${esc(n.time)} — ${esc(n.medicine)} (${esc(n.byName)})</p>`).join("")||"<p>نشسته.</p>"}
+  <h4>حیاتي نښې</h4>${vitalsTable(D.vitals.filter(v=>v.patientId===a.patientId))}
+  </div><div id="precord"></div>`;
+}
+function vitalsTable(list){
+  if(!list.length)return "<p>نشسته.</p>";
+  return `<div style="overflow:auto"><table><tr><th>وخت</th><th>BP</th><th>نبض</th><th>تودوخه</th><th>SpO2</th><th>تنفس</th><th>ثبتوونکی</th></tr>
+  ${list.slice(0,30).map(v=>`<tr><td>${esc(v.created)}</td><td>${esc(v.bp)}</td><td>${esc(v.pulse)}</td>
+  <td>${esc(v.temp)}</td><td>${esc(v.spo2)}</td><td>${esc(v.resp||"")}</td><td>${esc(v.byName)}</td></tr>`).join("")}
+  </table></div>`;
+}
+async function admitFull(){
+  try{ const r=await api("admitPatient",{bedId:Number($("adm_bed").value),
+      patientId:Number($("adm_patient").value),doctorId:Number($("adm_doctor").value),
+      diagnosis:$("adm_diag").value,deposit:Number($("adm_deposit").value),
+      bedRatePerDay:Number($("adm_rate").value)});
+    const pat=D.patients.find(p=>p.id===r.admission.patientId)||{};
+    await refresh(); view="beds"; renderNav(); render();
+    printHTML(`<div class="idcard" style="color:#fff"><div><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)} — د بستر کېدو کارت</div>
+    <div class="code" dir="ltr">${esc(pat.code||"")}</div>
+    <div>ناروغ: <b>${esc(pat.name||"")}</b> | بستر: ${esc(r.admission.bedName)}</div>
+    <div>تشخیص: ${esc(r.admission.diagnosis)} | ډیپازټ: ${money(r.admission.deposit)} افغانۍ</div>
+    <div>${esc(r.admission.admittedAt)}</div>
+    <div style="background:#fff;display:inline-block;border-radius:10px;margin-top:8px">${qrSVG(BASE+"?patient="+(pat.code||""),110)}</div></div>`);
+  }catch(e){ flash(e.message,false); render(); }
+}
+async function discharge(bedId){
+  try{ const r=await api("dischargeBed",{bedId});
+    await refresh(); view="beds"; renderNav(); render();
+    if(r.bill&&r.admission) printHTML(billHTML(r.bill,r.admission,null));
+    else { flash("✅ ناروغ رخصت شو."); render(); }
+  }catch(e){ flash(e.message,false); render(); }
+}
+function printBedCard(bedId){ const b=D.beds.find(x=>x.id===bedId); if(!b)return;
+  printHTML(`<div style="text-align:center;font-family:Tahoma;border:3px solid #0b6e6e;padding:20px;max-width:420px;margin:auto">
+  <h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><div style="font-size:28px"><b>${esc(b.name)}</b></div>
+  <div style="font-size:24px">${esc(b.patientName)}</div><div dir="ltr">${esc(b.patientCode)}</div>
+  ${qrSVG(BASE+"?patient="+b.patientCode,120)}<div>${esc(b.admittedAt)}</div></div>`); }
+async function admNote(id,kind){
+  const payload={admissionId:id,kind};
+  if(kind==="round")payload.text=$("round_"+id).value;
+  if(kind==="nursing")payload.text=$("nurse_"+id).value;
+  if(kind==="medchart")payload.text=$("medc_"+id).value;
+  if(kind==="procedure"){payload.text=$("proc_"+id).value;payload.charge=Number($("procc_"+id).value);}
+  await act(()=>api("admissionNote",payload),"✅ ثبت شو."); view="beds"; renderNav(); render();
+}
+async function transfer(id){ await act(()=>api("transferBed",
+  {admissionId:id,newBedId:Number($("trans_"+id).value)}),"✅ ولېږدول شو.");
+  view="beds"; renderNav(); render(); }
+async function addVitals(patientId,admId){
+  await act(()=>api("addVitals",{patientId,bp:$("v_bp_"+admId).value,
+    pulse:$("v_pulse_"+admId).value,temp:$("v_temp_"+admId).value,
+    spo2:$("v_spo2_"+admId).value,resp:$("v_resp_"+admId).value}),"✅ حیاتي نښې ثبت شوې.");
+  view="beds"; renderNav(); render();
+}
+async function runningBill(id){
+  try{ const r=await api("admissionBill",{admissionId:id});
+    const adm=D.admissions.find(a=>a.id===id);
+    $("bill_"+id).innerHTML=billHTML(r.bill,adm,null)+
+      `<button onclick="printHTML(document.getElementById('bill_${id}').querySelector('.report').outerHTML)">بل چاپ کړه</button>`;
+  }catch(e){ alert(e.message); }
+}
+
+;
+
 function vOperations(){
   const today=new Date().toISOString().slice(0,10);
   const dayList=D.operations.filter(o=>o.date===today);
@@ -25,7 +352,7 @@ function opCard(o,statusName){
   const pre=o.preop||{}, an=o.anesthesia||{}, nt=o.opNotes||{};
   const chk=(k,label)=>`<label style="display:flex;gap:6px;align-items:center">
     <input type="checkbox" id="pre_${o.id}_${k}" ${pre[k]?"checked":""} style="width:auto;margin:0">${label}</label>`;
-  return `<div class="card" style="border:2px solid ${o.kind==="emergency"?"#b3261e":"#0b6e5a"}">
+  return `<div class="card" style="border:2px solid ${o.kind==="emergency"?"#b3261e":"#0b6e6e"}">
   <b>${esc(o.type)}</b> ${o.kind==="emergency"?'<span class="badge">ایمرجنسي</span>':""}
   <span class="pill">${statusName[o.status]||o.status}</span><br>
   ناروغ: ${esc(o.patientName)} (${esc(o.patientCode)}) | ${esc(o.date)} ${esc(o.time)} | ${esc(o.room)}<br>
@@ -145,7 +472,7 @@ async function openDoc(id){
 function printDischarge(){
   const r=window._record; if(!r)return; const p=r.patient;
   const adm=r.admissions[0]||{};
-  printHTML(`<div class="report"><div class="rhead"><div><h2>🏥 ${esc(D.hospital)}</h2>
+  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
   <div>د رخصت خلاصه (Discharge Summary)</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
   <table><tr><th>ناروغ</th><td>${esc(p.name)}</td><th>ID</th><td dir="ltr">${esc(p.code)}</td></tr>
   <tr><th>عمر/جنس</th><td>${esc(p.age)} ${esc(p.gender)}</td><th>موبایل</th><td>${esc(p.phone)}</td></tr>
@@ -168,7 +495,7 @@ async function saveReferral(){
     const res=await api("saveReferral",{patientId:r.patient.id,toHospital:$("ref_hosp").value,
       toDoctor:$("ref_doc").value,reason:$("ref_reason").value,diagnosis:$("ref_diag").value});
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2>🏥 ${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
     <div>د راجع کولو لیک</div></div><div>${esc(res.referral.created)}</div></div>
     <p>محترم ${esc(res.referral.toHospital)} ${esc(res.referral.toDoctor)} ته،</p>
     <p>ناروغ <b>${esc(r.patient.name)}</b> (${esc(r.patient.code)})، عمر ${esc(r.patient.age)}،
@@ -193,8 +520,8 @@ async function saveCert(){
       details:$("cert_details").value});
     const titles={birth:"د زېږون سند",death:"د مړینې سند",consent:"د عملیاتو رضایت لیک"};
     await refresh();
-    printHTML(`<div class="report" style="border:3px double #0b6e5a;padding:30px">
-    <div class="center"><h2>🏥 ${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
+    printHTML(`<div class="report" style="border:3px double #0b6e6e;padding:30px">
+    <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
     <p>نوم: <b>${esc(r.patient.name)}</b> &nbsp; ID: <span dir="ltr">${esc(r.patient.code)}</span></p>
     <p>عمر: ${esc(r.patient.age)} &nbsp; جنس: ${esc(r.patient.gender)} &nbsp; پته: ${esc(r.patient.address)}</p>
     <p>تفصیل: ${esc(res.certificate.details)}</p>
@@ -771,7 +1098,7 @@ async function postnatal(id){
 function printBirthCert(id){
   const d=D.deliveries.find(x=>x.id===id); if(!d||!d.delivery)return;
   printHTML(`<div class="report" style="border:3px double #c2185b;padding:30px">
-  <div class="center"><h2>🏥 ${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
+  <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
   <p>ماشوم ID: <b dir="ltr">${esc(d.babyCode)}</b> | جنس: ${d.delivery.babyGender==="male"?"هلک":"نجلۍ"}
   | وزن: ${esc(d.delivery.babyWeight)} | Apgar: ${esc(d.delivery.apgar)}</p>
   <p>مور: <b>${esc(d.motherName)}</b> (${esc(d.motherCode)})</p>
@@ -819,5 +1146,3 @@ boot=async function(){
     if(view==="departments"&&D.user.department) selDept=D.user.department;
     renderNav(); render(); }
 };
-
-;

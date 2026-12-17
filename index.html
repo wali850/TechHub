@@ -3,25 +3,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>د روغتون سیستم</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b6e5a">
-<link rel="icon" href="https://olywdsnmhqdvfckjesyt.supabase.co/functions/v1/hospital/icon-192.png">
+<meta name="theme-color" content="#0a4d68">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#eef3f6;color:#17303c}
-header{background:linear-gradient(135deg,#0b6e5a,#0a4d68);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header{background:linear-gradient(135deg,#0e8388,#0a4d68);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 header h1{font-size:22px;margin:0}header .sub{opacity:.88;font-size:13px}
 nav{background:#fff;border-bottom:2px solid #d7e3e8;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5}
 nav button{background:#e6f0f3;color:#0a4d68;padding:8px 14px;border-radius:20px;font-size:14px}
-nav button.on{background:#0b6e5a;color:#fff}
+nav button.on{background:#0b6e6e;color:#fff}
 main{max-width:1150px;margin:16px auto;padding:0 12px 50px}
 .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(10,60,80,.08)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.stat{font-size:30px;font-weight:700;color:#0b6e5a}
+.stat{font-size:30px;font-weight:700;color:#0b6e6e}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e2ebef;padding:9px 8px;text-align:right;vertical-align:top}
 th{background:#f2f7f9;color:#0a4d68}
 input,select,textarea{width:100%;padding:10px;border:1px solid #b9ccd4;border-radius:9px;margin:4px 0 12px;font-size:15px;background:#fff;font-family:inherit}
 label{font-weight:600;font-size:14px;color:#33535f}
-button{background:#0b6e5a;color:#fff;border:0;padding:11px 20px;border-radius:9px;font-size:15px;cursor:pointer;font-family:inherit}
-button:hover{background:#095a4a}.btn2{background:#e6f0f3;color:#0a4d68}.danger{background:#b3261e}
+button{background:#0b6e6e;color:#fff;border:0;padding:11px 20px;border-radius:9px;font-size:15px;cursor:pointer;font-family:inherit}
+button:hover{background:#095a5a}.btn2{background:#e6f0f3;color:#0a4d68}.danger{background:#b3261e}
 .warn{background:#fff3cd;border:1px solid #e6c65c;padding:12px;border-radius:10px;margin-bottom:12px}
 .ok{background:#e2f4e5;border:1px solid #7fc48b;padding:12px;border-radius:10px;margin-bottom:12px}
 .err{background:#fde8e8;border:1px solid #e59a9a;padding:12px;border-radius:10px;margin-bottom:12px}
@@ -33,35 +33,87 @@ button:hover{background:#095a4a}.btn2{background:#e6f0f3;color:#0a4d68}.danger{b
 .checks{max-height:320px;overflow:auto;border:1px solid #d7e3e8;border-radius:10px;padding:10px}
 .checks label{display:flex;gap:8px;align-items:center;font-weight:400;padding:6px 2px;border-bottom:1px solid #eef3f6}
 .checks input{width:auto;margin:0}
-.padwrap{position:relative;width:100%;max-width:640px;aspect-ratio:210/297;border:2px dashed #0b6e5a;background:#fafafa;margin:10px auto;overflow:hidden}
+.padwrap{position:relative;width:100%;max-width:640px;aspect-ratio:210/297;border:2px dashed #0b6e6e;background:#fafafa;margin:10px auto;overflow:hidden}
 .padwrap img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.padfield{position:absolute;transform:translate(-50%,-50%);background:rgba(11,110,90,.15);border:1px solid #0b6e5a;border-radius:6px;padding:2px 8px;cursor:move;white-space:pre-wrap;text-align:center;min-width:60px;touch-action:none}
-.idcard{max-width:420px;margin:10px auto;border-radius:16px;padding:20px;color:#fff;background:linear-gradient(135deg,#0b6e5a,#0a4d68);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.padfield{position:absolute;transform:translate(-50%,-50%);background:rgba(11,110,90,.15);border:1px solid #0b6e6e;border-radius:6px;padding:2px 8px;cursor:move;white-space:pre-wrap;text-align:center;min-width:60px;touch-action:none}
+.idcard{max-width:420px;margin:10px auto;border-radius:16px;padding:20px;color:#fff;background:linear-gradient(135deg,#0b6e6e,#0a4d68);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .idcard .code{font-size:30px;font-weight:800;letter-spacing:2px}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
 .report{font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:10px}
-.report .rhead{border-bottom:3px solid #0b6e5a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.report h2{margin:0;color:#0b6e5a}.report table{width:100%;border-collapse:collapse}
+.report .rhead{border-bottom:3px solid #0b6e6e;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.report h2{margin:0;color:#0b6e6e}.report table{width:100%;border-collapse:collapse}
 .report th,.report td{border:1px solid #bbb;padding:8px;text-align:right}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.rlogo{width:54px;height:54px;border-radius:12px;vertical-align:middle;margin-inline-end:10px}.idcard .rlogo{width:44px;height:44px}@media(max-width:640px){.brand img{width:42px;height:42px}header h1{font-size:19px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{padding:8px 11px;font-size:13px}button{padding:11px 14px}}button,.btn{white-space:normal;line-height:1.5}input:focus,select:focus,textarea:focus{outline:2px solid #2ec4b6;outline-offset:1px}.credit{text-align:center;color:#0a4d68;font-weight:700;font-size:15px;line-height:1.9;margin:0 auto 16px;max-width:560px;padding:12px 16px;background:#e6f4f6;border:1px solid #bfe0e4;border-radius:14px;word-break:break-word}footer.credit{background:none;border:0;color:#5b7683;font-weight:600;font-size:13px}body{line-height:1.7;font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,Arial,sans-serif}td,th{overflow-wrap:anywhere}.pill{white-space:normal;padding:4px 10px;line-height:1.6}nav button{min-height:40px}button{min-height:44px}@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{flex:0 0 auto}}@page{margin:12mm}@media print{.idcard,.patient-card .head{-webkit-print-color-adjust:exact;print-color-adjust:exact}footer.credit{display:none!important}}
+/* ===== ONE DESIGN — website / app / computer setup (identical) ===== */
+:root{--brand:#0b6e6e;--brand2:#0a4d68;--teal:#0e8388;--accent:#2ec4b6;
+--ink:#17303c;--muted:#5b7683;--line:#d7e3e8;--bg:#eef3f6;--radius:14px}
+body{background:var(--bg);color:var(--ink);line-height:1.7;
+font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--teal),var(--brand2));color:#fff;
+padding:14px 20px;gap:10px}
+header h1{font-size:22px}header .sub{opacity:.9;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+nav{background:#fff;border-bottom:2px solid var(--line);padding:8px 12px;gap:6px}
+nav button,nav a{background:#e6f0f3;color:var(--brand2);padding:8px 14px;border-radius:20px;
+font-size:14px;min-height:40px;text-decoration:none;display:inline-block}
+nav button.on,nav a:hover{background:var(--brand);color:#fff}
+main{max-width:1150px;margin:16px auto;padding:0 12px 50px}
+.card{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;
+box-shadow:0 2px 10px rgba(10,60,80,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{font-size:30px;font-weight:700;color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #e2ebef;padding:9px 8px;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f2f7f9;color:var(--brand2)}
+input,select,textarea{width:100%;padding:10px;border:1px solid #b9ccd4;border-radius:9px;
+margin:4px 0 12px;font-size:15px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+label{font-weight:600;font-size:14px;color:#33535f}
+button,.btn{background:var(--brand);color:#fff;border:0;padding:11px 20px;border-radius:9px;
+font-size:15px;cursor:pointer;font-family:inherit;min-height:44px;line-height:1.5;
+text-decoration:none;display:inline-block;white-space:normal}
+button:hover,.btn:hover{background:#095a5a}
+button:disabled{opacity:.55;cursor:wait}
+.btn2{background:#e6f0f3;color:var(--brand2)}.danger{background:#b3261e}
+.pill{padding:4px 10px;border-radius:12px;font-size:12px;background:#e6f0f3;
+white-space:normal;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.small{font-size:13px;color:var(--muted)}.center{text-align:center}
+.idcard,.patient-card{max-width:440px;margin:10px auto;border-radius:16px;overflow:hidden;
+color:#fff;background:linear-gradient(135deg,var(--teal),var(--brand2));
+box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.report .rhead,.report-head{border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px}
+.rlogo{width:54px;height:54px;border-radius:12px;vertical-align:middle;margin-inline-end:10px}
+.credit{text-align:center;color:var(--brand2);font-weight:700;font-size:15px;line-height:1.9;
+margin:0 auto 16px;max-width:560px;padding:12px 16px;background:#e6f4f6;
+border:1px solid #bfe0e4;border-radius:var(--radius);word-break:break-word}
+footer.credit{background:none;border:0;color:var(--muted);font-weight:600;font-size:13px}
+@media(max-width:640px){.brand img{width:42px;height:42px}header h1{font-size:19px}
+nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav button,nav a{flex:0 0 auto;padding:8px 11px;font-size:13px}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}button,.btn{padding:11px 14px}}
+@page{margin:12mm}
+@media print{.idcard,.patient-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+footer.credit,.urgent-banner{display:none!important}}
+/* ===== patient lookup — big section below staff login (all surfaces) ===== */
+.login-stack{max-width:560px;margin:0 auto}
+.patient-box{border:3px solid var(--brand);border-radius:18px;padding:22px 18px;
+background:linear-gradient(180deg,#eaf7f5,#fff);box-shadow:0 6px 22px rgba(10,60,80,.14);
+margin-bottom:16px;text-align:center}
+.patient-box h2{font-size:26px;margin:0 0 4px;color:var(--brand2);line-height:1.6}
+.patient-box .sub3{font-size:15px;color:var(--muted);line-height:1.9;margin-bottom:14px}
+.patient-box label{font-size:18px;display:block;text-align:right}
+.patient-box input{font-size:24px;padding:16px;text-align:center;border:2px solid var(--teal);
+border-radius:12px;letter-spacing:1px}
+.patient-box .bigbtn{width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:12px;
+background:linear-gradient(135deg,var(--teal),var(--brand2));min-height:64px}
+.patient-box .privacy{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.9}
 </style></head><body>
-<header><div><h1>🏥 <span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div>
+<header><div class="brand"><img src="icon-192.png" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
-<main id="main"><div class="card center">بارېږي…</div></main>
+<main id="main"><div class="card center">بارېږي…</div></main><footer class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></footer>
 <div id="printArea"></div>
-
-
-
-
-
-
-
-<script src="app1.js"></script><script src="app2.js"></script></body></html>
-
-
-
-
-
-
-
+<script src="config.js"></script><script src="app1.js"></script><script src="app2.js"></script></body></html>
