@@ -276,11 +276,12 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="banner.
     <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
     <label>پاسورډ</label><input id="l_pass" type="password" onkeydown="if(event.key==='Enter')doLogin()">
-    <button style="width:100%" onclick="doLogin()">ننوځه</button>
-    <div style="text-align:center;margin:12px 0;color:#64748b">— یا —</div>
-    <div id="gBtn" style="display:flex;justify-content:center"></div>
-    <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:2px solid #e5e7eb" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه · Sign in with Google</button>
-    <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل خپل روغتون جوړوي، بیا خپل یوزران جوړوي.</p></div>
+    <button style="width:100%" onclick="doLogin()">ننوځه</button></div>
+  <div class="card" style="border:3px solid #4285f4;background:linear-gradient(180deg,#eff6ff,#ffffff)">
+    <h2 style="text-align:center">🏥 نوی روغتون جوړ کړه</h2>
+    <div id="gBtn" style="display:flex;justify-content:center;margin:8px 0"></div>
+    <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:3px solid #4285f4;font-size:19px;font-weight:900;padding:16px" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه</button>
+    <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل د روغتون نوم ولیکي، خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړوي.</p></div>
   <div class="patient-box"><h2>ناروغ: خپل نمبر یا ایډي داخل کړه</h2>
     <div class="sub3">بیمار: شماره موبایل یا آی‌دی خود را وارد کنید<br>
     <span dir="ltr">Patient: enter your mobile number or ID</span></div>
@@ -309,7 +310,7 @@ async function doLogin(){ try{
 function initGoogleBtn(){
   const cid=window.GOOGLE_CLIENT_ID||"";
   const fb=$("gFallback"); if(!fb) return;
-  if(!cid){ fb.textContent="🔵 ده ګوګل له لارې ننوځه (اډمین یې په تنظیماتو کې فعالوي)"; return; }
+  if(!cid){ fb.textContent="🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه"; return; }
   const start=()=>{ try{
     google.accounts.id.initialize({client_id:cid,callback:onGoogleCred});
     google.accounts.id.renderButton($("gBtn"),{theme:"outline",size:"large",width:300,text:"signin_with"});
@@ -320,7 +321,7 @@ function initGoogleBtn(){
   document.head.appendChild(s);
 }
 function googleSignIn(){
-  if(!window.GOOGLE_CLIENT_ID){ flash("ګوګل ننوتل لا فعال نه دی — اډمین باید لومړی په تنظیماتو کې Google Client ID ثبت کړي.",false); return; }
+  if(!window.GOOGLE_CLIENT_ID){ flash("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه.",false); alert("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه."); return; }
   initGoogleBtn();
   if(window.google&&google.accounts) google.accounts.id.prompt();
 }
