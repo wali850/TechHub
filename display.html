@@ -44,7 +44,7 @@ button:hover{background:#095a5a}.btn2{background:#e6f0f3;color:#0a4d68}.danger{b
 .report .rhead{border-bottom:3px solid #0b6e6e;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
 .report h2{margin:0;color:#0b6e6e}.report table{width:100%;border-collapse:collapse}
 .report th,.report td{border:1px solid #bbb;padding:8px;text-align:right}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.rlogo{width:54px;height:54px;border-radius:12px;vertical-align:middle;margin-inline-end:10px}.idcard .rlogo{width:44px;height:44px}@media(max-width:640px){.brand img{width:42px;height:42px}header h1{font-size:19px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{padding:8px 11px;font-size:13px}button{padding:11px 14px}}button,.btn{white-space:normal;line-height:1.5}input:focus,select:focus,textarea:focus{outline:2px solid #2ec4b6;outline-offset:1px}.credit{text-align:center;color:#0a4d68;font-weight:700;font-size:15px;line-height:1.9;margin:0 auto 16px;max-width:560px;padding:12px 16px;background:#e6f4f6;border:1px solid #bfe0e4;border-radius:14px;word-break:break-word}footer.credit{background:none;border:0;color:#5b7683;font-weight:600;font-size:13px}body{line-height:1.7;font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,Arial,sans-serif}td,th{overflow-wrap:anywhere}.pill{white-space:normal;padding:4px 10px;line-height:1.6}nav button{min-height:40px}button{min-height:44px}@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{flex:0 0 auto}}@page{margin:12mm}@media print{.idcard,.patient-card .head{-webkit-print-color-adjust:exact;print-color-adjust:exact}footer.credit{display:none!important}}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:52px;height:52px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}.rlogo{width:54px;height:54px;border-radius:12px;vertical-align:middle;margin-inline-end:10px}.idcard .rlogo{width:44px;height:44px}@media(max-width:640px){.brand img{width:42px;height:42px}header h1{font-size:19px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{padding:8px 11px;font-size:13px}button{padding:11px 14px}}button,.btn{white-space:normal;line-height:1.5}input:focus,select:focus,textarea:focus{outline:2px solid #2ec4b6;outline-offset:1px}.credit{text-align:center;color:#0a4d68;font-weight:700;font-size:15px;line-height:1.9;margin:0 auto 16px;max-width:560px;padding:12px 16px;background:#e6f4f6;border:1px solid #bfe0e4;border-radius:14px;word-break:break-word}footer.credit{background:none;border:0;color:#5b7683;font-weight:600;font-size:13px}body{line-height:1.7;font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,Arial,sans-serif}td,th{overflow-wrap:anywhere}.pill{white-space:normal;padding:4px 10px;line-height:1.6}nav button{min-height:40px}button{min-height:44px}@page{margin:12mm}@media print{.idcard,.patient-card .head{-webkit-print-color-adjust:exact;print-color-adjust:exact}footer.credit{display:none!important}}
 /* ===== ONE DESIGN — website / app / computer setup (identical) ===== */
 :root{--brand:#0b6e6e;--brand2:#0a4d68;--teal:#0e8388;--accent:#2ec4b6;
 --ink:#17303c;--muted:#5b7683;--line:#d7e3e8;--bg:#eef3f6;--radius:14px}
@@ -91,13 +91,21 @@ margin:0 auto 16px;max-width:560px;padding:12px 16px;background:#e6f4f6;
 border:1px solid #bfe0e4;border-radius:var(--radius);word-break:break-word}
 footer.credit{background:none;border:0;color:var(--muted);font-weight:600;font-size:13px}
 @media(max-width:640px){.brand img{width:42px;height:42px}header h1{font-size:19px}
-nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
-nav button,nav a{flex:0 0 auto;padding:8px 11px;font-size:13px}
+nav button,nav a{padding:8px 11px;font-size:13px}
 table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}button,.btn{padding:11px 14px}}
 @page{margin:12mm}
 @media print{.idcard,.patient-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 footer.credit,.urgent-banner{display:none!important}}
-</style></head><body>
+</style><style id="menuGridFix">
+/* Menu: ALL items visible in tidy grid rows — no sideways scrolling */
+nav#nav{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:visible!important;max-width:100%;padding:10px 12px;position:static}
+nav#nav .navgroup{grid-column:1/-1;padding:8px 4px 0;font-size:14px}
+nav#nav button,nav#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;min-width:0;width:100%;padding:10px 6px;border-radius:14px;font-size:14px;line-height:1.5;text-align:center;white-space:normal;overflow-wrap:anywhere}
+nav#nav select{grid-column:span 1;min-height:64px;width:100%;border-radius:14px;text-align:center}
+@media(max-width:640px){nav#nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}nav#nav button,nav#nav a{font-size:13px;min-height:60px;padding:8px 4px}}
+@media(max-width:340px){nav#nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head><body>
 <header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
