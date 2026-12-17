@@ -175,6 +175,12 @@ nav#nav select{flex:0 0 auto;width:auto;min-height:44px;border-radius:999px;padd
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=x=>Number(x||0).toLocaleString("en-US");
+const fmtAFN=x=>money(x)+" افغانۍ (AFN)";
+function todayKabul(){ const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kabul",
+  year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const o={}; for(const x of p)o[x.type]=x.value; return o.year+"-"+o.month+"-"+o.day; }
+function allergyBanner(pat){ return pat&&pat.allergies
+  ? `<div class="allergy-banner" role="alert">🔴 الرجي خبرداری / Allergy Alert: ${esc(pat.allergies)} — درمل ورکولو مخکې وګورئ!</div>`:""; }
 const BASE=(location.hostname.endsWith("github.io")||location.protocol==="file:")
   ? "https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/"
   : location.origin+location.pathname.replace(/[^/]*$/,"");
@@ -400,7 +406,8 @@ async function doPortal(){ try{
   <p>نوم: <b>${esc(p.name)}</b>${p.father?" — د "+esc(p.father)+" زوی/لور":""}<br>
   ID: <b dir="ltr">${esc(p.code)}</b> | موبایل: <span dir="ltr">${esc(p.phone)}</span> |
   عمر: ${esc(p.age)} | جنس: ${esc(p.gender||"—")} | ډاکټر: ${esc(p.doctorName||"—")}<br>
-  پته: ${esc(p.address||"—")}${p.allergies?` | <span class="badge">🔴 الرجي: ${esc(p.allergies)}</span>`:""}
+  پته: ${esc(p.address||"—")}</p>${allergyBanner(p)}
+  <p><button class="btn2" onclick="downloadPortalFhir()">⬇️ زما ریکارډ ډانلوډ (FHIR JSON)</button></p><p>
   ${p.company?" | شرکت/بیمه: "+esc(p.company):""}</p>
   <h3>نسخې</h3>${portal.prescriptions.length?portal.prescriptions.map(rx=>`<div class="card">
     <b>${esc(rx.created)}</b> — ډاکټر ${esc(rx.doctorName)}<br>تشخیص: ${esc(rx.diagnosis)}
@@ -502,9 +509,12 @@ function printReport(orderId,portalMode){
     <div>د ${esc(o.deptName)} راپور</div></div><div>${esc(o.completedAt||o.created)}</div></div>
     <table><tr><th>ناروغ</th><td>${esc(o.patientName)}</td><th>ID</th><td dir="ltr">${esc(o.patientCode)}</td></tr>
     <tr><th>موبایل</th><td>${esc(o.patientPhone)}</td><th>ډاکټر</th><td>${esc(o.doctorName)}</td></tr></table>
-    <br><table><tr><th>معاینه</th><th>نتیجه</th><th>نارمل حد</th></tr>
-    <tr><td>${esc(o.testName)}</td><td style="white-space:pre-wrap">${esc(o.resultText)}</td>
-    <td>${esc(o.normalRange||"—")}</td></tr></table>
+    ${o.icdCode?`<p>تشخیص: ${esc(o.diagnosis||"")} [ICD-10 ${esc(o.icdCode)}]</p>`:""}
+    ${o.accessionNumber?`<p class="small">Accession: <span dir="ltr">${esc(o.accessionNumber)}</span> | Modality: ${esc(o.modality||"")} | وخت: Asia/Kabul</p>`:""}
+    <br><table><tr><th>معاینه</th><th>نتیجه</th><th>نارمل حد</th><th>واحد</th><th>حالت</th></tr>
+    <tr><td>${esc(o.testName)}</td><td style="white-space:pre-wrap">${esc(o.resultText)}${o.findings?"\nFindings: "+esc(o.findings):""}${o.impression?"\nImpression: "+esc(o.impression):""}</td>
+    <td>${esc(o.normalRange||"—")}</td><td dir="ltr">${esc(o.unit||o.resultUnit||"—")}</td>
+    <td>${o.critical?"🚨 CRITICAL":o.resultFlag==="abnormal"?"⚠️ غیرنارمل":o.resultFlag==="normal"?"✅ نارمل":"—"}</td></tr></table>
     <p style="margin-top:40px">لاسلیک: __________________</p></div>`);
 }
 function render(){
@@ -520,7 +530,7 @@ function render(){
 function vDashboard(){
   const unpaid=D.orders.filter(o=>o.status==="unpaid");
   const paid=D.orders.filter(o=>o.status==="paid");
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const income=D.payments.filter(p=>p.created.startsWith(today)).reduce((s,p)=>s+p.amount,0);
   const low=D.medicines.filter(m=>m.stock<=m.lowThreshold);
   return `<div class="grid">
@@ -841,7 +851,7 @@ function vDoctor(){
       ${esc(c.name)} — <b>${money(c.price)} افغانۍ</b></label>`).join("")||"<p>نشسته.</p>"}</div>`).join("");
   return `<div class="card"><h2>زما ناروغان (${mine.length})</h2>${patientTable(mine.slice(0,50))}</div>
   <div class="card"><h2>نسخه او معاینات ولیکئ</h2>
-  <label>ناروغ</label>${patientSelect("rx_patient")}
+  <label>ناروغ *</label>${patientSelect("rx_patient")}<div id="rx_allergy"></div>
   <label>تشخیص (ICD-10 کوډ هم لټولای شئ)</label>
   <input id="rx_diag" list="icdList" placeholder="مثال: I10 Hypertension">
   <datalist id="icdList">${(D.icd||[]).map(([c,n])=>`<option value="${c} ${esc(n)}">`).join("")}</datalist>
@@ -866,6 +876,14 @@ async function saveRx(print){
       medicine:r.querySelector(".m_name").value,dose:r.querySelector(".m_dose").value,
       duration:r.querySelector(".m_dur").value,instructions:r.querySelector(".m_inst").value}))
       .filter(i=>i.medicine.trim());
+    const pat0=D.patients.find(p=>p.id===patientId);
+    if(pat0&&pat0.allergies){
+      const words=pat0.allergies.toLowerCase().split(/[,،;\s]+/).filter(w=>w.length>2);
+      const bad=items.filter(i=>words.some(w=>i.medicine.toLowerCase().includes(w)));
+      if(bad.length&&!confirm("🔴 الرجي خبرداری:\n"+pat0.name+" له «"+pat0.allergies+
+        "» سره الرجي لري، خو دا درمل ورکړل شوي: "+bad.map(i=>i.medicine).join(", ")+
+        "\n\nبیا هم نسخه ثبت کړم؟")) return;
+    }
     // client-side interaction pre-check
     const names=items.map(i=>i.medicine.toLowerCase());
     const hits=(D.interactions||[]).filter(p=>names.some(m=>m.includes(p.a))&&names.some(m=>m.includes(p.b)));
@@ -878,7 +896,7 @@ async function saveRx(print){
       alert(rxRes.warnings.map(w=>w.message).join("\n"));
     const testIds=[...document.querySelectorAll(".testchk:checked")].map(c=>Number(c.value));
     let orders=[];
-    if(testIds.length) orders=(await api("createOrders",{patientId,catalogIds:testIds})).orders;
+    if(testIds.length) orders=(await api("createOrders",{patientId,catalogIds:testIds,diagnosis:$("rx_diag").value})).orders;
     const pat=D.patients.find(p=>p.id===patientId);
     await refresh();
     if(print) printRx(rx,pat,orders,false);
@@ -1019,7 +1037,7 @@ async function saveEmergency(){ await act(()=>api("addEmergency",{
   medicines:$("em_meds").value,notes:$("em_notes").value}),"✅ ایمرجنسي ثبت شوه."); }
 function vPharmacy(){
   const r=D.user.role, canBuy=r==="admin"||r==="pharmacy_purchase", canSell=r==="admin"||r==="pharmacy_seller";
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const days=(D.settings&&D.settings.expiryAlertDays)||30;
   const expiring=D.medicines.filter(m=>m.expiry&&m.stock>0&&(new Date(m.expiry)-new Date(today))/864e5<=days);
   return `${expiring.length?`<div class="warn">⚠️ <b>د ختمېدو خبرداری (${days} ورځې):</b>
@@ -1085,16 +1103,20 @@ function catalogSection(dept){
   const canEdit=r==="admin"||r==="reception"||r==="administration"||r===dept;
   const items=D.catalog.filter(c=>c.dept===dept&&(c.active||r==="admin"));
   return `<div class="card"><h3>${ROLES[dept]} — معاینات او نرخونه (${items.length})</h3>
-  <div style="overflow:auto"><table><tr><th>معاینه</th><th>نارمل حد</th><th>قیمت (افغانۍ)</th>${canEdit?"<th></th>":""}</tr>
+  <div style="overflow:auto"><table><tr><th>معاینه</th><th>نارمل حد (Reference Range)</th><th>واحد (Unit)</th><th>قیمت (افغانۍ AFN)</th>${canEdit?"<th></th>":""}</tr>
   ${items.map(c=>`<tr><td>${esc(c.name)}${c.active?"":' <span class="pill unpaid">غیرفعال</span>'}</td>
-    <td class="small">${esc(c.normalRange||"—")}</td>
+    <td class="small">${esc(c.normalRange||"—")}${c.refLow!==null&&c.refLow!==undefined||c.refHigh!==null&&c.refHigh!==undefined?`<br><span dir="ltr">${c.refLow??""}–${c.refHigh??""}</span>`:""}</td>
+    <td dir="ltr">${esc(c.unit||"—")}</td>
     <td>${canEdit?`<input type="number" id="price_${c.id}" value="${c.price}" style="width:110px;margin:0">`:money(c.price)}</td>
     ${canEdit?`<td><button class="btn2" onclick="savePrice(${c.id},'${dept}')">ثبت</button></td>`:""}</tr>`).join("")}
   </table></div>
   ${canEdit?`<h4>نوې معاینه ثبت کړئ (${ROLES[dept]})</h4>
   <div class="row"><input id="nc_name_${dept}" placeholder="د معاینې نوم">
   <input id="nc_price_${dept}" type="number" placeholder="قیمت">
-  <input id="nc_range_${dept}" placeholder="نارمل حد (اختیاري)">
+  <input id="nc_range_${dept}" placeholder="نارمل حد (مثال 13–17)">
+  <input id="nc_unit_${dept}" placeholder="واحد Unit (g/dL, mmol/L)" dir="ltr">
+  <input id="nc_low_${dept}" type="number" step="any" placeholder="Ref Low">
+  <input id="nc_high_${dept}" type="number" step="any" placeholder="Ref High">
   <button onclick="addCatalog('${dept}')">ثبت کړه</button></div>`:""}
   </div>`;
 }
@@ -1104,10 +1126,13 @@ function vCatalog(){
 }
 async function savePrice(id,dept){ const c=D.catalog.find(x=>x.id===id);
   await act(()=>api("saveCatalog",{id,name:c.name,dept,price:Number($("price_"+id).value),
-    normalRange:c.normalRange||""}),"✅ قیمت ثبت شو."); }
+    normalRange:c.normalRange||"",unit:c.unit||"",
+    refLow:c.refLow??"",refHigh:c.refHigh??""}),"✅ قیمت ثبت شو."); }
 async function addCatalog(dept){ await act(()=>api("saveCatalog",{
   name:$("nc_name_"+dept).value,dept,price:Number($("nc_price_"+dept).value),
-  normalRange:$("nc_range_"+dept).value}),"✅ نوې معاینه ثبت شوه."); }
+  normalRange:$("nc_range_"+dept).value,unit:($("nc_unit_"+dept)||{}).value||"",
+  refLow:($("nc_low_"+dept)||{}).value||"",refHigh:($("nc_high_"+dept)||{}).value||""}),
+  "✅ نوې معاینه ثبت شوه."); }
 function vNotifications(){
   return `<div class="card"><h2>نوټیفیکیشنونه</h2>
   <button class="btn2" onclick="markRead()">ټول لوستل شوي وګڼه</button><br><br>
@@ -1147,11 +1172,32 @@ async function resetPass(id){ const p=prompt("نوی پاسورډ ولیکئ (ل
 async function saveCommission(id){ await act(()=>api("updateUser",
   {userId:id,commissionPct:Number($("comm_"+id).value)}),"✅ کمیشن ثبت شو."); }
 function vAudit(){
-  return `<div class="card"><h2>آډیټ لاګ</h2><div style="overflow:auto">
-  <table><tr><th>نېټه</th><th>یوزر</th><th>عمل</th><th>تفصیل</th></tr>
-  ${D.audit.map(a=>`<tr><td>${esc(a.created)}</td><td>${esc(a.userName)}</td>
-  <td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</table></div></div>`;
+  return `<div class="card"><h2>📜 آډیټ لاګ (Audit Trail — څوک، څه، کله)</h2>
+  <p class="small">وخت: Asia/Kabul | هر جوړول/بدلول/حذف/تادیه/نتیجه OK/ننوتل ثبتېږي.</p>
+  <div class="row"><input id="audit_q" placeholder="لټون: یوزر، عمل، تفصیل..." oninput="filterAudit()">
+  <button class="btn2" onclick="exportAudit('csv')">⬇️ CSV ډانلوډ</button>
+  <button class="btn2" onclick="exportAudit('json')">⬇️ JSON ډانلوډ</button></div>
+  <div style="overflow:auto"><table><tr><th>نېټه/وخت (کابل)</th><th>یوزر</th><th>رول</th><th>عمل</th><th>تفصیل</th></tr>
+  ${D.audit.map(a=>`<tr class="auditrow" data-t="${esc((a.userName+" "+(a.username||"")+" "+a.action+" "+a.detail).toLowerCase())}">
+  <td>${esc(a.created)}</td><td>${esc(a.userName)}<br><span class="small" dir="ltr">${esc(a.username||"")}</span></td>
+  <td>${esc(ROLES[a.role]||a.role||"")}</td>
+  <td dir="ltr">${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</table></div></div>`;
 }
+function filterAudit(){ const q=$("audit_q").value.trim().toLowerCase();
+  document.querySelectorAll(".auditrow").forEach(el=>
+    el.style.display=!q||el.dataset.t.includes(q)?"":"none"); }
+async function exportAudit(kind){
+  try{ const r=await api("exportAudit",{});
+    let blob,name;
+    if(kind==="csv"){ const rows=[["created_kabul","username","user","role","action","detail"]];
+      for(const a of r.audit) rows.push([a.created,a.username,a.userName,a.role,a.action,a.detail]);
+      const csv=rows.map(x=>x.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+      blob=new Blob(["\ufeff"+csv],{type:"text/csv"}); name="hospital-audit.csv";
+    } else { blob=new Blob([JSON.stringify(r,null,2)],{type:"application/json"});
+      name="hospital-audit.json"; }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download=name; a.click();
+  }catch(e){ alert(e.message); } }
 function vAccounts(){
   return `<div class="card"><h2>حسابونه</h2>
   <div class="row"><div><label>له نېټې</label><input id="ac_from" type="date"></div>
@@ -1239,7 +1285,7 @@ async function restoreBackup(day){
 </script>
 <script>
 function vQueue(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const todays=D.appointments.filter(a=>a.date===today);
   return `<div class="card"><h2>نوبت / ټوکن ورکړئ</h2>
   <label>ناروغ</label>${patientSelect("ap_patient")}
@@ -1336,7 +1382,7 @@ async function addBlood(){ await act(()=>api("addBlood",{group:$("bl_group").val
 async function useBlood(){ await act(()=>api("useBlood",{group:$("bu_group").value,
   units:Number($("bu_units").value),patientCode:$("bu_patient").value}),"✅ وینه وکارول شوه."); }
 function vStaff(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const month=today.slice(0,7);
   return `<div class="card"><h2>حاضري</h2>
   <div class="row"><div><label>کارکوونکی</label><select id="att_user">
@@ -1557,7 +1603,7 @@ const _render5=render;
 render=function(){ if(view==="reports"&&D){ $("main").innerHTML=msg+vReports(); msg=""; return; } _render5(); };
 let lastReport=null;
 function vReports(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const u=window.APP_UPDATE||{};
   return `<div class="card"><h2>📊 ده اډمین راپور — ټولې برخې</h2>
   <div class="row"><div><label>له نېټې</label><input id="rp_from" type="date" value="${today}"></div>
@@ -1694,7 +1740,7 @@ function render(){
 }
 function billHTML(bill,adm,pat){
   return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="">${esc(D.hospital)}</h2>
-  <div>د بستر ناروغ بل</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
+  <div>د بستر ناروغ بل</div></div><div>${todayKabul()}</div></div>
   <p>ناروغ: <b>${esc(pat?pat.name:adm.patientName||"")}</b> (${esc(pat?pat.code:adm.patientCode||"")})
   | بستر: ${esc(adm.bedName)} | تشخیص: ${esc(adm.diagnosis||"")}<br>
   بستر کېدل: ${esc(adm.admittedAt)} ${adm.dischargedAt?"| رخصت: "+esc(adm.dischargedAt):""}</p>
@@ -1726,7 +1772,8 @@ function vBeds(){
   <div class="row"><div><label>خالي بستر</label><select id="adm_bed">
     ${D.beds.filter(b=>!b.patientId).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select></div>
   <div><label>ډاکټر</label><select id="adm_doctor">${doctorOptions(0)}</select></div>
-  <div><label>تشخیص</label><input id="adm_diag"></div></div>
+  <div><label>تشخیص (ICD-10)</label><input id="adm_diag" list="icdListAdm" placeholder="I10 Hypertension">
+  <datalist id="icdListAdm">${(D.icd||[]).map(([c,n])=>`<option value="${c} ${esc(n)}">`).join("")}</datalist></div></div>
   <div class="row"><div><label>ډیپازټ (افغانۍ)</label><input id="adm_deposit" type="number" value="0"></div>
   <div><label>د بستر ورځنی نرخ</label><input id="adm_rate" type="number" value="0"></div></div>
   <button onclick="admitFull()">بستر کړه او د بستر کېدو کارت چاپ کړه</button></div>
@@ -1792,7 +1839,9 @@ async function admitFull(){
   }catch(e){ flash(e.message,false); render(); }
 }
 async function discharge(bedId){
-  try{ const r=await api("dischargeBed",{bedId});
+  const dd=prompt("د رخصت تشخیص (ICD-10 کوډ هم لیکلای شئ، مثال: I10 Hypertension) — که نه وي، خالي یې پرېږدئ:")||"";
+  const cond=dd?prompt("د رخصت حالت (ښه شوی / ښه کېږي / بل روغتون ته راجع):")||"":"";
+  try{ const r=await api("dischargeBed",{bedId,dischargeDiagnosis:dd,dischargeCondition:cond});
     await refresh(); view="beds"; renderNav(); render();
     if(r.bill&&r.admission) printHTML(billHTML(r.bill,r.admission,null));
     else { flash("✅ ناروغ رخصت شو."); render(); }
@@ -1830,7 +1879,7 @@ async function runningBill(id){
 </script>
 <script>
 function vOperations(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const dayList=D.operations.filter(o=>o.date===today);
   const statusName={booked:"بک شوی",in_ot:"په OT کې",recovery:"ریکوري",ward:"وارډ ته",done:"بشپړ",cancelled:"لغوه",scheduled:"بک شوی"};
   return `<div class="card"><h2>عملیات خونه (OT) — نوی بکینګ</h2>
@@ -1922,12 +1971,13 @@ async function showRecord(id){
     el.innerHTML=`<div class="card"><h2>📁 دوسیه: ${esc(r.patient.name)} — <span dir="ltr">${esc(r.patient.code)}</span></h2>
     <p>موبایل: ${esc(r.patient.phone)} | پته: ${esc(r.patient.address)} | عمر: ${esc(r.patient.age)}
     | ډاکټر: ${esc(r.patient.doctorName||"—")}
-    ${r.patient.allergies?`<br><span class="badge">🔴 الرجي: ${esc(r.patient.allergies)}</span>`:""}
+    </p>${allergyBanner(r.patient)}<p>
     ${r.patient.company?`<br>شرکت/بیمه: ${esc(r.patient.company)}`:""}</p>
     <div class="row">
       <button class="btn2" onclick="printDischarge()">د رخصت خلاصه چاپ</button>
       <button class="btn2" onclick="referralForm()">بل روغتون ته راجع کول</button>
-      <button class="btn2" onclick="certForm()">سندونه (زېږون/مړینه/رضایت)</button></div>
+      <button class="btn2" onclick="certForm()">سندونه (زېږون/مړینه/رضایت)</button>
+      <button class="btn2" onclick="downloadFhir(${id})">⬇️ FHIR JSON ډانلوډ</button></div>
     <div id="docForms"></div>
     <h3>اسناد او فایلونه (سکین/عکس/PDF)</h3>
     <input id="doc_q" placeholder="سند ولټوئ..." oninput="filterDocs()">
@@ -1938,7 +1988,7 @@ async function showRecord(id){
     <input type="file" id="doc_file" accept="image/*,.pdf"></div>
     <button onclick="uploadDoc(${id})">سند دوسیې ته پورته کړه</button>
     <h3>بستر کېدل</h3>${r.admissions.map(a=>`<p>${esc(a.admittedAt)} — ${esc(a.bedName)}
-      (${esc(a.diagnosis)}) ${a.status==="admitted"?"🔴 اوس بستر دی":"رخصت: "+esc(a.dischargedAt)}</p>`).join("")||"<p>نشسته.</p>"}
+      (${esc(a.diagnosis)}${a.icdCode?" [ICD-10 "+esc(a.icdCode)+"]":""}) ${a.status==="admitted"?"🔴 اوس بستر دی":"رخصت: "+esc(a.dischargedAt)+(a.dischargeDiagnosis?" — "+esc(a.dischargeDiagnosis)+(a.dischargeIcdCode?" [ICD-10 "+esc(a.dischargeIcdCode)+"]":""):"")}</p>`).join("")||"<p>نشسته.</p>"}
     <h3>نسخې</h3>${r.prescriptions.map(rx=>`<p><b>${esc(rx.created)}</b> ډاکټر ${esc(rx.doctorName)} — ${esc(rx.diagnosis)}<br>
       ${rx.items.map(i=>esc(i.medicine)+" "+esc(i.dose)+" "+esc(i.duration)).join("، ")}</p>`).join("")||"<p>نشسته.</p>"}
     <h3>معاینات</h3>${orderTable(r.orders)}
@@ -1951,7 +2001,7 @@ async function showRecord(id){
 }
 function docListHTML(docs){
   return docs.length?docs.map(d=>`<p class="docrow" data-t="${esc((d.title+" "+d.category).toLowerCase())}">
-    📄 <b>${esc(d.title)}</b> — ${esc(d.category)} (${esc(d.created)}, ${esc(d.byName||"")})
+    📄 <b>${esc(d.title)}</b> — ${esc(d.documentType||d.category)}${d.department?" | "+esc(d.department):""} (${esc(d.created)}, ${esc(d.byName||"")})
     <button class="btn2" onclick="openDoc(${d.id})">وګوره</button></p>`).join(""):"<p>سند نشته.</p>";
 }
 function filterDocs(){ const q=$("doc_q").value.trim().toLowerCase();
@@ -1976,11 +2026,13 @@ function printDischarge(){
   const r=window._record; if(!r)return; const p=r.patient;
   const adm=r.admissions[0]||{};
   printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="">${esc(D.hospital)}</h2>
-  <div>د رخصت خلاصه (Discharge Summary)</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
+  <div>د رخصت خلاصه (Discharge Summary)</div></div><div>${todayKabul()}</div></div>
   <table><tr><th>ناروغ</th><td>${esc(p.name)}</td><th>ID</th><td dir="ltr">${esc(p.code)}</td></tr>
   <tr><th>عمر/جنس</th><td>${esc(p.age)} ${esc(p.gender)}</td><th>موبایل</th><td>${esc(p.phone)}</td></tr>
   <tr><th>بستر کېدل</th><td>${esc(adm.admittedAt||"—")}</td><th>رخصت</th><td>${esc(adm.dischargedAt||"—")}</td></tr>
-  <tr><th>تشخیص</th><td colspan="3">${esc(adm.diagnosis||(r.prescriptions[0]||{}).diagnosis||"")}</td></tr></table>
+  <tr><th>تشخیص (بستر کېدل)</th><td colspan="3">${esc(adm.diagnosis||(r.prescriptions[0]||{}).diagnosis||"")}${adm.icdCode?" [ICD-10 "+esc(adm.icdCode)+"]":""}</td></tr>
+  ${adm.dischargeDiagnosis?`<tr><th>د رخصت تشخیص</th><td colspan="3">${esc(adm.dischargeDiagnosis)}${adm.dischargeIcdCode?" [ICD-10 "+esc(adm.dischargeIcdCode)+"]":""}${adm.dischargeCondition?" | حالت: "+esc(adm.dischargeCondition):""}</td></tr>`:""}
+  ${p.allergies?`<tr><th>🔴 الرجي</th><td colspan="3"><b>${esc(p.allergies)}</b></td></tr>`:""}</table>
   <h3>درملنه او نسخې</h3>${r.prescriptions.map(rx=>`<p>${esc(rx.created)} — ${esc(rx.diagnosis)}<br>
     ${rx.items.map(i=>esc(i.medicine)+" "+esc(i.dose)+" "+esc(i.duration)).join("، ")}</p>`).join("")}
   <h3>معاینات او نتایج</h3>${orderTable(r.orders.filter(o=>o.status==="completed"))}
@@ -2330,7 +2382,7 @@ function vDepartments(){
   const depts=(D.departments||[]).filter(d=>d.active||D.user.role==="admin");
   if(!selDept) selDept=D.user.department||"dental";
   const d=depts.find(x=>x.key===selDept)||depts[0];
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const queue=D.appointments.filter(a=>a.dept===d.key&&a.date===today);
   const services=D.catalog.filter(c=>c.dept===d.key&&c.active);
   const records=D.deptRecords.filter(r=>r.dept===d.key);
@@ -2493,7 +2545,7 @@ vStaff=function(){
   return _vStaff()+`<div class="card"><h2>ډیوټي روسټر (Duty Roster)</h2>
   <div class="row"><div><label>کارکوونکی</label><select id="ro_user">
     ${D.users.map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.staffTypeName||u.roleName)}</option>`).join("")}</select></div>
-  <div><label>نېټه</label><input id="ro_date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+  <div><label>نېټه</label><input id="ro_date" type="date" value="${todayKabul()}"></div>
   <div><label>شفټ</label><select id="ro_shift"><option>ورځ</option><option>شپه</option><option>ایمرجنسي کال</option></select></div></div>
   <button onclick="saveRoster()">ډیوټي وټاکه</button>
   <table><tr><th>نېټه</th><th>کارکوونکی</th><th>شفټ</th><th>څانګه</th></tr>
@@ -2707,7 +2759,7 @@ function goView(v){view=v;renderNav();render();window.scrollTo(0,0);}
 const _vDashboardPro=vDashboard;
 vDashboard=function(){
   const unpaid=D.orders.filter(o=>o.status==="unpaid"),waiting=D.orders.filter(o=>o.status==="paid");
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const income=D.payments.filter(p=>p.created.startsWith(today)).reduce((s,p)=>s+p.amount,0);
   const myComm=(D.commissions||[]).filter(c=>c.created.startsWith(today)).reduce((s,c)=>s+c.amount,0);
   return `<div class="card"><h2>👋 ${esc(D.user.name)} — ${esc(D.user.staffTypeName||ROLES[D.user.role]||"")}</h2>
@@ -2816,15 +2868,20 @@ function resultEntryForm(o){
   const isLab=o.dept==="lab";
   return `<div class="card" style="border:3px solid #00a676"><h2>✍️ نتیجه ولیکئ — ${esc(o.patientName)} (${esc(o.patientCode)})</h2>
   <p><b>${esc(o.testName)}</b> | ${stagePill(o)}<br>
-  <span class="small">ډاکټر: ${esc(o.doctorName)} | نارمل حد: ${esc(o.normalRange||"—")}</span></p>
+  <span class="small">ډاکټر: ${esc(o.doctorName)} | نارمل حد: ${esc(o.normalRange||"—")}${o.unit?" | واحد: "+esc(o.unit):""}${o.accessionNumber?' | Accession: <span dir="ltr">'+esc(o.accessionNumber)+"</span>":""}${o.modality?" | Modality: "+esc(o.modality):""}${o.icdCode?" | ICD-10 "+esc(o.icdCode):""}</span></p>
+  ${allergyBanner((D.patients||[]).find(p=>p.id===o.patientId))}
   ${isLab?`<div class="row"><div><label class="biglabel">د نتیجې ارزښت (Value)</label>
     <input id="rv_${o.id}" dir="ltr" placeholder="13.5" value="${esc(o.resultValue||"")}"></div>
-  <div><label class="biglabel">واحد (Unit)</label><input id="ru_${o.id}" dir="ltr" placeholder="g/dL" value="${esc(o.resultUnit||"")}"></div>
+  <div><label class="biglabel">واحد (Unit)</label><input id="ru_${o.id}" dir="ltr" placeholder="g/dL" value="${esc(o.resultUnit||o.unit||"")}"></div>
   <div><label class="biglabel">حالت</label><select id="rf_${o.id}">
     <option value="normal" ${o.resultFlag==="normal"?"selected":""}>✅ نارمل (Normal)</option>
     <option value="abnormal" ${o.resultFlag==="abnormal"?"selected":""}>⚠️ غیرنارمل (Abnormal)</option>
     <option value="critical" ${o.resultFlag==="critical"?"selected":""}>🚨 عاجل (Critical)</option></select></div></div>`:""}
-  <label class="biglabel">${isLab?"بشپړه نتیجه / راپور":"د راپور متن (Report)"}</label>
+  ${isLab?"":`<label class="biglabel">موندنې (Findings)</label>
+  <textarea id="find_${o.id}" rows="4" placeholder="څه مو ولیدل...">${esc(o.findings||"")}</textarea>
+  <label class="biglabel">نتیجه‌گیری (Impression)</label>
+  <textarea id="imp_${o.id}" rows="3" placeholder="وروستۍ نتیجه‌گیری...">${esc(o.impression||"")}</textarea>`}
+  <label class="biglabel">${isLab?"بشپړه نتیجه / راپور":"د راپور متن (Report — که Findings/Impression ډک وي، دا اختیاري دی)"}</label>
   <textarea id="res_${o.id}" rows="5" placeholder="${isLab?"مثال: Hb 13.5 g/dL, WBC 7000, Platelets 250k":"د ایکسرې/الټراساونډ/ECG راپور ولیکئ..."}">${esc(o.resultText||"")}</textarea>
   <label class="biglabel">یادښت (Notes)</label><input id="rn_${o.id}" value="${esc(o.resultNotes||"")}">
   <label class="biglabel">عکس/PDF ضمیمه (اختیاري، تر ~۱ MB)</label>
@@ -2843,6 +2900,7 @@ async function submitResultMode(orderId,mode){
     const f=attEl&&attEl.files[0];
     const g=id=>{const e=$(id+"_"+orderId);return e?e.value:"";};
     await api("submitResult",{orderId,mode,resultText:g("res"),resultValue:g("rv"),
+      findings:g("find"),impression:g("imp"),
       resultUnit:g("ru"),resultFlag:g("rf"),resultNotes:g("rn"),
       attachment:att,attachmentName:f?f.name:"",
       critical:!!($("crit_"+orderId)&&$("crit_"+orderId).checked)});
@@ -2912,7 +2970,7 @@ async function saveCommissionCfg(){
 }
 async function loadCommissionReport(){
   try{ const r=await api("commissionReport",{});
-    const today=new Date().toISOString().slice(0,10);
+    const today=todayKabul();
     const todayTotal=(r.byDay.find(d=>d.day===today)||{}).amount||0;
     $("commReportOut").innerHTML=`<h4>📊 کمیشن راپور — ${r.cfg.enabled?"فعال":"بند (اختیاري)"}</h4>
     <p>د نن ټول کمیشن: <b>${money(todayTotal)} افغانۍ</b> | ټولټال: <b>${money(r.total)} افغانۍ</b></p>
@@ -2926,7 +2984,7 @@ async function loadCommissionReport(){
 }
 function printCommission(){ const r=window._commReport; if(!r)return;
   printHTML(`<div class="report"><div class="rhead"><div><h2>${esc(D.hospital)}</h2>
-  <div>د کمیشن راپور</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
+  <div>د کمیشن راپور</div></div><div>${todayKabul()}</div></div>
   <table><tr><th>کارکوونکی</th><th>رول</th><th>شمېر</th><th>بنسټ</th><th>کمیشن</th></tr>
   ${r.byUser.map(x=>`<tr><td>${esc(x.userName)}</td><td>${esc(ROLES[x.role]||x.role)}</td>
   <td>${x.entries}</td><td>${money(x.base)}</td><td>${money(x.amount)}</td></tr>`).join("")}
@@ -2954,7 +3012,7 @@ navItems=function(){
 // ===== Benchmark layer: ICTHospital + Odoo + OpenEMR patterns (no branding/code) =====
 const _vDashBench=vDashboard;
 vDashboard=function(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=todayKabul();
   const occ=D.beds.filter(b=>b.patientId).length, free=D.beds.length-occ;
   const pendPay=D.orders.filter(o=>o.status==="unpaid").reduce((s,o)=>s+o.price,0);
   const apptToday=D.appointments.filter(a=>a.date===today&&a.status!=="cancelled").length;
@@ -3008,7 +3066,7 @@ showRecord=async function(id){ await _showRecordBench(id);
 const _renderBench=render;
 render=function(){ _renderBench();
   if(view==="reports"&&D&&!document.getElementById("benchReports")){
-    const today=new Date().toISOString().slice(0,10);
+    const today=todayKabul();
     const outLab=D.orders.filter(o=>o.status==="paid");
     const debtors={}; D.orders.filter(o=>o.status==="unpaid").forEach(o=>{
       debtors[o.patientCode]=debtors[o.patientCode]||{name:o.patientName,total:0,n:0};
@@ -3124,8 +3182,86 @@ render=function(){ _renderAbout();
     <h2>${esc(D.hospital)}</h2>
     <div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div>
     <div dir="ltr">Phone number 0707680236</div></div>
-    <p class="small">بڼه 2.1 — ویب، موبایل اپ او کمپیوټر سیټ اپ یو ډیزاین، یو سیستم.</p>`;
+    <p class="small">بڼه 2.2 — ویب، موبایل اپ او کمپیوټر سیټ اپ یو ډیزاین، یو سیستم.</p>`;
     document.getElementById("main").appendChild(div);
   }
 };
 </script>
+
+<style id="standardsCss">
+/* International standards: accessibility + safety */
+.allergy-banner{background:#b3261e;color:#fff;font-weight:900;font-size:17px;
+padding:12px 16px;border-radius:12px;margin:10px 0;line-height:1.8}
+button,.btn,input,select,textarea{min-height:48px}
+nav#nav button{min-height:48px}
+:focus-visible{outline:3px solid #ff8f00!important;outline-offset:2px}
+.small{color:#3d5a68}
+label{line-height:1.7}
+td,th,button,.card{overflow-wrap:anywhere;white-space:normal}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:24px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script>
+// ===== International standards layer (ICD-10 / FHIR-like / IHE-style / HIMSS-style)
+// Principles adopted only — NO HL7/FHIR/IHE/HIMSS certification is claimed.
+async function downloadFhir(patientId){
+  try{ const r=await api("exportFhir",{patientId});
+    const pat=(r.bundle.entry||[]).find(e=>e.resource.resourceType==="Patient");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(r.bundle,null,2)],{type:"application/fhir+json"}));
+    a.download="fhir-"+((pat&&pat.resource.id)||patientId)+".json"; a.click();
+  }catch(e){ alert(e.message); } }
+async function downloadPortalFhir(){
+  try{ const r=await api("portalFhir",{identifier:$("p_ident").value,code:$("p_code").value,
+      hospitalCode:(portal&&portal.hospitalCode)||""});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(r.bundle,null,2)],{type:"application/fhir+json"}));
+    a.download="my-record-fhir.json"; a.click();
+  }catch(e){ alert(e.message); } }
+// accessibility: label every control (aria-label from visible label/placeholder),
+// required marks, allergy banner on prescription patient change
+const _renderStd=render;
+render=function(){ _renderStd();
+  document.querySelectorAll("input,select,textarea").forEach(el=>{
+    if(el.getAttribute("aria-label")) return;
+    const lab=el.closest("div")&&el.closest("div").querySelector("label");
+    const txt=(lab&&lab.textContent.trim())||el.placeholder||el.id||"";
+    if(txt) el.setAttribute("aria-label",txt.replace(/\s+/g," ").slice(0,120));
+  });
+  const rxp=$("rx_patient");
+  if(rxp&&!rxp.dataset.stdBound){ rxp.dataset.stdBound="1";
+    const show=()=>{ const pat=(D.patients||[]).find(p=>p.id===Number(rxp.value));
+      const slot=$("rx_allergy"); if(slot) slot.innerHTML=allergyBanner(pat); };
+    rxp.addEventListener("change",show); show(); }
+  // analytics + standards status on reports/settings (admin/administration)
+  if((view==="reports"||view==="settings")&&D&&!document.getElementById("stdCard")){
+    const div=document.createElement("div"); div.className="card"; div.id="stdCard";
+    const b=D.backupStatus||{};
+    div.innerHTML=`<h3>🌐 نړیوال سټنډرډ او انالیټکس (International Standards)</h3>
+    <p class="small">ICD-10 تشخیص کوډونه: <b>${(D.icd||[]).length}</b> | وخت: Asia/Kabul |
+    پیسې: افغانۍ (AFN) | د ناروغ ID (MRN): <span dir="ltr">H-000001</span></p>
+    <p class="small">بیک اپ: هره ورځ په سرور کې (وروستي ${b.keepDays||14} ورځې)${b.lastBackupDay?" — وروستی: "+esc(b.lastBackupDay):""} |
+    Google Drive: ${b.googleDriveConnected?"✅ نښلول شوی":"⚠️ لا نه دی نښلول شوی (اډمین په تنظیماتو کې نښلوي)"} |
+    ایمیل بیک اپ: ⚠️ فعال نه دی (SMTP نشته)</p>
+    <div id="analyticsOut"><button class="btn2" onclick="loadAnalytics()">📊 انالیټکس وګوره (Analytics)</button></div>
+    <p class="small">FHIR/IHE/HIMSS اصول کارول شوي دي (د ناروغ پېژندنه، اسنادو دوسیه، آډیټ،
+    بې‌کاغذه امر/نتیجه) — رسمي تصدیق (certification) نشته.</p>`;
+    document.getElementById("main").appendChild(div);
+  }
+};
+async function loadAnalytics(){
+  try{ const r=await api("analytics",{});
+    $("analyticsOut").innerHTML=`<div class="grid">
+    ${[["ناروغان",r.patients],["د نن امرونه",r.ordersToday],["د نن OK نتیجې",r.verifiedToday],
+       ["🚨 Critical",r.criticalResults],["⚠️ غیرنارمل",r.abnormalResults],
+       ["نسخې",r.prescriptions],["بستر اشغال",r.bedsOccupied+"/"+r.bedsTotal],
+       ["د نن عاید",fmtAFN(r.incomeToday)],["اسناد (دوسیه)",r.documents],
+       ["آډیټ ثبتونه",r.auditEntries]]
+      .map(([n,v])=>`<div class="card"><div class="stat">${esc(v)}</div>${n}</div>`).join("")}</div>
+    <p>معاینات د بخش له مخې: ${Object.entries(r.ordersByDept||{}).map(([d,c])=>
+      esc(ROLES[d]||d)+": <b>"+c+"</b>").join(" | ")}</p>
+    <p>ډېر تشخیصونه (ICD-10): ${(r.topIcd||[]).map(x=>
+      `<span class="pill" dir="ltr">${esc(x.code)} × ${x.count}</span>`).join(" ")||"—"}</p>`;
+  }catch(e){ $("analyticsOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
+</script>
+
