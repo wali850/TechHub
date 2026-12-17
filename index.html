@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>د روغتون سیستم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e5a">
+<link rel="icon" href="https://olywdsnmhqdvfckjesyt.supabase.co/functions/v1/hospital/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#eef3f6;color:#17303c}
+header{background:linear-gradient(135deg,#0b6e5a,#0a4d68);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{font-size:22px;margin:0}header .sub{opacity:.88;font-size:13px}
+nav{background:#fff;border-bottom:2px solid #d7e3e8;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5}
+nav button{background:#e6f0f3;color:#0a4d68;padding:8px 14px;border-radius:20px;font-size:14px}
+nav button.on{background:#0b6e5a;color:#fff}
+main{max-width:1150px;margin:16px auto;padding:0 12px 50px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(10,60,80,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{font-size:30px;font-weight:700;color:#0b6e5a}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e2ebef;padding:9px 8px;text-align:right;vertical-align:top}
+th{background:#f2f7f9;color:#0a4d68}
+input,select,textarea{width:100%;padding:10px;border:1px solid #b9ccd4;border-radius:9px;margin:4px 0 12px;font-size:15px;background:#fff;font-family:inherit}
+label{font-weight:600;font-size:14px;color:#33535f}
+button{background:#0b6e5a;color:#fff;border:0;padding:11px 20px;border-radius:9px;font-size:15px;cursor:pointer;font-family:inherit}
+button:hover{background:#095a4a}.btn2{background:#e6f0f3;color:#0a4d68}.danger{background:#b3261e}
+.warn{background:#fff3cd;border:1px solid #e6c65c;padding:12px;border-radius:10px;margin-bottom:12px}
+.ok{background:#e2f4e5;border:1px solid #7fc48b;padding:12px;border-radius:10px;margin-bottom:12px}
+.err{background:#fde8e8;border:1px solid #e59a9a;padding:12px;border-radius:10px;margin-bottom:12px}
+.badge{background:#b3261e;color:#fff;border-radius:12px;padding:1px 8px;font-size:12px}
+.pill{padding:2px 10px;border-radius:12px;font-size:12px;background:#e6f0f3;white-space:nowrap}
+.unpaid{background:#fde8e8}.paid{background:#fff3cd}.completed{background:#e2f4e5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.small{font-size:13px;color:#5b7683}.center{text-align:center}
+.checks{max-height:320px;overflow:auto;border:1px solid #d7e3e8;border-radius:10px;padding:10px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:400;padding:6px 2px;border-bottom:1px solid #eef3f6}
+.checks input{width:auto;margin:0}
+.padwrap{position:relative;width:100%;max-width:640px;aspect-ratio:210/297;border:2px dashed #0b6e5a;background:#fafafa;margin:10px auto;overflow:hidden}
+.padwrap img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.padfield{position:absolute;transform:translate(-50%,-50%);background:rgba(11,110,90,.15);border:1px solid #0b6e5a;border-radius:6px;padding:2px 8px;cursor:move;white-space:pre-wrap;text-align:center;min-width:60px;touch-action:none}
+.idcard{max-width:420px;margin:10px auto;border-radius:16px;padding:20px;color:#fff;background:linear-gradient(135deg,#0b6e5a,#0a4d68);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.idcard .code{font-size:30px;font-weight:800;letter-spacing:2px}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
+.report{font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding:10px}
+.report .rhead{border-bottom:3px solid #0b6e5a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.report h2{margin:0;color:#0b6e5a}.report table{width:100%;border-collapse:collapse}
+.report th,.report td{border:1px solid #bbb;padding:8px;text-align:right}
+</style></head><body>
+<header><div><h1>🏥 <span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div>
+<div class="sub" id="hUser"></div></header>
+<nav id="nav" style="display:none"></nav>
+<main id="main"><div class="card center">بارېږي…</div></main>
+<div id="printArea"></div>
+
+
+
+
+
+
+
+<script src="app1.js"></script><script src="app2.js"></script></body></html>
+
+
+
+
+
+
+
