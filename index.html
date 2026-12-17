@@ -149,7 +149,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ffd54f;border-color:#
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=x=>Number(x||0).toLocaleString("en-US");
-const BASE="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/";
+const BASE=location.origin+location.pathname.replace(/[^/]*$/,"");
 let token=localStorage.getItem("hs_token")||"", D=null, view="dashboard", selPatient=null, portal=null, msg="";
 const ROLES={admin:"اډمین",doctor:"ډاکټر",reception:"رسیپشن",lab:"لابراتوار",ultrasound:"الټراساونډ",xray:"ایکسرې",ecg:"ECG",other:"نور معاینات",emergency:"ایمرجنسي",pharmacy_seller:"دواخانه — سیلر",pharmacy_purchase:"دواخانه — پرچیز",administration:"اداره"};
 const DEPTS=["lab","ultrasound","xray","ecg","other"];
@@ -224,7 +224,7 @@ setInterval(async()=>{ if(!D||!token) return;
 async function boot(){
   $("nav").style.display="none";
   try{
-    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||"";
+    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[];
     if(st.setupNeeded) return renderSetup();
     if(token){ try{ bridge(); await refresh(); return; }catch(e){ token=""; localStorage.removeItem("hs_token"); } }
     renderLogin();
@@ -247,16 +247,18 @@ async function doSetup(){ try{
 function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
   <div class="login-stack">
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
+    <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
     <label>پاسورډ</label><input id="l_pass" type="password" onkeydown="if(event.key==='Enter')doLogin()">
     <button style="width:100%" onclick="doLogin()">ننوځه</button>
     <div style="text-align:center;margin:12px 0;color:#64748b">— یا —</div>
     <div id="gBtn" style="display:flex;justify-content:center"></div>
     <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:2px solid #e5e7eb" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه · Sign in with Google</button>
-    <p class="small" style="text-align:center">ګوګل ننوتل یوازې د اډمین لپاره دی.</p></div>
+    <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل خپل روغتون جوړوي، بیا خپل یوزران جوړوي.</p></div>
   <div class="patient-box"><h2>ناروغ: خپل نمبر یا ایډي داخل کړه</h2>
     <div class="sub3">بیمار: شماره موبایل یا آی‌دی خود را وارد کنید<br>
     <span dir="ltr">Patient: enter your mobile number or ID</span></div>
+    <label>🏥 خپل روغتون وټاکئ</label><select id="p_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>📱 موبایل نمبر یا ایډي (ID)</label>
     <input id="p_ident" dir="ltr" inputmode="tel" placeholder="0700 000 000  یا  H-000001"
       onkeydown="if(event.key==='Enter')doPortal()">
@@ -269,11 +271,11 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="banner.
   </div><div id="portalOut"></div>`; initGoogleBtn(); }
 async function doLogin(){ try{
   let r;
-  try{ r=await api("login",{username:$("l_user").value,password:$("l_pass").value}); }
+  try{ r=await api("login",{username:$("l_user").value,password:$("l_pass").value,hospitalCode:($("l_hosp")||{}).value||""}); }
   catch(e){ if(String(e.message).includes("TOTP_REQUIRED")){
       const code=prompt("د Authenticator اپ ۶ عددي کوډ ولیکئ:");
       if(!code) throw e;
-      r=await api("login",{username:$("l_user").value,password:$("l_pass").value,totp:code});
+      r=await api("login",{username:$("l_user").value,password:$("l_pass").value,totp:code,hospitalCode:($("l_hosp")||{}).value||""});
     } else throw e; }
   token=r.token; localStorage.setItem("hs_token",token); bridge(); msg="";
   view="dashboard"; await refresh();
@@ -304,7 +306,7 @@ async function onGoogleCred(resp){
   }catch(e){ flash(e.message,false); renderLogin(); }
 }
 async function doPortal(){ try{
-  portal=await api("portalLogin",{identifier:$("p_ident").value,code:$("p_code").value});
+  portal=await api("portalLogin",{identifier:$("p_ident").value,code:$("p_code").value,hospitalCode:($("p_hosp")||{}).value||portal.hospitalCode||""});
   const p=portal.patient;
   $("portalOut").innerHTML=`<div class="card"><h2>${esc(portal.hospital)} — د ${esc(p.name)} ریکارډ</h2>
   <p>نوم: <b>${esc(p.name)}</b>${p.father?" — د "+esc(p.father)+" زوی/لور":""}<br>
@@ -371,14 +373,14 @@ async function doPortal(){ try{
 }catch(e){ $("portalOut").innerHTML=`<div class="err">${esc(e.message)}</div>`;
   $("portalOut").scrollIntoView({behavior:"smooth"}); } }
 async function openPortalDoc(id){
-  try{ const r=await api("portalDocument",{identifier:$("p_ident").value,code:$("p_code").value,documentId:id});
+  try{ const r=await api("portalDocument",{identifier:$("p_ident").value,code:$("p_code").value,documentId:id,hospitalCode:portal.hospitalCode||""});
     const w=window.open("","_blank");
     if(r.document.startsWith("data:image")) w.document.write(`<img src="${r.document}" style="max-width:100%">`);
     else w.location=r.document;
   }catch(e){ alert(e.message); }
 }
 async function sendFeedback(){
-  try{ await api("portalFeedback",{identifier:$("p_ident").value,code:$("p_code").value,
+  try{ await api("portalFeedback",{identifier:$("p_ident").value,code:$("p_code").value,hospitalCode:portal.hospitalCode||"",
       rating:Number($("fb_rating").value),message:$("fb_msg").value});
     $("fbOut").innerHTML='<div class="ok">✅ مننه! ستاسو نظر اډمین ته ورسېد.</div>';
   }catch(e){ $("fbOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
@@ -397,7 +399,7 @@ function orderTable(orders,portalMode=false){
 }
 async function openAttach(orderId,portalMode){
   try{ const r=portalMode
-      ? await api("portalAttachment",{identifier:$("p_ident").value,code:$("p_code").value,orderId})
+      ? await api("portalAttachment",{identifier:$("p_ident").value,code:$("p_code").value,orderId,hospitalCode:portal.hospitalCode||""})
       : await api("getAttachment",{orderId});
     const w=window.open("","_blank");
     if(r.attachment.startsWith("data:image")) w.document.write(`<img src="${r.attachment}" style="max-width:100%">`);
