@@ -75,7 +75,7 @@ async function boot(){
     renderLogin();
   }catch(e){ $("main").innerHTML=`<div class="card center"><h2>سرور ته لاسرسی نشته</h2><p class="small">انټرنېټ وګورئ او بیا هڅه وکړئ.</p><button onclick="boot()">بیا هڅه وکړئ</button></div>`; }
 }
-function renderSetup(){ $("main").innerHTML=`<div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
+function renderSetup(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
   <h2>لومړی ځل — سیستم جوړ کړئ</h2>${msg}
   <label>د روغتون نوم</label><input id="s_hosp" placeholder="مثال: شفا روغتون">
   <label>ستاسو نوم (اډمین)</label><input id="s_name">
@@ -89,7 +89,7 @@ async function doSetup(){ try{
   flash("✅ سیستم جوړ شو. اوس هرې برخې ته یوزر جوړ کړئ او د معایناتو نرخونه وټاکئ.");
   view="users"; await refresh();
 }catch(e){ flash(e.message,false); renderSetup(); } }
-function renderLogin(){ $("main").innerHTML=`<div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
+function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
   <div class="login-stack">
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
@@ -224,7 +224,7 @@ function findOrder(id,portalMode){ return (portalMode?portal.orders:D.orders).fi
 function printReport(orderId,portalMode){
   const o=findOrder(orderId,portalMode); if(!o) return;
   const hosp=portalMode?portal.hospital:D.hospital;
-  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(hosp)}</h2>
+  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(hosp)}</h2>
     <div>د ${esc(o.deptName)} راپور</div></div><div>${esc(o.completedAt||o.created)}</div></div>
     <table><tr><th>ناروغ</th><td>${esc(o.patientName)}</td><th>ID</th><td dir="ltr">${esc(o.patientCode)}</td></tr>
     <tr><th>موبایل</th><td>${esc(o.patientPhone)}</td><th>ډاکټر</th><td>${esc(o.doctorName)}</td></tr></table>
@@ -306,7 +306,7 @@ async function registerPatient(){
     window._lastCard={p,code:r.accessCode};
   }catch(e){ flash(e.message,false); render(); }
 }
-function idCardHTML(p,code){ return `<div class="idcard"><div><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</div>
+function idCardHTML(p,code){ return `<div class="idcard"><div><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</div>
   <div class="code" dir="ltr">${esc(p.code)}</div>
   <div>نوم: <b>${esc(p.name)}</b> | عمر: ${esc(p.age)}</div>
   <div>موبایل: <span dir="ltr">${esc(p.phone)}</span> | ډاکټر: ${esc(p.doctorName||"—")}</div>
@@ -493,7 +493,7 @@ async function payBatch(batchId){
   try{ const r=await api("payBatch",{batchId,method:$("paym_"+batchId).value});
     const p=r.payment, pat=D.patients.find(x=>x.id===p.patientId)||{};
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
       <div>د تادیې رسید</div></div><div>${esc(p.created)}</div></div>
       <p>ناروغ: <b>${esc(pat.name||"")}</b> <span dir="ltr">${esc(pat.code||"")}</span></p>
       <table><tr><th>معاینه</th><th>بخش</th><th>قیمت</th></tr>
@@ -634,7 +634,7 @@ function printRx(rx,pat,orders,withBg){
     const colors={teal:"#0b6e6e",blue:"#0a4d8c",minimal:"#333"};
     const col=colors[pad.template]||colors.teal;
     printHTML(`<div class="report"><div class="rhead" style="border-color:${col}">
-      <div><h2 style="color:${col}"><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><div>ډاکټر ${esc(D.user.name)}</div></div>
+      <div><h2 style="color:${col}"><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><div>ډاکټر ${esc(D.user.name)}</div></div>
       <div>${esc(vals.date)}</div></div>
       <p>ناروغ: <b>${esc(vals.patient_name)}</b> (<span dir="ltr">${esc(vals.patient_id)}</span>)
       | عمر: ${esc(vals.age_sex)} | موبایل: ${esc(vals.mobile)}</p>
@@ -801,7 +801,7 @@ async function doSell(){
     const r=await api("sell",{customer:$("sell_cust").value,patientCode:$("sell_cust").value,items});
     if(r.warnings&&r.warnings.length) alert(r.warnings.map(w=>w.message).join("\n"));
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
       <div>د دواخانې رسید</div></div><div>${esc(r.sale.created)}</div></div>
       <table><tr><th>درمل</th><th>مقدار</th><th>قیمت</th><th>جمله</th></tr>
       ${r.sale.items.map(i=>`<tr><td>${esc(i.medicineName)}</td><td>${i.qty}</td>

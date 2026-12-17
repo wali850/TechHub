@@ -189,7 +189,7 @@ function render(){
   if(view==="pad") initPadDrag();
 }
 function billHTML(bill,adm,pat){
-  return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+  return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
   <div>د بستر ناروغ بل</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
   <p>ناروغ: <b>${esc(pat?pat.name:adm.patientName||"")}</b> (${esc(pat?pat.code:adm.patientCode||"")})
   | بستر: ${esc(adm.bedName)} | تشخیص: ${esc(adm.diagnosis||"")}<br>
@@ -279,7 +279,7 @@ async function admitFull(){
       bedRatePerDay:Number($("adm_rate").value)});
     const pat=D.patients.find(p=>p.id===r.admission.patientId)||{};
     await refresh(); view="beds"; renderNav(); render();
-    printHTML(`<div class="idcard" style="color:#fff"><div><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)} — د بستر کېدو کارت</div>
+    printHTML(`<div class="idcard" style="color:#fff"><div><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)} — د بستر کېدو کارت</div>
     <div class="code" dir="ltr">${esc(pat.code||"")}</div>
     <div>ناروغ: <b>${esc(pat.name||"")}</b> | بستر: ${esc(r.admission.bedName)}</div>
     <div>تشخیص: ${esc(r.admission.diagnosis)} | ډیپازټ: ${money(r.admission.deposit)} افغانۍ</div>
@@ -296,7 +296,7 @@ async function discharge(bedId){
 }
 function printBedCard(bedId){ const b=D.beds.find(x=>x.id===bedId); if(!b)return;
   printHTML(`<div style="text-align:center;font-family:Tahoma;border:3px solid #0b6e6e;padding:20px;max-width:420px;margin:auto">
-  <h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><div style="font-size:28px"><b>${esc(b.name)}</b></div>
+  <h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><div style="font-size:28px"><b>${esc(b.name)}</b></div>
   <div style="font-size:24px">${esc(b.patientName)}</div><div dir="ltr">${esc(b.patientCode)}</div>
   ${qrSVG(BASE+"?patient="+b.patientCode,120)}<div>${esc(b.admittedAt)}</div></div>`); }
 async function admNote(id,kind){
@@ -472,7 +472,7 @@ async function openDoc(id){
 function printDischarge(){
   const r=window._record; if(!r)return; const p=r.patient;
   const adm=r.admissions[0]||{};
-  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
   <div>د رخصت خلاصه (Discharge Summary)</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
   <table><tr><th>ناروغ</th><td>${esc(p.name)}</td><th>ID</th><td dir="ltr">${esc(p.code)}</td></tr>
   <tr><th>عمر/جنس</th><td>${esc(p.age)} ${esc(p.gender)}</td><th>موبایل</th><td>${esc(p.phone)}</td></tr>
@@ -495,7 +495,7 @@ async function saveReferral(){
     const res=await api("saveReferral",{patientId:r.patient.id,toHospital:$("ref_hosp").value,
       toDoctor:$("ref_doc").value,reason:$("ref_reason").value,diagnosis:$("ref_diag").value});
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
     <div>د راجع کولو لیک</div></div><div>${esc(res.referral.created)}</div></div>
     <p>محترم ${esc(res.referral.toHospital)} ${esc(res.referral.toDoctor)} ته،</p>
     <p>ناروغ <b>${esc(r.patient.name)}</b> (${esc(r.patient.code)})، عمر ${esc(r.patient.age)}،
@@ -521,7 +521,7 @@ async function saveCert(){
     const titles={birth:"د زېږون سند",death:"د مړینې سند",consent:"د عملیاتو رضایت لیک"};
     await refresh();
     printHTML(`<div class="report" style="border:3px double #0b6e6e;padding:30px">
-    <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
+    <div class="center"><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
     <p>نوم: <b>${esc(r.patient.name)}</b> &nbsp; ID: <span dir="ltr">${esc(r.patient.code)}</span></p>
     <p>عمر: ${esc(r.patient.age)} &nbsp; جنس: ${esc(r.patient.gender)} &nbsp; پته: ${esc(r.patient.address)}</p>
     <p>تفصیل: ${esc(res.certificate.details)}</p>
@@ -1098,7 +1098,7 @@ async function postnatal(id){
 function printBirthCert(id){
   const d=D.deliveries.find(x=>x.id===id); if(!d||!d.delivery)return;
   printHTML(`<div class="report" style="border:3px double #c2185b;padding:30px">
-  <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
+  <div class="center"><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
   <p>ماشوم ID: <b dir="ltr">${esc(d.babyCode)}</b> | جنس: ${d.delivery.babyGender==="male"?"هلک":"نجلۍ"}
   | وزن: ${esc(d.delivery.babyWeight)} | Apgar: ${esc(d.delivery.apgar)}</p>
   <p>مور: <b>${esc(d.motherName)}</b> (${esc(d.motherCode)})</p>
