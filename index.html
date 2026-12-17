@@ -1417,12 +1417,16 @@ function vBeds(){
   <div><label>ډاکټر</label><select id="op_doctor">${doctorOptions(0)}</select></div>
   <div><label>نېټه</label><input id="op_date" type="date"></div>
   <div><label>وخت</label><input id="op_time" type="time"></div>
-  <div><label>خونه</label><input id="op_room" value="عملیات خونه ۱"></div></div>
+  <div><label>خونه</label><input id="op_room" value="عملیات خونه ۱"></div>
+  <div><label>سکرب نرس (Scrub Nurse)</label>
+  <select id="op_scrub">${staffOptions(["scrub_nurse","nurse","male_nurse"])}</select></div>
+  <div><label>سرکولیټنګ نرس (Circulating Nurse)</label>
+  <select id="op_circ">${staffOptions(["circulating_nurse","nurse","male_nurse"])}</select></div></div>
   <button onclick="saveOp()">عملیات ثبت کړه</button>
-  <table><tr><th>نېټه/وخت</th><th>ناروغ</th><th>عملیات</th><th>ډاکټر</th><th>خونه</th><th>حالت</th></tr>
+  <table><tr><th>نېټه/وخت</th><th>ناروغ</th><th>عملیات</th><th>ډاکټر</th><th>سکرب نرس</th><th>خونه</th><th>حالت</th></tr>
   ${D.operations.map(o=>`<tr><td>${esc(o.date)} ${esc(o.time)}</td>
   <td>${esc(o.patientName)} (${esc(o.patientCode)})</td><td>${esc(o.type)}</td>
-  <td>${esc(o.doctorName)}</td><td>${esc(o.room)}</td><td>${esc(o.status)}</td></tr>`).join("")}</table></div>`;
+  <td>${esc(o.doctorName)}</td><td>${esc(o.scrubNurse||"—")}</td><td>${esc(o.room)}</td><td>${esc(o.status)}</td></tr>`).join("")}</table></div>`;
 }
 async function admit(bedId){ await act(()=>api("admitPatient",
   {bedId,patientId:Number($("admit_"+bedId).value)}),"✅ ناروغ بستر شو."); }
@@ -1431,6 +1435,8 @@ async function addBed(){ await act(()=>api("saveBed",{ward:$("bed_ward").value,
   name:$("bed_name").value}),"✅ بستر زیات شو."); }
 async function saveOp(){ await act(()=>api("saveOperation",{patientId:Number($("op_patient").value),
   type:$("op_type").value,doctorId:Number($("op_doctor").value),date:$("op_date").value,
+  scrubNurseId:Number($("op_scrub").value),scrubNurse:staffName($("op_scrub").value),
+  circulatingNurseId:Number($("op_circ").value),circulatingNurse:staffName($("op_circ").value),
   time:$("op_time").value,room:$("op_room").value}),"✅ عملیات ثبت شو."); }
 function vBlood(){
   return `<div class="card"><h2>د وینې بانک</h2><div class="grid">
@@ -1952,6 +1958,29 @@ async function runningBill(id){
 }
 </script>
 <script>
+function staffOptions(types,selId){
+  const list=(D.users||[]).filter(u=>types.includes(u.staffType));
+  return `<option value="0">— وټاکئ —</option>`+list.map(u=>
+    `<option value="${u.id}" ${u.id===selId?"selected":""}>${esc(u.name)} (${esc(u.staffTypeName||"")})</option>`).join("");
+}
+function staffName(id){ const u=(D.users||[]).find(x=>x.id===Number(id)); return u?u.name:""; }
+function printOp(id){
+  const o=D.operations.find(x=>x.id===id); if(!o)return;
+  printHTML(`<div class="report"><div class="rhead"><h2>${esc(D.hospital)} — عملیات خونه (OT)</h2></div>
+  <p>ناروغ: <b>${esc(o.patientName)}</b> (${esc(o.patientCode)}) | عملیات: <b>${esc(o.type)}</b><br>
+  نېټه/وخت: ${esc(o.date)} ${esc(o.time)} | خونه: ${esc(o.room)} | ډول: ${o.kind==="emergency"?"ایمرجنسي":"پلان شوی"} | فیس: ${money(o.charges||0)} افغانۍ</p>
+  <h3>عملیاتي ټیم (OT Team)</h3>
+  <table><tr><th>رول</th><th>نوم</th></tr>
+  <tr><td>سرجن (Surgeon)</td><td>${esc(o.doctorName||"—")}</td></tr>
+  <tr><td>مرستیال (Assistant)</td><td>${esc(o.assistant||"—")}</td></tr>
+  <tr><td>انستیزیا ډاکټر (Anesthetist)</td><td>${esc(o.anesthetist||"—")}</td></tr>
+  <tr><td>سکرب نرس (Scrub Nurse)</td><td>${esc(o.scrubNurse||"—")}</td></tr>
+  <tr><td>سرکولیټنګ نرس (Circulating Nurse)</td><td>${esc(o.circulatingNurse||"—")}</td></tr>
+  <tr><td>انستیزیا تخنیکر (Anesthesia Technician)</td><td>${esc(o.anesthesiaTech||"—")}</td></tr>
+  <tr><td>ریکوري نرس (Recovery / PACU Nurse)</td><td>${esc(o.recoveryNurse||"—")}</td></tr></table>
+  <p>یادښت: ${esc(o.notes||"—")}</p>
+  <p style="margin-top:40px">سرجن لاسلیک: __________________ &nbsp; سکرب نرس لاسلیک: __________________</p></div>`);
+}
 function vOperations(){
   const today=todayKabul();
   const dayList=D.operations.filter(o=>o.date===today);
@@ -1960,8 +1989,16 @@ function vOperations(){
   <label>ناروغ</label>${patientSelect("ot_patient")}
   <div class="row"><div><label>عملیات / پروسیجر</label><input id="ot_type"></div>
   <div><label>سرجن ډاکټر</label><select id="ot_surgeon">${doctorOptions(0)}</select></div>
-  <div><label>مرستیال</label><input id="ot_assistant"></div>
-  <div><label>انستیزیا ډاکټر</label><input id="ot_anesthetist"></div></div>
+  <div><label>مرستیال (Assistant)</label><input id="ot_assistant"></div>
+  <div><label>انستیزیا ډاکټر (Anesthetist)</label><input id="ot_anesthetist"></div></div>
+  <div class="row"><div><label>سکرب نرس (Scrub Nurse)</label>
+  <select id="ot_scrub">${staffOptions(["scrub_nurse","nurse","male_nurse"])}</select></div>
+  <div><label>سرکولیټنګ نرس (Circulating Nurse)</label>
+  <select id="ot_circ">${staffOptions(["circulating_nurse","nurse","male_nurse"])}</select></div>
+  <div><label>انستیزیا تخنیکر (Anesthesia Technician)</label>
+  <select id="ot_antech">${staffOptions(["anesthesia_technician"])}</select></div>
+  <div><label>ریکوري نرس (Recovery / PACU Nurse)</label>
+  <select id="ot_rec">${staffOptions(["recovery_nurse","nurse","male_nurse"])}</select></div></div>
   <div class="row"><div><label>نېټه</label><input id="ot_date" type="date" value="${today}"></div>
   <div><label>وخت</label><input id="ot_time" type="time"></div>
   <div><label>خونه</label><input id="ot_room" value="عملیات خونه ۱"></div>
@@ -1983,7 +2020,15 @@ function opCard(o,statusName){
   <span class="pill">${statusName[o.status]||o.status}</span><br>
   ناروغ: ${esc(o.patientName)} (${esc(o.patientCode)}) | ${esc(o.date)} ${esc(o.time)} | ${esc(o.room)}<br>
   <span class="small">سرجن: ${esc(o.doctorName)} | مرستیال: ${esc(o.assistant||"—")} |
-  انستیزیا: ${esc(o.anesthetist||"—")} | فیس: ${money(o.charges||0)} افغانۍ</span>
+  انستیزیا: ${esc(o.anesthetist||"—")} | فیس: ${money(o.charges||0)} افغانۍ<br>
+  سکرب نرس: <b>${esc(o.scrubNurse||"—")}</b> | سرکولیټنګ نرس: ${esc(o.circulatingNurse||"—")} |
+  انستیزیا تخنیکر: ${esc(o.anesthesiaTech||"—")} | ریکوري نرس: ${esc(o.recoveryNurse||"—")}</span>
+  <div class="row"><div><label>سکرب نرس</label>
+  <select id="team_scrub_${o.id}">${staffOptions(["scrub_nurse","nurse","male_nurse"],o.scrubNurseId)}</select></div>
+  <div><label>سرکولیټنګ نرس</label>
+  <select id="team_circ_${o.id}">${staffOptions(["circulating_nurse","nurse","male_nurse"],o.circulatingNurseId)}</select></div>
+  <button class="btn2" onclick="saveOpTeam(${o.id})">ټیم ثبت کړه</button>
+  <button class="btn2" onclick="printOp(${o.id})">🖨️ OT چاپ کړه</button></div>
   <div class="row">
     <button class="btn2" onclick="opStatus(${o.id},'in_ot')">OT ته ننوځي</button>
     <button class="btn2" onclick="opStatus(${o.id},'recovery')">ریکوري</button>
@@ -2012,11 +2057,22 @@ async function bookOT(){
   await act(()=>api("saveOperation",{patientId:Number($("ot_patient").value),
     type:$("ot_type").value,surgeonId:Number($("ot_surgeon").value),
     doctorId:Number($("ot_surgeon").value),assistant:$("ot_assistant").value,
-    anesthetist:$("ot_anesthetist").value,date:$("ot_date").value,time:$("ot_time").value,
+    anesthetist:$("ot_anesthetist").value,
+    scrubNurseId:Number($("ot_scrub").value),scrubNurse:staffName($("ot_scrub").value),
+    circulatingNurseId:Number($("ot_circ").value),circulatingNurse:staffName($("ot_circ").value),
+    anesthesiaTechId:Number($("ot_antech").value),anesthesiaTech:staffName($("ot_antech").value),
+    recoveryNurseId:Number($("ot_rec").value),recoveryNurse:staffName($("ot_rec").value),
+    date:$("ot_date").value,time:$("ot_time").value,
     room:$("ot_room").value,kind:$("ot_kind").value,charges:Number($("ot_charges").value)}),
     "✅ OT بک شو.");
   view="operations"; renderNav(); render();
 }
+async function saveOpTeam(id){
+  await act(()=>api("updateOperation",{operationId:id,
+    scrubNurseId:Number($("team_scrub_"+id).value),scrubNurse:staffName($("team_scrub_"+id).value),
+    circulatingNurseId:Number($("team_circ_"+id).value),circulatingNurse:staffName($("team_circ_"+id).value)}),
+    "✅ عملیاتي ټیم ثبت شو.");
+  view="operations"; renderNav(); render(); }
 async function opStatus(id,status){ await act(()=>api("updateOperation",{operationId:id,status}));
   view="operations"; renderNav(); render(); }
 async function savePreop(id){
@@ -2746,6 +2802,7 @@ async function loadRegister(){
 // ===== One app for all: role/department landing =====
 function landingView(u){
   if(!u) return "dashboard";
+  if(["scrub_nurse","circulating_nurse","anesthesia_technician","recovery_nurse","cssd_technician"].includes(u.staffType)||u.department==="ot"||u.department==="anesthesia") return "operations";
   if(u.staffType==="midwife"||u.department==="gynae") return "delivery";
   if(u.role==="admin") return "dashboard";
   if(u.role==="reception") return "reception";
@@ -2826,6 +2883,8 @@ function roleModules(){
   else if(r==="emergency") m=["emergency","patients","queue","beds","notifications"];
   else if(r==="pharmacy_seller"||r==="pharmacy_purchase") m=["pharmacy","catalog","notifications"];
   if(u.staffType==="midwife"||u.department==="gynae") m=["delivery","patients","queue","beds","notifications"];
+  if(["scrub_nurse","circulating_nurse","anesthesia_technician","recovery_nurse","cssd_technician"].includes(u.staffType)||u.department==="ot"||u.department==="anesthesia")
+    m=["operations","patients","queue","beds","blood","notifications"];
   if(u.department&&!m.includes("departments")&&r!=="lab") m.push("departments");
   return [...new Set(m)];
 }
@@ -2889,7 +2948,7 @@ vUsers=function(){
   <div class="ok" id="nu_preview"></div>
   <button style="width:100%;font-size:19px;padding:16px" onclick="createUser()">✅ کارکوونکی جوړ کړه</button>
   <p class="small">مثالونه: زنانه ډاکټر = ډول «ښځینه ډاکټر» + رول «ډاکټر»؛ قابله = ډول «قابله» + څانګه «ګاني وارډ»؛
-  لابراتوار = ډول «لابراتوار تخنیکر» + رول «لابراتوار»؛ سیلر او پرچیز جلا رولونه دي.</p></div>
+  لابراتوار = ډول «لابراتوار تخنیکر» + رول «لابراتوار»؛ سکرب نرس = ډول «سکرب نرس (OT)» + څانګه «عملیات خونه»؛ سیلر او پرچیز جلا رولونه دي.</p></div>
   <div class="card"><h3>👥 ټول کارکوونکي (${D.users.length})</h3>
   <div style="overflow:auto"><table><tr><th>نوم / یوزرنېم</th><th>ډول</th><th>څانګه</th><th>رول</th><th>موبایل</th><th>کمیشن % (اختیاري)</th><th>حالت</th><th>عمل</th></tr>
   ${D.users.map(u=>`<tr><td><b>${esc(u.name)}</b><br><span class="small" dir="ltr">${esc(u.username)}</span></td>
