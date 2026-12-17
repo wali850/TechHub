@@ -3249,6 +3249,63 @@ render=function(){ _renderStd();
     document.getElementById("main").appendChild(div);
   }
 };
+
+// Clinical pathways (order sets) on doctor view; closed-loop med check on beds
+const _renderBest=render;
+render=function(){ _renderBest();
+  if(view==="doctor"&&D&&!document.getElementById("pathwayCard")){
+    const div=document.createElement("div"); div.className="card"; div.id="pathwayCard";
+    div.innerHTML=`<h3>🛤️ کلینیکي لارې (Clinical Pathways / Order Sets)</h3>
+    <p class="small">ناروغ پورته په نسخه کې وټاکئ، بیا لاره وټاکئ — معاینات په خپله ټاکل کېږي، ډاکټر یې تاییدوي.</p>
+    <div class="row"><select id="pw_key">${(D.pathways||[]).map(pw=>
+      `<option value="${pw.key}">${esc(pw.namePs)} — ${esc(pw.icd)}</option>`).join("")}</select>
+    <button onclick="applyPathwayUI()">لاره پلي کړه</button></div><div id="pwOut"></div>`;
+    document.getElementById("main").appendChild(div);
+  }
+  if(view==="beds"&&D&&!document.getElementById("closedLoopCard")){
+    const admitted=(D.admissions||[]).filter(a=>a.status==="admitted");
+    const div=document.createElement("div"); div.className="card"; div.id="closedLoopCard";
+    div.innerHTML=`<h3>💊 تړلی لوپ درمل (Closed-Loop Medication)</h3>
+    <p class="small">نسخه ← دواخانه ورکوي ← نرس د ناروغ ID (QR/کارت) او درمل تاییدوي، بیا ورکوي.</p>
+    <label class="biglabel">بستر ناروغ</label>
+    <select id="cl_patient">${admitted.map(a=>`<option value="${a.patientId}">${esc(a.patientName)} (${esc(a.patientCode)}) — ${esc(a.bedName)}</option>`).join("")||'<option value="0">بستر ناروغ نشته</option>'}</select>
+    <div class="row"><div><label class="biglabel">د ناروغ ID تایید (له کارت/QR څخه ولیکئ) *</label>
+    <input id="cl_code" dir="ltr" placeholder="H-000001"></div>
+    <div><label class="biglabel">درمل *</label><input id="cl_med" placeholder="Paracetamol 500mg"></div>
+    <div><label class="biglabel">مقدار</label><input id="cl_dose" placeholder="1 tablet"></div>
+    <div><label class="biglabel">حالت</label><select id="cl_status">
+    <option value="given">ورکړل شو</option><option value="held">ځنډول شو</option>
+    <option value="refused">ناروغ رد کړ</option></select></div></div>
+    <button onclick="administerUI()">✅ تایید کړه او درمل ثبت کړه</button>
+    <div id="clOut"></div>
+    <h4>وروستي ورکړل شوي درمل</h4>
+    ${(D.medAdministrations||[]).slice(0,15).map(m=>`<p>${esc(m.created)} — ${esc(m.patientName)}
+      (${esc(m.patientCode)}): <b>${esc(m.medicine)}</b> ${esc(m.dose)} | ${esc(m.status)}
+      | نسخه: ${m.prescriptionId?"✅":"—"} دواخانه: ${m.dispensed?"✅":"—"} | ${esc(m.byName)}</p>`).join("")||"<p>نشسته.</p>"}`;
+    document.getElementById("main").appendChild(div);
+  }
+};
+async function applyPathwayUI(){
+  try{ const patientId=Number(($("rx_patient")||{}).value||0);
+    if(!patientId) throw new Error("لومړی پورته ناروغ وټاکئ.");
+    const r=await api("applyPathway",{patientId,pathwayKey:$("pw_key").value});
+    if($("rx_diag")) $("rx_diag").value=r.pathway.icd;
+    let n=0; document.querySelectorAll(".testchk").forEach(c=>{
+      if(r.catalogIds.includes(Number(c.value))){ c.checked=true; n++; } });
+    if(typeof updTotal==="function") updTotal();
+    $("pwOut").innerHTML=`<div class="ok">✅ ${esc(r.pathway.namePs)}: ${n} معاینات وټاکل شول
+      (${r.tests.map(t=>esc(t.name)).join("، ")}).<br>
+      وړاندیز شوي درمل: ${(r.pathway.medicines||[]).map(esc).join(" | ")||"—"}<br>
+      ${esc(r.pathway.notes||"")}<br>اوس «نسخه ثبت کړه» ووهئ.</div>`;
+  }catch(e){ $("pwOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
+async function administerUI(){
+  try{ const r=await api("administerMedicine",{patientId:Number($("cl_patient").value),
+      confirmPatientCode:$("cl_code").value,medicine:$("cl_med").value,
+      dose:$("cl_dose").value,status:$("cl_status").value});
+    $("clOut").innerHTML=`<div class="ok">✅ ثبت شو — نسخه: ${r.closedLoop.prescribed?"✅":"⚠️ نشته"}
+      | دواخانه ورکړی: ${r.closedLoop.dispensed?"✅":"⚠️ نه دی ثبت"} | ورکړل شو: ${r.closedLoop.administered?"✅":"—"}</div>`;
+    await refresh(); view="beds"; renderNav(); render();
+  }catch(e){ $("clOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
 async function loadAnalytics(){
   try{ const r=await api("analytics",{});
     $("analyticsOut").innerHTML=`<div class="grid">
@@ -3260,6 +3317,13 @@ async function loadAnalytics(){
       .map(([n,v])=>`<div class="card"><div class="stat">${esc(v)}</div>${n}</div>`).join("")}</div>
     <p>معاینات د بخش له مخې: ${Object.entries(r.ordersByDept||{}).map(([d,c])=>
       esc(ROLES[d]||d)+": <b>"+c+"</b>").join(" | ")}</p>
+    <h4>⭐ د کیفیت شاخصونه (Quality Indicators)</h4>
+    <div class="grid">${[["بستر اشغال",r.bedOccupancyPct+"%"],
+      ["پاتې نتیجې",r.outstandingResults],["تادیه پاتې امرونه",r.unpaidOrders],
+      ["د لابراتوار اوسط وخت",r.labTurnaroundAvgMin===null?"—":r.labTurnaroundAvgMin+" دقیقې"],
+      ["د انتظار اوسط وخت",r.waitingAvgMin===null?"—":r.waitingAvgMin+" دقیقې"],
+      ["اوس په تمه ناروغان",r.waitingNow],["ورکړل شوي درمل (Closed-loop)",r.medAdministrations]]
+      .map(([n,v])=>`<div class="card"><div class="stat">${esc(v)}</div>${n}</div>`).join("")}</div>
     <p>ډېر تشخیصونه (ICD-10): ${(r.topIcd||[]).map(x=>
       `<span class="pill" dir="ltr">${esc(x.code)} × ${x.count}</span>`).join(" ")||"—"}</p>`;
   }catch(e){ $("analyticsOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
