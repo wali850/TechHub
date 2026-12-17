@@ -306,6 +306,14 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="https:/
     <h2 style="text-align:center">🏥 نوی روغتون جوړ کړه</h2>
     <label>🏥 ده روغتون نوم ولیکه</label>
     <input id="g_hosp" placeholder="مثال: شفا معالجوي روغتون" style="font-size:18px;padding:14px" oninput="localStorage.setItem('hs_new_hospital',this.value)">
+    <label>📧 ده اډمین ایمیل</label>
+    <input id="n_email" type="email" dir="ltr" placeholder="admin@example.com" style="font-size:17px;padding:13px">
+    <label>🔑 پاسورډ (لږ تر لږه ۶ توري)</label>
+    <input id="n_pass" type="password" style="font-size:17px;padding:13px" onkeydown="if(event.key==='Enter')doRegisterHospital()">
+    <button style="width:100%;background:linear-gradient(90deg,#0b8a5f,#0a7ea4);color:#fff;font-size:19px;font-weight:900;padding:16px" onclick="doRegisterHospital()">🏥 نوی روغتون جوړ کړه</button>
+    <button style="width:100%;background:#fff;color:#0a4d68;border:2px solid #0a7ea4;font-size:16px;font-weight:800;padding:12px;margin-top:8px" onclick="doEmailLogin()">📧 په ایمیل او پاسورډ ننوځه (اډمین)</button>
+    <p class="small" style="text-align:center">له ګوګل پرته هم کېږي: ده روغتون نوم، خپل ایمیل او پاسورډ ولیکه — خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړ کړه. بیا په همدې ایمیل او پاسورډ ننوځه.</p>
+    <div style="text-align:center;font-weight:900;color:#64748b;margin:10px 0">— یا —</div>
     <div id="gBtn" style="display:flex;justify-content:center;margin:8px 0"></div>
     <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:3px solid #4285f4;font-size:19px;font-weight:900;padding:16px" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه</button>
     <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل د روغتون نوم ولیکي، خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړوي.</p></div>
@@ -334,25 +342,42 @@ async function doLogin(){ try{
   token=r.token; localStorage.setItem("hs_token",token); bridge(); msg="";
   view="dashboard"; await refresh();
 }catch(e){ flash(e.message,false); renderLogin(); } }
+async function doRegisterHospital(){ try{
+  const r=await api("registerHospital",{hospitalName:$("g_hosp").value,
+    email:$("n_email").value,password:$("n_pass").value});
+  token=r.token; localStorage.setItem("hs_token",token); bridge();
+  flash("✅ نوی روغتون جوړ شو ("+(r.hospitalCode||"")+") — اوس خپل یوزران جوړ کړه.");
+  view="users"; await refresh();
+}catch(e){ flash(e.message,false); renderLogin(); } }
+async function doEmailLogin(){ try{
+  const r=await api("emailLogin",{email:$("n_email").value,password:$("n_pass").value});
+  token=r.token; localStorage.setItem("hs_token",token); bridge();
+  flash("✅ په ایمیل سره ننوتلې.");
+  view="dashboard"; await refresh();
+}catch(e){ flash(e.message,false); renderLogin(); } }
 function initGoogleBtn(){
   const gh=$("g_hosp"); if(gh&&!gh.value) gh.value=localStorage.getItem("hs_new_hospital")||"";
-  const cid=window.GOOGLE_CLIENT_ID||"";
-  const fb=$("gFallback"); if(!fb) return;
-  if(!cid){ fb.textContent="🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه"; return; }
-  const start=()=>{ try{
-    google.accounts.id.initialize({client_id:cid,callback:onGoogleCred});
-    google.accounts.id.renderButton($("gBtn"),{theme:"outline",size:"large",width:300,text:"signin_with"});
-    fb.style.display="none";
-  }catch(e){} };
-  if(window.google&&google.accounts) return start();
-  const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=start;
-  document.head.appendChild(s);
+  // Credential returning via redirect fallback (#gcred=...)
+  const m=location.hash.match(/gcred=([^&]+)/);
+  if(m){ history.replaceState(null,"",location.pathname+location.search);
+    onGoogleCred({credential:decodeURIComponent(m[1])}); }
 }
+// Same method as Afghan Media: GIS with same Client ID. GIS only accepts
+// authorized origins, so the Google button runs on the Afghan Media domain
+// (authorized origin) in a popup and sends the credential back here.
+const GOOGLE_HELPER="https://facebook-whatsapp-app.essamohammadelectronicmen.workers.dev/hospital-google.html";
 function googleSignIn(){
-  if(!window.GOOGLE_CLIENT_ID){ flash("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه.",false); alert("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه."); return; }
-  initGoogleBtn();
-  if(window.google&&google.accounts) google.accounts.id.prompt();
+  const hn=(($("g_hosp")||{}).value||"").trim();
+  if(hn) localStorage.setItem("hs_new_hospital",hn);
+  const url=GOOGLE_HELPER+"?return="+encodeURIComponent(location.href.split("#")[0]);
+  const w=window.open(url,"hospitalGoogle","width=460,height=640");
+  if(!w) location.href=url;
 }
+window.addEventListener("message",e=>{
+  if(e.origin!=="https://facebook-whatsapp-app.essamohammadelectronicmen.workers.dev") return;
+  if(e.data&&e.data.type==="hospital-google-credential"&&e.data.credential)
+    onGoogleCred({credential:e.data.credential});
+});
 async function onGoogleCred(resp){
   try{
     const hn=(($("g_hosp")||{}).value||localStorage.getItem("hs_new_hospital")||"").trim();
