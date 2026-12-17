@@ -1605,6 +1605,36 @@ function downloadReportCSV(){ if(!lastReport){ alert("لومړی راپور وګ
   a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
   a.download="hospital-report-"+r.from+".csv"; a.click(); }
 </script>
+
+<script>
+// ===== Payment policy setting (Admin) =====
+const _render6=render;
+render=function(){ _render6();
+  if(view==="settings"&&D&&D.user.role==="admin"&&!document.getElementById("payPolicyCard")){
+    const p=(D.settings&&D.settings.paymentPolicy)||{mode:"reception",perDept:{}};
+    const depts=[["lab","لابراتوار"],["ultrasound","الټراساونډ"],["xray","ایکسرې"],["ecg","ECG"],["other","نور معاینات"],["emergency","ایمرجنسي"],["pharmacy","دواخانه"]];
+    const div=document.createElement("div"); div.className="card"; div.id="payPolicyCard";
+    div.innerHTML=`<h3>💰 ده پیسو پالیسي (هر روغتون خپله پالیسي)</h3>
+    <label>پیسې چېرته تحویلېږي؟</label>
+    <select id="pp_mode">
+      <option value="reception" ${p.mode==="reception"?"selected":""}>ټولې پیسې رسیپشن اخلي</option>
+      <option value="department" ${p.mode==="department"?"selected":""}>هر بخش خپلې پیسې اخلي</option>
+      <option value="mixed" ${p.mode==="mixed"?"selected":""}>ګډ — هر بخش جلا وټاکئ</option>
+    </select>
+    ${depts.map(([d,n])=>`<label>${n}</label><select id="pp_${d}">
+      <option value="reception" ${(!p.perDept||p.perDept[d]!=="department")?"selected":""}>رسیپشن</option>
+      <option value="department" ${(p.perDept&&p.perDept[d]==="department")?"selected":""}>خپل بخش</option></select>`).join("")}
+    <button onclick="savePayPolicy()">💾 پالیسي سیو کړه</button>`;
+    document.getElementById("main").appendChild(div);
+  } };
+async function savePayPolicy(){
+  const perDept={};
+  for(const d of ["lab","ultrasound","xray","ecg","other","emergency","pharmacy"])
+    perDept[d]=document.getElementById("pp_"+d).value;
+  await act(()=>api("saveSettings",{paymentPolicy:{mode:document.getElementById("pp_mode").value,perDept}}),
+    "✅ ده پیسو پالیسي سیو شوه.");
+  view="settings"; renderNav(); render(); }
+</script>
 </body></html>
 <script>
 // ===== OT / inpatient / dossier / professional additions (override views) =====
