@@ -1042,19 +1042,19 @@ function vPharmacy(){
   const expiring=D.medicines.filter(m=>m.expiry&&m.stock>0&&(new Date(m.expiry)-new Date(today))/864e5<=days);
   return `${expiring.length?`<div class="warn">⚠️ <b>د ختمېدو خبرداری (${days} ورځې):</b>
     ${expiring.map(m=>`${esc(m.name)} ${esc(m.strength||"")} — ${esc(m.expiry)}${m.expiry<today?" (ختم شوی!)":""}`).join("؛ ")}</div>`:""}
-  <div class="card"><h2>دواخانه — سټاک</h2>
-  <div style="overflow:auto"><table><tr><th>درمل</th><th>جنریک</th><th>بڼه/قوت</th><th>سټاک</th><th>د پلور قیمت</th><th>ختمېږي</th></tr>
+  <div class="card"><h2>${r==="pharmacy_purchase"?"دواخانه — پرچیز (یوازې پرچیز)":r==="pharmacy_seller"?"دواخانه — پلور (یوازې سیل)":"دواخانه — سټاک"}</h2>
+  <div style="overflow:auto"><table><tr><th>درمل</th><th>جنریک</th><th>بڼه/قوت</th><th>سټاک</th>${canSell?"<th>د پلور قیمت</th>":""}${canBuy?"<th>د پرچیز قیمت</th>":""}<th>ختمېږي</th></tr>
   ${D.medicines.map(m=>`<tr><td>${esc(m.name)} ${m.stock<=m.lowThreshold?'<span class="badge">کم سټاک</span>':""}</td>
   <td>${esc(m.generic||"")}</td><td>${esc(m.form||"")} ${esc(m.strength||"")}</td>
-  <td><b>${m.stock}</b></td><td>${money(m.price)}</td><td>${esc(m.expiry||"—")}</td></tr>`).join("")||'<tr><td colspan="6">درمل نشته — له ایکسل څخه یې پورته کړئ.</td></tr>'}
+  <td><b>${m.stock}</b></td>${canSell?`<td>${money(m.price)}</td>`:""}${canBuy?`<td>${money(m.purchasePrice)}</td>`:""}<td>${esc(m.expiry||"—")}</td></tr>`).join("")||'<tr><td colspan="6">درمل نشته.</td></tr>'}
   </table></div></div>
   <div class="grid">
   <div class="card"><h3>نوی درمل ثبت کړئ</h3>
     <label>نوم</label><input id="md_name"><label>جنریک</label><input id="md_generic">
     <div class="row"><div><label>بڼه</label><input id="md_form" placeholder="Tablet/Syrup"></div>
     <div><label>قوت</label><input id="md_strength" placeholder="500mg"></div></div>
-    <div class="row"><div><label>د پلور قیمت</label><input id="md_price" type="number"></div>
-    <div><label>د پرچیز قیمت</label><input id="md_pprice" type="number"></div>
+    <div class="row">${canSell?`<div><label>د پلور قیمت</label><input id="md_price" type="number"></div>`:""}
+    ${canBuy?`<div><label>د پرچیز قیمت</label><input id="md_pprice" type="number"></div>`:""}
     <div><label>ختمېږي</label><input id="md_expiry" type="date"></div></div>
     <button onclick="saveMedicine()">ثبت کړه</button></div>
   ${canBuy?`<div class="card"><h3>پرچیز (یوازې پرچیز یوزر)</h3>
@@ -1064,23 +1064,25 @@ function vPharmacy(){
     <div><label>عرضه کوونکی</label><input id="buy_sup"></div></div>
     <button onclick="doPurchase()">پرچیز ثبت کړه</button>
     <h4>وروستي پرچیزونه</h4>${D.purchases.slice(0,10).map(p=>`<p>${esc(p.medicineName)} x${p.qty} — ${money(p.total)} (${esc(p.created)})</p>`).join("")}</div>`
-  :`<div class="card warn">⛔ سیلر پرچیز نه شي کولای — پرچیز یوازې د پرچیز یوزر کار دی.</div>`}
+  :""}
   ${canSell?`<div class="card"><h3>پلور (یوازې سیلر)</h3>
     <label>پېرودونکی / د ناروغ ID</label><input id="sell_cust">
     <div id="sellRows">${sellRow()}</div>
     <button class="btn2" onclick="$('sellRows').insertAdjacentHTML('beforeend',sellRow())">+ بل درمل</button>
     <br><br><button onclick="doSell()">وپلوره او رسید چاپ کړه</button>
     <h4>وروستي پلورونه</h4>${D.sales.slice(0,10).map(s=>`<p>${money(s.total)} افغانۍ — ${esc(s.customer)} (${esc(s.created)})</p>`).join("")}</div>`
-  :`<div class="card warn">⛔ پرچیز پلور نه شي کولای — پلور یوازې د سیلر کار دی.</div>`}
+  :""}
   </div>`;
 }
 function sellRow(){ return `<div class="row sellrow">
   <select class="s_med">${D.medicines.map(m=>`<option value="${m.id}">${esc(m.name)} ${esc(m.strength||"")} — ${money(m.price)} (سټاک ${m.stock})</option>`).join("")}</select>
   <input class="s_qty" type="number" value="1" style="max-width:110px"></div>`; }
-async function saveMedicine(){ await act(()=>api("saveMedicine",{name:$("md_name").value,
+async function saveMedicine(){ const payload={name:$("md_name").value,
   generic:$("md_generic").value,form:$("md_form").value,strength:$("md_strength").value,
-  price:Number($("md_price").value),purchasePrice:Number($("md_pprice").value),
-  expiry:$("md_expiry").value}),"✅ درمل ثبت شو."); }
+  expiry:$("md_expiry").value};
+  if($("md_price")) payload.price=Number($("md_price").value);
+  if($("md_pprice")) payload.purchasePrice=Number($("md_pprice").value);
+  await act(()=>api("saveMedicine",payload),"✅ درمل ثبت شو."); }
 async function doPurchase(){ await act(()=>api("purchase",{medicineId:Number($("buy_med").value),
   qty:Number($("buy_qty").value),cost:Number($("buy_cost").value),supplier:$("buy_sup").value}),
   "✅ پرچیز ثبت شو، سټاک زیات شو."); }
