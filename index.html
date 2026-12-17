@@ -769,7 +769,8 @@ function batches(status){ const map={};
   return Object.values(map); }
 function vReception(){
   const unpaid=batches("unpaid");
-  return `<div class="card"><h2>رسیپشن — د تادیې په تمه معاینات</h2>
+  const testCard=testSearchCard("rec");
+  return testCard+`<div class="card"><h2>رسیپشن — د تادیې په تمه معاینات</h2>
   ${unpaid.length?unpaid.map(b=>`<div class="card" style="border:1px solid #e2ebef">
     <b>${esc(b.orders[0].patientName)}</b> <span dir="ltr">${esc(b.orders[0].patientCode)}</span>
     — ډاکټر ${esc(b.orders[0].doctorName)}
@@ -806,7 +807,7 @@ function vDepartment(){
   const orders=myDeptOrders();
   const waiting=orders.filter(o=>o.status==="paid");
   const done=orders.filter(o=>o.status==="completed").slice(0,30);
-  return `<div class="card"><h2>${esc(ROLES[D.user.role])} — د نتیجې په تمه</h2>
+  return testSearchCard("dept")+`<div class="card"><h2>${esc(ROLES[D.user.role])} — د نتیجې په تمه</h2>
   <label>د نمونې کوډ (له لیبل څخه) ولیکئ</label>
   <input id="sampleQ" dir="ltr" placeholder="S-12-H-000001" oninput="filterSample()">
   <div id="deptList">${waiting.length?waiting.map(o=>resultForm(o)).join(""):"<p>د نتیجې په تمه معاینه نشته.</p>"}</div></div>
@@ -857,14 +858,76 @@ async function submitResult(orderId){
 }
 function patientSelect(id){ return `<select id="${id}"><option value="">— ناروغ وټاکئ —</option>
   ${D.patients.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.code)}) — ${esc(p.phone)}</option>`).join("")}</select>`; }
+
+// Tests are SEPARATE from prescription: register via search only.
+window.__selTests=window.__selTests||{};
+function testSearchCard(prefix){
+  return `<div class="card"><h2>🧪 معاینات — په سرچ ثبت کړه (له نسخې جلا)</h2>
+  <label>ناروغ *</label>${patientSelect(prefix+"_patient")}
+  <label>معاینه ولټوه (لابراتوار / ایکسرې / الټراساونډ / ECG / CT / MRI...)</label>
+  <input id="${prefix}_q" placeholder="🔎 مثال: CBC, Hb, X-Ray Chest, Ultrasound, ECG"
+    oninput="testSearch('${prefix}')" autocomplete="off">
+  <div id="${prefix}_results"><p class="small">نوم ولیکئ، معاینه به ښکاره شي — وټاکئ یې.</p></div>
+  <div id="${prefix}_selected"></div>
+  <p><b>جمله: <span id="${prefix}_total">0</span> افغانۍ</b> (رسیپشن ته ځي)</p>
+  <div class="row"><button onclick="sendTests('${prefix}')">معاینات رسیپشن ته واستوه</button>
+  <button class="btn2" onclick="printTestSlip('${prefix}')">🖨️ ده معایناتو جلا رسید چاپ کړه</button></div></div>`;
+}
+function testSearch(prefix){
+  const q=($(prefix+"_q").value||"").trim().toLowerCase();
+  const box=$(prefix+"_results"); if(!box) return;
+  if(q.length<2){ box.innerHTML='<p class="small">لږ تر لږه ۲ توري ولیکئ.</p>'; return; }
+  const t0=performance.now();
+  const hits=D.catalog.filter(c=>c.active&&c.name.toLowerCase().includes(q)).slice(0,30);
+  box.innerHTML=(hits.length?hits.map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eef3f5">
+    <input type="checkbox" style="width:auto;margin:0" value="${c.id}"
+      ${window.__selTests[c.id]?"checked":""} onchange="toggleTest('${prefix}',${c.id},this.checked)">
+    <span style="flex:1">${esc(c.name)} <span class="pill">${esc(ROLES[c.dept]||c.dept)}</span></span>
+    <b>${money(c.price)} افغانۍ</b></label>`).join("")
+    :"<p>ونه موندل شوه.</p>")+
+    `<p class="small">${hits.length} نتیجې · ${Math.round(performance.now()-t0)}ms · ټول ${D.catalog.filter(c=>c.active).length} معاینات</p>`;
+}
+function toggleTest(prefix,id,on){
+  if(on) window.__selTests[id]=1; else delete window.__selTests[id];
+  renderSelTests(prefix);
+}
+function renderSelTests(prefix){
+  const ids=Object.keys(window.__selTests).map(Number);
+  const items=ids.map(id=>D.catalog.find(c=>c.id===id)).filter(Boolean);
+  const box=$(prefix+"_selected"); if(!box) return;
+  box.innerHTML=items.length?`<h3>ټاکل شوې معاینات (${items.length})</h3>`+items.map(c=>
+    `<p>🧪 ${esc(c.name)} — <b>${money(c.price)} افغانۍ</b>
+     <button class="btn2" onclick="toggleTest('${prefix}',${c.id},false);testSearch('${prefix}')">✕ لرې کړه</button></p>`).join(""):"";
+  const t=$(prefix+"_total"); if(t) t.textContent=money(items.reduce((s,c)=>s+c.price,0));
+}
+async function sendTests(prefix){
+  try{ const patientId=Number($(prefix+"_patient").value);
+    if(!patientId) throw new Error("ناروغ وټاکئ.");
+    const ids=Object.keys(window.__selTests).map(Number);
+    if(!ids.length) throw new Error("لومړی معاینه په سرچ وټاکئ.");
+    const r=await api("createOrders",{patientId,catalogIds:ids});
+    window.__selTests={};
+    await refresh();
+    flash("✅ معاینات رسیپشن ته واستول شول — جمله "+money(r.total)+" افغانۍ."); render();
+  }catch(e){ flash(e.message,false); render(); }
+}
+function printTestSlip(prefix){
+  const patientId=Number(($(prefix+"_patient")||{}).value);
+  const pat=D.patients.find(p=>p.id===patientId);
+  const items=Object.keys(window.__selTests).map(Number)
+    .map(id=>D.catalog.find(c=>c.id===id)).filter(Boolean);
+  if(!pat||!items.length){ flash("ناروغ او معاینات وټاکئ.",false); render(); return; }
+  printHTML(`<div class="report"><div class="rhead"><div><h2>${esc(D.hospital)}</h2>
+    <div>ده معایناتو رسید (له نسخې جلا)</div></div><div>${esc(new Date().toISOString().slice(0,10))}</div></div>
+    <p>ناروغ: <b>${esc(pat.name)}</b> (<span dir="ltr">${esc(pat.code)}</span>) | موبایل: ${esc(pat.phone)}</p>
+    <table><tr><th>معاینه</th><th>بخش</th><th>قیمت</th></tr>
+    ${items.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(ROLES[c.dept]||c.dept)}</td><td>${money(c.price)}</td></tr>`).join("")}
+    <tr><th>جمله</th><th></th><th>${money(items.reduce((s,c)=>s+c.price,0))} افغانۍ</th></tr></table></div>`);
+}
 function vDoctor(){
   const mine=D.patients.filter(p=>p.doctorId===D.user.id);
-  const byDept=DEPTS.map(d=>`<h4>${ROLES[d]}</h4><div class="checks">
-    ${D.catalog.filter(c=>c.active&&c.dept===d).map(c=>`<label>
-      <input type="checkbox" class="testchk" value="${c.id}" data-price="${c.price}" onchange="updTotal()">
-      ${esc(c.name)} — <b>${money(c.price)} افغانۍ</b></label>`).join("")||"<p>نشسته.</p>"}</div>`).join("");
   return `<div class="card"><h2>زما ناروغان (${mine.length})</h2>${patientTable(mine.slice(0,50))}</div>
-  <div class="card"><h2>نسخه او معاینات ولیکئ</h2>
+  <div class="card"><h2>💊 نسخه — یوازې درمل</h2>
   <label>ناروغ *</label>${patientSelect("rx_patient")}<div id="rx_allergy"></div>
   <label>تشخیص (ICD-10 کوډ هم لټولای شئ)</label>
   <input id="rx_diag" list="icdList" placeholder="مثال: I10 Hypertension">
@@ -872,10 +935,9 @@ function vDoctor(){
   <div id="medRows">${medRow()}${medRow()}${medRow()}</div>
   <button class="btn2" onclick="addMedRow()">+ بل درمل</button>
   <label>مشوره / یادښت</label><textarea id="rx_notes" rows="2"></textarea>
-  <h3>معاینات وټاکئ</h3>${byDept}
-  <p><b>د ټاکلو معایناتو جمله: <span id="testTotal">0</span> افغانۍ</b> (رسیپشن ته ځي)</p>
   <div class="row"><button onclick="saveRx(false)">نسخه ثبت کړه</button>
-  <button onclick="saveRx(true)">نسخه ثبت + چاپ کړه</button></div></div>`;
+  <button onclick="saveRx(true)">نسخه ثبت + چاپ کړه</button></div></div>
+  ${testSearchCard("doc")}`;
 }
 function medRow(){ return `<div class="row medrow">
   <input class="m_name" placeholder="درمل"><input class="m_dose" placeholder="مقدار (1x3)">
@@ -908,13 +970,10 @@ async function saveRx(print){
     const rx=rxRes.prescription;
     if(rxRes.warnings&&rxRes.warnings.length)
       alert(rxRes.warnings.map(w=>w.message).join("\n"));
-    const testIds=[...document.querySelectorAll(".testchk:checked")].map(c=>Number(c.value));
-    let orders=[];
-    if(testIds.length) orders=(await api("createOrders",{patientId,catalogIds:testIds,diagnosis:$("rx_diag").value})).orders;
     const pat=D.patients.find(p=>p.id===patientId);
     await refresh();
-    if(print) printRx(rx,pat,orders,false);
-    else { flash("✅ نسخه ثبت شوه"+(orders.length?" او معاینات رسیپشن ته واستول شول.":".")); render(); }
+    if(print) printRx(rx,pat,[],false);
+    else { flash("✅ نسخه ثبت شوه."); render(); }
   }catch(e){ flash(e.message,false); render(); }
 }
 function rxFieldValues(rx,pat,orders){
@@ -922,7 +981,7 @@ function rxFieldValues(rx,pat,orders){
     patient_id:pat?pat.code:"",mobile:pat?pat.phone:"",age_sex:pat?(pat.age+" "+pat.gender):"",
     father:pat?pat.father:"",diagnosis:rx.diagnosis||"",
     medicines:rx.items.map((i,n)=>`${n+1}. ${i.medicine} — ${i.dose} — ${i.duration} ${i.instructions}`).join("\n"),
-    tests:orders.map(o=>o.testName).join("، "),advice:rx.notes||"",doctor_name:D.user.name};
+    tests:"",advice:rx.notes||"",doctor_name:D.user.name};
 }
 function printRx(rx,pat,orders,withBg){
   const pad=D.pad, vals=rxFieldValues(rx,pat,orders);
@@ -944,7 +1003,6 @@ function printRx(rx,pat,orders,withBg){
       | عمر: ${esc(vals.age_sex)} | موبایل: ${esc(vals.mobile)}</p>
       <p>تشخیص: ${esc(vals.diagnosis)}</p><h3>Rx — درمل</h3>
       <p style="white-space:pre-wrap;font-size:17px">${esc(vals.medicines)}</p>
-      ${vals.tests?`<h3>معاینات</h3><p>${esc(vals.tests)}</p>`:""}
       ${vals.advice?`<p>مشوره: ${esc(vals.advice)}</p>`:""}
       <p style="margin-top:50px">د ډاکټر لاسلیک: __________________</p></div>`);
   }
@@ -3122,7 +3180,9 @@ function topSearch(){
   const q=$("topQ").value.trim().toLowerCase(); const out=$("topSearchOut");
   if(!D||q.length<2){out.innerHTML="";return;}
   const pats=D.patients.filter(p=>(p.name+" "+p.code+" "+p.phone).toLowerCase().includes(q)).slice(0,6);
-  const staff=D.users.filter(u=>(u.name+" "+(u.staffTypeName||"")+" "+(u.department||"")).toLowerCase().includes(q)).slice(0,6);
+  const staff=D.users.filter(u=>(u.name+" "+(u.username||"")+" "+(u.staffTypeName||"")+" "+(u.department||"")+" "+(u.departmentName||"")).toLowerCase().includes(q)).slice(0,6);
+  const meds=(D.medicines||[]).filter(m=>m.name.toLowerCase().includes(q)).slice(0,6);
+  const depts=Object.entries(ROLES).filter(([k,v])=>(k+" "+v).toLowerCase().includes(q)).slice(0,6);
   const tests=D.catalog.filter(c=>c.active&&c.name.toLowerCase().includes(q)).slice(0,6);
   const secs=roleModules().filter(v=>MODULES[v]&&(MODULES[v][1]+" "+MODULES[v][2]).toLowerCase().includes(q)).slice(0,6);
   out.innerHTML=`<div class="card" style="margin-bottom:8px">`+
@@ -3131,8 +3191,11 @@ function topSearch(){
     pats.map(p=>`<p>🧑 <b>${esc(p.name)}</b> (${esc(p.code)}) ${esc(p.phone)}
       <button class="btn2" onclick="goView('patients');setTimeout(()=>showRecord(${p.id}),50);document.getElementById('topSearchOut').innerHTML=''">دوسیه</button></p>`).join("")+
     staff.map(u=>`<p>👤 <b>${esc(u.name)}</b> — ${esc(u.staffTypeName||u.roleName)}</p>`).join("")+
-    tests.map(c=>`<p>🧪 ${esc(c.name)} — ${money(c.price)} افغانۍ (${esc(ROLES[c.dept]||c.dept)})</p>`).join("")+
-    ((pats.length||staff.length||tests.length||secs.length)?"":"<p>ونه موندل شو.</p>")+`</div>`;
+    tests.map(c=>`<p>🧪 ${esc(c.name)} — ${money(c.price)} افغانۍ (${esc(ROLES[c.dept]||c.dept)})
+      <button class="btn2" onclick="goView('doctor');setTimeout(()=>{const i=document.getElementById('doc_q');if(i){i.value='${esc(c.name.split("—")[0].trim())}';testSearch('doc')}},80);document.getElementById('topSearchOut').innerHTML=''">ثبت کړه</button></p>`).join("")+
+    meds.map(m=>`<p>💊 ${esc(m.name)} — سټاک ${m.stock} · ${money(m.price)} افغانۍ</p>`).join("")+
+    depts.map(([k,v])=>`<p>🏥 څانګه: <b>${esc(v)}</b></p>`).join("")+
+    ((pats.length||staff.length||tests.length||secs.length||meds.length||depts.length)?"":"<p>ونه موندل شو.</p>")+`</div>`;
 }
 </script>
 <script>
