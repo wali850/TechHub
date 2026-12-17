@@ -362,10 +362,11 @@ function initGoogleBtn(){
   if(m){ history.replaceState(null,"",location.pathname+location.search);
     onGoogleCred({credential:decodeURIComponent(m[1])}); }
 }
-// Same method as Afghan Media: GIS with same Client ID. GIS only accepts
-// authorized origins, so the Google button runs on the Afghan Media domain
+// Afghan Kitabtoon token/client (not Afghan Media): GIS with Kitabtoon
+// Client ID. GIS only accepts authorized origins, so the Google button runs
+// on the Kitabtoon/Shopzy authorized domain
 // (authorized origin) in a popup and sends the credential back here.
-const GOOGLE_HELPER="https://facebook-whatsapp-app.essamohammadelectronicmen.workers.dev/hospital-google.html";
+const GOOGLE_HELPER="https://www.shopzy.dpdns.org/hospital-google.html";
 function googleSignIn(){
   const hn=(($("g_hosp")||{}).value||"").trim();
   if(hn) localStorage.setItem("hs_new_hospital",hn);
@@ -374,7 +375,7 @@ function googleSignIn(){
   if(!w) location.href=url;
 }
 window.addEventListener("message",e=>{
-  if(e.origin!=="https://facebook-whatsapp-app.essamohammadelectronicmen.workers.dev") return;
+  if(e.origin!=="https://www.shopzy.dpdns.org") return;
   if(e.data&&e.data.type==="hospital-google-credential"&&e.data.credential)
     onGoogleCred({credential:e.data.credential});
 });
@@ -2642,5 +2643,310 @@ boot=async function(){
   if(D&&D.user&&view==="dashboard"){ view=landingView(D.user);
     if(view==="departments"&&D.user.department) selDept=D.user.department;
     renderNav(); render(); }
+};
+</script>
+<style id="proLayout">
+.modgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-bottom:16px}
+.modcard{border:0;border-radius:18px;padding:20px 16px;text-align:right;color:#fff;cursor:pointer;min-height:104px;box-shadow:0 8px 22px rgba(10,60,80,.20)}
+.modcard b{font-size:19px;display:block;line-height:1.6}.modcard span{font-size:13px;opacity:.94;line-height:1.7;display:block}
+.modcard .ic{font-size:30px;display:block;margin-bottom:6px}
+.stage{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#fff3d6;color:#7a4a00}
+.stage.verified{background:#dff5e1;color:#146c2e}.stage.ordered{background:#fde8e8;color:#8c1d18}
+.stage.sample,.stage.in_progress{background:#e3f0ff;color:#0b4f8a}.stage.result_entered{background:#f3e8ff;color:#5b2ea6}
+.flowsteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-weight:800}
+.flowsteps span{background:#e6f4f6;border:2px solid #8fd3e8;border-radius:999px;padding:6px 14px}
+.biglabel{font-size:17px;font-weight:900;color:#075a7a;display:block;margin-top:8px}
+select,input,textarea{font-size:16px}
+</style>
+<script>
+// ===== PRO REORGANIZE (Bahmni/OpenMRS + OpenEMR + HMS model) =====
+// Role home = only that role's modules as big cards; lab worklist select->result->OK->doctor.
+const STAGE_PS={ordered:"۱) امر شوی — تادیه پاتې",paid:"۲) تادیه شوې — نمونه پاتې",sample:"۳) نمونه واخیستل شوه",
+ in_progress:"۴) په کار کې دی",result_entered:"۵) نتیجه لیکل شوې — OK پاتې",verified:"۶) ✅ OK — ډاکټر ته واستول شوه"};
+function stageOf(o){return o.stage||(o.status==="completed"?"verified":o.status==="paid"?"paid":"ordered");}
+function stagePill(o){const s=stageOf(o);return `<span class="stage ${s}">${STAGE_PS[s]||s}</span>`;}
+const MODULES={
+ dashboard:["🏠","کور / ډشبورډ","Home","linear-gradient(135deg,#00a6a6,#0077c8)"],
+ patients:["🧑","ناروغان — ثبت او لټون","Registration & Search","linear-gradient(135deg,#0077c8,#6c4bd8)"],
+ queue:["🎟️","نوبت / ټوکن کتار","Appointments / Queue","linear-gradient(135deg,#ff8f00,#e84393)"],
+ reception:["🛎️","رسیپشن — تادیات او بل","Reception — Billing","linear-gradient(135deg,#00a676,#00a6a6)"],
+ doctor:["🩺","ډاکټر — نسخه او معاینات","Doctor — Rx & Orders","linear-gradient(135deg,#6c4bd8,#e84393)"],
+ results:["📥","د نتیجو انباکس (ډاکټر)","Results Inbox","linear-gradient(135deg,#c2185b,#ff8f00)"],
+ department:["🔬","زما بخش — کاري لېست (Worklist)","Lab / X-ray / US / ECG Worklist","linear-gradient(135deg,#00796b,#0077c8)"],
+ emergency:["🚑","ایمرجنسي — ټریاژ","Emergency Triage","linear-gradient(135deg,#e53935,#fb8c00)"],
+ beds:["🛏️","بسترونه او وارډ (نرسنګ)","Beds / Ward / Nursing","linear-gradient(135deg,#00838f,#6c4bd8)"],
+ operations:["🏥","عملیات خونه (OT)","Operation Theatre","linear-gradient(135deg,#4527a0,#0077c8)"],
+ delivery:["🤱","ولادت خانه","Delivery Ward","linear-gradient(135deg,#c2185b,#6c4bd8)"],
+ departments:["🏢","څانګې (۲۹ څانګې)","Departments","linear-gradient(135deg,#1565c0,#00a6a6)"],
+ blood:["🩸","د وینې بانک","Blood Bank","linear-gradient(135deg,#b3261e,#e84393)"],
+ pharmacy:["💊","دواخانه — پلور / پرچیز","Pharmacy","linear-gradient(135deg,#2e7d32,#00a676)"],
+ catalog:["🧪","معاینات او نرخونه","Test Catalog & Prices","linear-gradient(135deg,#ef6c00,#c2185b)"],
+ import:["📥","له ایکسل څخه پورته کول","Excel Import","linear-gradient(135deg,#00838f,#2e7d32)"],
+ accounts:["💰","حسابونه او عاید","Accounts","linear-gradient(135deg,#b26a00,#e53935)"],
+ reports:["📊","راپورونه — چاپ / سیو / ډانلوډ","Reports","linear-gradient(135deg,#6c4bd8,#0077c8)"],
+ staff:["👥","کارکوونکي — حاضري، معاش، روسټر","Staff","linear-gradient(135deg,#0077c8,#00a676)"],
+ users:["🔐","یوزر جوړول — ټول کارکوونکي","Create Users","linear-gradient(135deg,#4527a0,#c2185b)"],
+ pad:["📝","زما د نسخې پیډ","Prescription Pad","linear-gradient(135deg,#00a6a6,#6c4bd8)"],
+ notifications:["🔔","نوټیفیکیشنونه","Notifications","linear-gradient(135deg,#ff8f00,#e53935)"],
+ audit:["📜","آډیټ لاګ","Audit Trail","linear-gradient(135deg,#37474f,#0077c8)"],
+ settings:["⚙️","تنظیمات، کمیشن او بیک اپ","Settings & Backup","linear-gradient(135deg,#5e35b1,#00838f)"]};
+function roleModules(){
+  const u=D.user,r=u.role;
+  if(r==="admin") return Object.keys(MODULES).filter(v=>v!=="dashboard");
+  let m=["patients","queue","notifications"];
+  if(r==="reception"||r==="administration") m=["patients","queue","reception","beds","operations","delivery","departments","catalog","accounts","reports","staff","notifications"];
+  else if(r==="doctor") m=["queue","patients","doctor","results","pad","emergency","beds","operations","departments","delivery","notifications"];
+  else if(["lab","xray","ultrasound","ecg","other"].includes(r)) m=["department","catalog","import","notifications"];
+  else if(r==="emergency") m=["emergency","patients","queue","beds","notifications"];
+  else if(r==="pharmacy_seller"||r==="pharmacy_purchase") m=["pharmacy","catalog","notifications"];
+  if(u.staffType==="midwife"||u.department==="gynae") m=["delivery","patients","queue","beds","notifications"];
+  if(u.department&&!m.includes("departments")&&r!=="lab") m.push("departments");
+  return [...new Set(m)];
+}
+function goView(v){view=v;renderNav();render();window.scrollTo(0,0);}
+const _vDashboardPro=vDashboard;
+vDashboard=function(){
+  const unpaid=D.orders.filter(o=>o.status==="unpaid"),waiting=D.orders.filter(o=>o.status==="paid");
+  const today=new Date().toISOString().slice(0,10);
+  const income=D.payments.filter(p=>p.created.startsWith(today)).reduce((s,p)=>s+p.amount,0);
+  const myComm=(D.commissions||[]).filter(c=>c.created.startsWith(today)).reduce((s,c)=>s+c.amount,0);
+  return `<div class="card"><h2>👋 ${esc(D.user.name)} — ${esc(D.user.staffTypeName||ROLES[D.user.role]||"")}</h2>
+  <p class="small">${esc(D.hospital)} | ستاسو برخې لاندې دي — په یوه کلیک خلاصېږي. / Your modules:</p></div>
+  <div class="modgrid">${roleModules().map(v=>{const m=MODULES[v];if(!m)return "";
+    let extra=""; if(v==="department")extra=` — ${waiting.length} په تمه`;
+    if(v==="reception")extra=` — ${unpaid.length} تادیه پاتې`;
+    if(v==="results")extra=` — ${D.orders.filter(o=>o.doctorId===D.user.id&&stageOf(o)==="verified").length} نتیجې`;
+    return `<button class="modcard" style="background:${m[3]}" onclick="goView('${v}')">
+    <span class="ic">${m[0]}</span><b>${m[1]}${extra}</b><span>${m[2]}</span></button>`;}).join("")}</div>
+  <div class="grid">
+    <div class="card"><div class="stat">${D.patients.length}</div>ناروغان</div>
+    <div class="card"><div class="stat">${unpaid.length}</div>تادیه پاتې (${money(unpaid.reduce((s,o)=>s+o.price,0))} افغانۍ)</div>
+    <div class="card"><div class="stat">${waiting.length}</div>نتیجه پاتې معاینات</div>
+    <div class="card"><div class="stat">${money(income)}</div>د نن عاید (افغانۍ)</div>
+    <div class="card"><div class="stat">${money(myComm)}</div>د نن کمیشن${D.user.role==="admin"?" (ټول)":" (زما)"} — اختیاري</div>
+    <div class="card"><div class="stat">${D.catalog.filter(c=>c.active).length}</div>ثبت شوي معاینات</div></div>
+  <div class="card"><h3>🔔 وروستي نوټیفیکیشنونه</h3>
+  ${D.notifications.slice(0,8).map(n=>`<p><b>${esc(n.title)}</b><br>${esc(n.body)}<br><span class="small">${esc(n.created)}</span></p>`).join("")||"<p>نشسته.</p>"}</div>`;
+};
+// ---- USER CREATION: every name/option visible + role preview ----
+const ROLE_PREVIEW={admin:"ټولې برخې (اډمین)",doctor:"کتار، نسخه، معاینات، د نتیجو انباکس، پیډ",
+ reception:"ثبت، ټوکن، تادیات/بل، بستر، OT بوکنګ",lab:"لابراتوار کاري لېست — معاینه وټاکه، نتیجه ولیکه، OK",
+ xray:"ایکسرې کاري لېست — راپور + عکس، OK",ultrasound:"الټراساونډ کاري لېست — راپور + عکس، OK",
+ ecg:"ECG کاري لېست — راپور، OK",other:"نور معاینات کاري لېست",emergency:"ایمرجنسي ټریاژ",
+ pharmacy_seller:"دواخانه — یوازې پلور (سیلر)",pharmacy_purchase:"دواخانه — یوازې پرچیز",
+ administration:"اداره — راپورونه، حسابونه، کارکوونکي"};
+function userPreview(){
+  const el=$("nu_preview"); if(!el)return;
+  const type=$("nu_type"),role=$("nu_role"),dept=$("nu_dept");
+  el.innerHTML=`<b>👁️ دا کارکوونکی به دا ویني:</b> ${esc(ROLE_PREVIEW[role.value]||"")}
+  <br><span class="small">ډول: ${esc(type.options[type.selectedIndex].text)} |
+  څانګه: ${esc(dept.options[dept.selectedIndex].text)} | رول: ${esc(ROLES[role.value]||"")}</span>`;
+}
+vUsers=function(){
+  const types=D.staffTypes||{};
+  return `<div class="card"><h2>🔐 نوی کارکوونکی / یوزر جوړ کړئ</h2>
+  <p class="small">ټول نومونه او انتخابونه لاندې ښکاره دي. یوزرنېم او پاسورډ له ۳ تر ۱۰ تورو.
+  هر کارکوونکی په خپل یوزر ننوځي او یوازې خپله برخه ویني.</p>
+  <label class="biglabel">۱) بشپړ نوم * (Full Name / نام مکمل)</label><input id="nu_name" placeholder="مثال: ډاکټر احمد ولي">
+  <div class="row"><div><label class="biglabel">۲) یوزرنېم * (۳–۱۰ توري)</label><input id="nu_user" dir="ltr" placeholder="doctor1"></div>
+  <div><label class="biglabel">۳) پاسورډ * (۳–۱۰ توري)</label><input id="nu_pass" dir="ltr" placeholder="pass123"></div>
+  <div><label class="biglabel">۴) موبایل نمبر</label><input id="nu_phone" dir="ltr" placeholder="0700xxxxxx"></div></div>
+  <label class="biglabel">۵) د کارکوونکي ډول وټاکئ * (Staff Type)</label>
+  <select id="nu_type" onchange="userPreview()">${Object.entries(types).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
+  <div class="row"><div><label class="biglabel">۶) جنس</label><select id="nu_gender">
+    <option value="male">نارینه — Male</option><option value="female">ښځینه (زنانه) — Female</option></select></div>
+  <div><label class="biglabel">۷) څانګه وټاکئ (Department — ${(D.departments||[]).length} څانګې)</label>
+  <select id="nu_dept" onchange="userPreview()"><option value="">— څانګه نشته / عمومي —</option>
+    ${(D.departments||[]).map(d=>`<option value="${d.key}">${esc(d.namePs)} — ${esc(d.nameEn)}</option>`).join("")}</select></div>
+  <div><label class="biglabel">۸) سیستم رول / اجازې * (Role — کوم ډشبورډ ویني)</label>
+  <select id="nu_role" onchange="userPreview()">${Object.keys(ROLES).map(r=>`<option value="${r}">${esc(ROLES[r])} — ${esc(ROLE_PREVIEW[r]||"")}</option>`).join("")}</select></div></div>
+  <div class="ok" id="nu_preview"></div>
+  <button style="width:100%;font-size:19px;padding:16px" onclick="createUser()">✅ کارکوونکی جوړ کړه</button>
+  <p class="small">مثالونه: زنانه ډاکټر = ډول «ښځینه ډاکټر» + رول «ډاکټر»؛ قابله = ډول «قابله» + څانګه «ګاني وارډ»؛
+  لابراتوار = ډول «لابراتوار تخنیکر» + رول «لابراتوار»؛ سیلر او پرچیز جلا رولونه دي.</p></div>
+  <div class="card"><h3>👥 ټول کارکوونکي (${D.users.length})</h3>
+  <div style="overflow:auto"><table><tr><th>نوم / یوزرنېم</th><th>ډول</th><th>څانګه</th><th>رول</th><th>موبایل</th><th>کمیشن % (اختیاري)</th><th>حالت</th><th>عمل</th></tr>
+  ${D.users.map(u=>`<tr><td><b>${esc(u.name)}</b><br><span class="small" dir="ltr">${esc(u.username)}</span></td>
+  <td>${esc(u.staffTypeName||"—")}<br><span class="small">${u.gender==="female"?"ښځینه":u.gender==="male"?"نارینه":""}</span></td>
+  <td>${u.department?esc(deptName(u.department)):"—"}</td><td>${esc(u.roleName)}</td>
+  <td dir="ltr">${esc(u.phone||"—")}</td>
+  <td><input type="number" id="comm_${u.id}" value="${u.commissionPct||0}" style="width:64px;margin:0">
+  <button class="btn2" onclick="saveCommission(${u.id})">ثبت</button></td>
+  <td>${u.active?'<span class="pill completed">فعال</span>':'<span class="pill unpaid">غیرفعال</span>'}</td>
+  <td><button class="btn2" onclick="toggleUser(${u.id},${!u.active})">${u.active?"غیرفعال کړه":"فعال کړه"}</button>
+  <button class="btn2" onclick="resetPass(${u.id})">نوی پاسورډ</button></td></tr>`).join("")}
+  </table></div></div>`;
+};
+createUser=async function(){
+  await act(()=>api("createUser",{name:$("nu_name").value,username:$("nu_user").value,
+    password:$("nu_pass").value,role:$("nu_role").value,department:$("nu_dept").value,
+    staffType:$("nu_type").value,gender:$("nu_gender").value,phone:$("nu_phone").value}),
+    "✅ کارکوونکی جوړ شو — اوس په خپل یوزرنېم ننوتلای شي.");
+  view="users"; renderNav(); render();
+};
+// ---- LAB / X-RAY / US / ECG WORKLIST: select -> result -> OK -> doctor ----
+let selOrderId=0;
+function myWorkOrders(){
+  const r=D.user.role;
+  return D.orders.filter(o=>r==="admin"||o.dept===r||D.user.department===o.dept||
+    (D.user.staffType==="lab_technician"&&o.dept==="lab"));
+}
+vDepartment=function(){
+  const orders=myWorkOrders();
+  const waiting=orders.filter(o=>o.status==="paid");
+  const done=orders.filter(o=>o.status==="completed").slice(0,30);
+  const sel=waiting.find(o=>o.id===selOrderId);
+  return `<div class="card"><h2>🔬 ${esc(ROLES[D.user.role]||"زما بخش")} — کاري لېست (Worklist)</h2>
+  <div class="flowsteps"><span>معاینه وټاکه</span>➜<span>نمونه واخله</span>➜<span>نتیجه ولیکه</span>➜<span>✅ OK</span>➜<span>مستقیم ډاکټر ته</span></div>
+  <label>د نمونې کوډ (له لیبل څخه) ولیکئ</label>
+  <input id="sampleQ" dir="ltr" placeholder="S-12-H-000001" oninput="filterSample()">
+  <div id="deptList">${waiting.length?waiting.map(o=>`<div class="card dept-order" data-sample="S-${o.id}-${o.patientCode}" style="border:2px solid ${selOrderId===o.id?"#00a676":"#d7e3e8"}">
+    <b style="font-size:18px">${esc(o.patientName)}</b> <span dir="ltr">${esc(o.patientCode)}</span> — ${esc(o.testName)}
+    <br>${stagePill(o)} <span class="pill">${esc(o.deptName)}</span> <span class="small">ډاکټر ${esc(o.doctorName)} | ${esc(o.created)} | نمونه: <b dir="ltr">S-${o.id}-${esc(o.patientCode)}</b></span>
+    ${o.normalRange?`<br><span class="small">نارمل حد: ${esc(o.normalRange)}</span>`:""}
+    <div class="row" style="margin-top:8px">
+    <button onclick="selOrderId=${o.id};render()">👉 دا معاینه وټاکه — نتیجه ولیکه</button>
+    <button class="btn2" onclick="orderStage(${o.id},'sample')">🧪 نمونه واخیستل شوه</button>
+    <button class="btn2" onclick="printSampleLabel(${o.id})">🏷️ د نمونې لیبل چاپ</button></div></div>`).join("")
+    :"<p>✅ د نتیجې په تمه معاینه نشته. (تادیه شوې معاینې دلته راځي)</p>"}</div></div>
+  ${sel?resultEntryForm(sel):""}
+  <div class="card"><h3>✅ OK شوې نتیجې (ډاکټر ته استول شوې)</h3>${orderTable(done)}</div>`;
+};
+function resultEntryForm(o){
+  const isLab=o.dept==="lab";
+  return `<div class="card" style="border:3px solid #00a676"><h2>✍️ نتیجه ولیکئ — ${esc(o.patientName)} (${esc(o.patientCode)})</h2>
+  <p><b>${esc(o.testName)}</b> | ${stagePill(o)}<br>
+  <span class="small">ډاکټر: ${esc(o.doctorName)} | نارمل حد: ${esc(o.normalRange||"—")}</span></p>
+  ${isLab?`<div class="row"><div><label class="biglabel">د نتیجې ارزښت (Value)</label>
+    <input id="rv_${o.id}" dir="ltr" placeholder="13.5" value="${esc(o.resultValue||"")}"></div>
+  <div><label class="biglabel">واحد (Unit)</label><input id="ru_${o.id}" dir="ltr" placeholder="g/dL" value="${esc(o.resultUnit||"")}"></div>
+  <div><label class="biglabel">حالت</label><select id="rf_${o.id}">
+    <option value="normal" ${o.resultFlag==="normal"?"selected":""}>✅ نارمل (Normal)</option>
+    <option value="abnormal" ${o.resultFlag==="abnormal"?"selected":""}>⚠️ غیرنارمل (Abnormal)</option>
+    <option value="critical" ${o.resultFlag==="critical"?"selected":""}>🚨 عاجل (Critical)</option></select></div></div>`:""}
+  <label class="biglabel">${isLab?"بشپړه نتیجه / راپور":"د راپور متن (Report)"}</label>
+  <textarea id="res_${o.id}" rows="5" placeholder="${isLab?"مثال: Hb 13.5 g/dL, WBC 7000, Platelets 250k":"د ایکسرې/الټراساونډ/ECG راپور ولیکئ..."}">${esc(o.resultText||"")}</textarea>
+  <label class="biglabel">یادښت (Notes)</label><input id="rn_${o.id}" value="${esc(o.resultNotes||"")}">
+  <label class="biglabel">عکس/PDF ضمیمه (اختیاري، تر ~۱ MB)</label>
+  <input type="file" id="att_${o.id}" accept="image/*,.pdf">
+  <label style="display:flex;gap:8px;align-items:center;color:#b3261e">
+    <input type="checkbox" id="crit_${o.id}" style="width:auto;margin:0"> 🚨 عاجل / CRITICAL — ډاکټر ته سمدستي الارم</label>
+  <div class="row" style="margin-top:10px">
+  <button class="btn2" onclick="submitResultMode(${o.id},'draft')">💾 مسوده سیو کړه (Draft)</button>
+  <button style="font-size:19px;padding:16px" onclick="submitResultMode(${o.id},'verify')">✅ OK — نتیجه مستقیم ډاکټر ته واستوه</button></div></div>`;
+}
+async function orderStage(orderId,stage){
+  await act(()=>api("orderStage",{orderId,stage}),"✅ نمونه ثبت شوه."); view="department"; renderNav(); render();
+}
+async function submitResultMode(orderId,mode){
+  try{ const attEl=$("att_"+orderId); const att=attEl?await fileToDataUrl(attEl):"";
+    const f=attEl&&attEl.files[0];
+    const g=id=>{const e=$(id+"_"+orderId);return e?e.value:"";};
+    await api("submitResult",{orderId,mode,resultText:g("res"),resultValue:g("rv"),
+      resultUnit:g("ru"),resultFlag:g("rf"),resultNotes:g("rn"),
+      attachment:att,attachmentName:f?f.name:"",
+      critical:!!($("crit_"+orderId)&&$("crit_"+orderId).checked)});
+    if(mode==="verify"){selOrderId=0;flash("✅ OK شو — نتیجه مستقیم ډاکټر ته واستول شوه او ناروغ یې په خپل پورټل کې ویني.");}
+    else flash("💾 مسوده سیو شوه — لا ډاکټر ته نه ده تللې، OK یې کړئ.");
+    await refresh(); view="department"; renderNav(); render();
+  }catch(e){ flash(e.message,false); render(); }
+}
+submitResult=function(orderId){return submitResultMode(orderId,"verify");};
+// ---- DOCTOR RESULTS INBOX ----
+vResults=function(){
+  const mine=D.orders.filter(o=>D.user.role==="admin"||o.doctorId===D.user.id);
+  const inbox=mine.filter(o=>stageOf(o)==="verified");
+  const pending=mine.filter(o=>stageOf(o)!=="verified");
+  return `<div class="card"><h2>📥 د نتیجو انباکس — زما د ناروغانو OK شوې نتیجې (${inbox.length})</h2>
+  ${orderTable(inbox.slice(0,60))}</div>
+  <div class="card"><h3>⏳ پاتې معاینات (حالت یې وګورئ)</h3>
+  ${pending.length?`<div style="overflow:auto"><table><tr><th>ناروغ</th><th>معاینه</th><th>بخش</th><th>حالت</th></tr>
+  ${pending.slice(0,60).map(o=>`<tr><td>${esc(o.patientName)} (${esc(o.patientCode)})</td>
+  <td>${esc(o.testName)}</td><td>${esc(o.deptName)}</td><td>${stagePill(o)}</td></tr>`).join("")}</table></div>`:"<p>پاتې نشته.</p>"}</div>`;
+};
+// order table with stage + abnormal flag
+const _orderTablePro=orderTable;
+orderTable=function(orders,portalMode=false){
+  if(!orders.length) return "<p>معاینه نشته.</p>";
+  return `<div style="overflow:auto"><table><tr><th>ناروغ</th><th>معاینه</th><th>بخش</th><th>قیمت</th><th>حالت</th><th>نتیجه</th><th></th></tr>
+  ${orders.map(o=>`<tr><td>${esc(o.patientName)}<br><span class="small" dir="ltr">${esc(o.patientCode)}</span></td>
+    <td>${esc(o.testName)}${o.normalRange?`<br><span class="small">نارمل: ${esc(o.normalRange)}</span>`:""}<br><span class="small">${esc(o.created)} — ډاکټر ${esc(o.doctorName)}</span></td>
+    <td>${esc(o.deptName)}</td><td>${money(o.price)}</td><td>${stagePill(o)}${o.critical?' <span class="badge">CRITICAL</span>':""}</td>
+    <td style="white-space:pre-wrap;max-width:340px;${o.resultFlag==="abnormal"||o.resultFlag==="critical"?"color:#b3261e;font-weight:800":""}">${esc(stageOf(o)==="verified"?o.resultText||"—":"—")}</td>
+    <td>${o.hasAttachment&&stageOf(o)==="verified"?`<button class="btn2" onclick="openAttach(${o.id},${portalMode})">ضمیمه</button>`:""}
+    ${stageOf(o)==="verified"?`<button class="btn2" onclick="printReport(${o.id},${portalMode})">🖨️ راپور چاپ</button>`:""}</td></tr>`).join("")}
+  </table></div>`;
+};
+// ---- COMMISSION (optional) settings card + report ----
+const COMM_KINDS=[["doctor","ډاکټر"],["reception","رسیپشن"],["lab","لابراتوار"],["xray","ایکسرې"],
+ ["ultrasound","الټراساونډ"],["ecg","ECG"],["other","نور معاینات"],["pharmacy","دواخانه (سیلر)"],
+ ["admission","بستر کېدل / وارډ"],["ot","عملیات خونه (OT)"],["delivery","ولادت خانه"],["referral","راجع کوونکی (Referral)"]];
+const _renderPro=render;
+render=function(){ _renderPro();
+  if(view==="settings"&&D&&D.user.role==="admin"&&!document.getElementById("commCard")){
+    const c=(D.settings&&D.settings.commission)||{enabled:false,rates:{},perUser:{}};
+    const div=document.createElement("div"); div.className="card"; div.id="commCard";
+    div.innerHTML=`<h3>💸 کمیشن — اختیاري (Optional Commission)</h3>
+    <p class="small">کمیشن یوازې هغه وخت حسابېږي چې اډمین یې فعال کړي او سلنه وټاکي. بند وي = هېڅ کمیشن نشته، پر چا زور نشته.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:17px;font-weight:900">
+    <input type="checkbox" id="comm_on" ${c.enabled?"checked":""} style="width:auto;margin:0">
+    کمیشن فعال کړه (Enable)</label>
+    <div class="grid">${COMM_KINDS.map(([k,n])=>`<div><label class="biglabel">${n} %</label>
+      <input type="number" id="comm_rate_${k}" min="0" max="100" value="${(c.rates||{})[k]||0}"></div>`).join("")}</div>
+    <p class="small">د یوه کس ځانګړې سلنه: «یوزران» برخه کې د هر کارکوونکي مخې ته کمیشن % ولیکئ — هغه پر عمومي سلنې لومړیتوب لري.
+    کمیشن په دې حسابېږي: د معایناتو تادیه (ډاکټر+رسیپشن)، نتیجه OK (لاب/ایکسرې/US/ECG)، د درملو پلور (سیلر)،
+    بستر کېدل (رسیپشن/ډاکټر)، عملیات (سرجن)، ولادت (قابله).</p>
+    <button onclick="saveCommissionCfg()">💾 کمیشن سیو کړه</button>
+    <button class="btn2" onclick="loadCommissionReport()">📊 د کمیشن راپور وګوره</button>
+    <div id="commReportOut"></div>`;
+    document.getElementById("main").appendChild(div);
+  }
+  if(view==="users"&&D) userPreview();
+};
+async function saveCommissionCfg(){
+  const rates={}; for(const [k] of COMM_KINDS) rates[k]=Number($("comm_rate_"+k).value)||0;
+  await act(()=>api("saveSettings",{commission:{enabled:$("comm_on").checked,rates,
+    perUser:((D.settings&&D.settings.commission)||{}).perUser||{}}}),
+    "✅ د کمیشن تنظیم سیو شو.");
+  view="settings"; renderNav(); render();
+}
+async function loadCommissionReport(){
+  try{ const r=await api("commissionReport",{});
+    const today=new Date().toISOString().slice(0,10);
+    const todayTotal=(r.byDay.find(d=>d.day===today)||{}).amount||0;
+    $("commReportOut").innerHTML=`<h4>📊 کمیشن راپور — ${r.cfg.enabled?"فعال":"بند (اختیاري)"}</h4>
+    <p>د نن ټول کمیشن: <b>${money(todayTotal)} افغانۍ</b> | ټولټال: <b>${money(r.total)} افغانۍ</b></p>
+    <div style="overflow:auto"><table><tr><th>کارکوونکی</th><th>رول</th><th>شمېر</th><th>بنسټ (Base)</th><th>کمیشن</th></tr>
+    ${r.byUser.map(x=>`<tr><td>${esc(x.userName)}</td><td>${esc(ROLES[x.role]||x.role)}</td>
+    <td>${x.entries}</td><td>${money(x.base)}</td><td><b>${money(x.amount)}</b></td></tr>`).join("")||'<tr><td colspan="5">کمیشن نشته — لومړی یې فعال کړئ او سلنه وټاکئ.</td></tr>'}</table></div>
+    <div class="row"><button class="btn2" onclick="printCommission()">🖨️ چاپ</button>
+    <button class="btn2" onclick="downloadCommission()">⬇️ ډانلوډ (CSV)</button></div>`;
+    window._commReport=r;
+  }catch(e){ $("commReportOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+function printCommission(){ const r=window._commReport; if(!r)return;
+  printHTML(`<div class="report"><div class="rhead"><div><h2>${esc(D.hospital)}</h2>
+  <div>د کمیشن راپور</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
+  <table><tr><th>کارکوونکی</th><th>رول</th><th>شمېر</th><th>بنسټ</th><th>کمیشن</th></tr>
+  ${r.byUser.map(x=>`<tr><td>${esc(x.userName)}</td><td>${esc(ROLES[x.role]||x.role)}</td>
+  <td>${x.entries}</td><td>${money(x.base)}</td><td>${money(x.amount)}</td></tr>`).join("")}
+  <tr><th colspan="4">ټولټال</th><th>${money(r.total)} افغانۍ</th></tr></table></div>`); }
+function downloadCommission(){ const r=window._commReport; if(!r)return;
+  const csv="user,role,entries,base,commission\n"+r.byUser.map(x=>
+    `"${x.userName}","${x.role}",${x.entries},${x.base},${x.amount}`).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="commission-report.csv"; a.click(); }
+</script>
+
+<script>
+// Bahmni-style: every role lands on its own module home first.
+landingView=function(u){ return "dashboard"; };
+</script>
+<script>
+// Organized one-line top menu = exactly the role's modules, fixed order.
+navItems=function(){
+  const mods=["dashboard",...roleModules()];
+  return mods.map(v=>[v,(MODULES[v]?MODULES[v][0]+" "+MODULES[v][1]:v)]);
 };
 </script>
