@@ -3061,3 +3061,55 @@ function topSearch(){
     ((pats.length||staff.length||tests.length||secs.length)?"":"<p>ونه موندل شو.</p>")+`</div>`;
 }
 </script>
+<script>
+// Reception owns patient ID — full registration form, no duplicates.
+const _vPatientsPro=vPatients;
+vPatients=function(){
+  const canReg=["reception","administration","admin"].includes(D.user.role);
+  if(!canReg) return `<div class="card warn">⛔ ناروغ یوازې <b>رسیپشن</b> ثبتوي او ID ورکوي.
+  نوی ناروغ رسیپشن ته واستوئ؛ تاسو په هماغه ID کار وکړئ (لاندې یې ولټوئ).</div>
+  <div class="card"><h2>ناروغ پیدا کړئ (ID / تذکره / موبایل)</h2>
+  <input id="q" placeholder="H-000001 یا 07xxxxxxxx یا نوم" oninput="searchP()">
+  <div id="plist">${patientTable(D.patients.slice(0,50))}</div></div><div id="precord"></div>`;
+  return `<div class="card"><h2>🛎️ رسیپشن — نوی ناروغ ثبت کړئ (ID رسیپشن ورکوي)</h2>
+  <p class="small">سیستم خپله ID جوړوي (H-000001). موبایل اړین دی. تذکره ولیکئ چې دوه ځله ثبت نه شي —
+  پخوانی ناروغ په ID/تذکره/موبایل پیدا کېږي، نوی ID نه جوړېږي.</p>
+  <div class="row"><div><label class="biglabel">نوم *</label><input id="np_name"></div>
+  <div><label class="biglabel">د پلار نوم</label><input id="np_father"></div>
+  <div><label class="biglabel">عمر</label><input id="np_age"></div>
+  <div><label class="biglabel">جنس</label><select id="np_gender"><option>نارینه</option><option>ښځینه</option></select></div></div>
+  <div class="row"><div><label class="biglabel">📱 موبایل نمبر * (اړین)</label><input id="np_phone" dir="ltr" placeholder="0700xxxxxx"></div>
+  <div><label class="biglabel">🪪 تذکره / ملي ID نمبر</label><input id="np_tazkira" dir="ltr" placeholder="تذکره نمبر"></div>
+  <div><label class="biglabel">پته</label><input id="np_address"></div></div>
+  <div class="row"><div><label class="biglabel">کوم ډاکټر ته ځي</label><select id="np_doctor">${doctorOptions(0)}</select></div>
+  <div><label class="biglabel">څانګه</label><select id="np_dept"><option value="">—</option>
+    ${(D.departments||[]).map(d=>`<option value="${d.key}">${esc(d.namePs)} — ${esc(d.nameEn)}</option>`).join("")}</select></div>
+  <div><label class="biglabel">د ناروغ ډول</label><select id="np_type">
+    <option>OPD</option><option>IPD / بستر</option><option>ایمرجنسي</option><option>عمومي</option></select></div></div>
+  <div class="row"><div><label class="biglabel">🔴 الرجي (که وي)</label><input id="np_allergies" placeholder="penicillin"></div>
+  <div><label class="biglabel">شرکت/بیمه (که وي)</label><input id="np_company"></div></div>
+  <button style="width:100%;font-size:19px;padding:16px" onclick="registerPatient()">✅ ثبت کړه — ID او کارت چاپ کړه</button>
+  <div id="newCard"></div></div>
+  <div class="card"><h2>پخوانی ناروغ پیدا کړئ (ID / تذکره / موبایل — نوی ID مه جوړوئ)</h2>
+  <input id="q" placeholder="H-000001 یا تذکره یا 07xxxxxxxx یا نوم" oninput="searchP()">
+  <div id="plist">${patientTable(D.patients.slice(0,50))}</div></div>
+  <div id="precord"></div>`;
+};
+registerPatient=async function(){
+  try{ const r=await api("registerPatient",{name:$("np_name").value,father:$("np_father").value,
+    age:$("np_age").value,gender:$("np_gender").value,phone:$("np_phone").value,
+    tazkira:$("np_tazkira").value,address:$("np_address").value,department:$("np_dept").value,
+    patientType:$("np_type").value,allergies:$("np_allergies").value,company:$("np_company").value,
+    doctorId:Number($("np_doctor").value)});
+    const p=r.patient;
+    await refresh(); view="patients"; renderNav(); render();
+    if(r.duplicate){ $("newCard").innerHTML=`<div class="warn">⚠️ ${esc(r.message||"مخکې ثبت دی")}
+      — نوم: <b>${esc(p.name)}</b>، موبایل: ${esc(p.phone)}</div>
+      <button class="btn2" onclick="showRecord(${p.id})">ریکارډ پرانيزه</button>`; return; }
+    $("newCard").innerHTML=`<div class="ok">✅ ناروغ ثبت شو — ID: <b dir="ltr">${esc(p.code)}</b></div>
+      ${idCardHTML(p,r.accessCode)}
+      <div class="center"><button onclick="printCard()">🖨️ کارت چاپ کړه (QR)</button></div>`;
+    window._lastCard={p,code:r.accessCode};
+  }catch(e){ flash(e.message,false); render(); }
+};
+</script>
