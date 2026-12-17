@@ -138,6 +138,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ffd54f;border-color:#
 .hero img{border:4px solid #ffb020;border-radius:18px}
 .credit{background:linear-gradient(90deg,#00a6a6,#0077c8,#6c4bd8);color:#fff;border-radius:14px;padding:10px;margin:12px auto;max-width:720px;text-align:center;font-weight:800}
 .idcard{background:linear-gradient(135deg,#00a676,#0077c8 55%,#6c4bd8)}
+.navgroup{flex:0 0 100%;font-weight:900;color:#075a7a;padding:6px 4px 0;font-size:13px}.navgroup::before{content:'▸ ';color:#ff8f00}
 </style></head><body>
 <header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
@@ -179,11 +180,20 @@ function navItems(){ const r=D.user.role; const n=[["dashboard"],["patients"],["
   if(["admin","administration","reception"].includes(r)) n.push(["accounts"],["staff"]);
   if(r==="admin") n.push(["users"],["audit"],["settings"]);
   return n.map(([v])=>[v,t(v)]); }
+const NAV_GROUPS={dashboard:"🏠 کور",patients:"🧑‍🤝‍🧑 ناروغان",queue:"🧑‍🤝‍🧑 ناروغان",notifications:"🧑‍🤝‍🧑 ناروغان",
+ reception:"🛎️ رسیپشن",department:"🩺 ډاکټر او څانګې",doctor:"🩺 ډاکټر او څانګې",results:"🩺 ډاکټر او څانګې",pad:"🩺 ډاکټر او څانګې",emergency:"🩺 ډاکټر او څانګې",
+ beds:"🛏️ بستر، عملیات او ولادت",operations:"🛏️ بستر، عملیات او ولادت",blood:"🛏️ بستر، عملیات او ولادت",
+ pharmacy:"💊 دواخانه او معاینات",catalog:"💊 دواخانه او معاینات",import:"💊 دواخانه او معاینات",
+ accounts:"💰 حسابونه او کارکوونکي",staff:"💰 حسابونه او کارکوونکي",
+ users:"⚙️ اداره او تنظیمات",audit:"⚙️ اداره او تنظیمات",settings:"⚙️ اداره او تنظیمات"};
+const NAV_ICONS={dashboard:"🏠",patients:"🧑",queue:"🎟️",notifications:"🔔",reception:"🛎️",department:"🔬",doctor:"🩺",results:"📋",pad:"📝",emergency:"🚑",beds:"🛏️",operations:"🏥",blood:"🩸",pharmacy:"💊",catalog:"🧪",import:"📥",accounts:"💰",staff:"👥",users:"🔐",audit:"📜",settings:"⚙️"};
 function renderNav(){ const unread=D.notifications.filter(n=>!n.read).length;
-  $("nav").style.display="flex";
-  $("nav").innerHTML=navItems().map(([v,t])=>
-    `<button class="${view===v?"on":""}" onclick="go('${v}')">${t}${v==="notifications"&&unread?` <span class="badge">${unread}</span>`:""}</button>`).join("")
-    +`<button onclick="enablePush()">${t("enableNotif")}</button>${langSwitcher()}<button onclick="logout()">${t("logout")}</button>`; }
+  $("nav").style.display="flex"; let lastGroup="",html="";
+  for(const [v,t] of navItems()){ const g=NAV_GROUPS[v]||"نور";
+    if(g!==lastGroup){ html+=`<span class="navgroup">${g}</span>`; lastGroup=g; }
+    html+=`<button class="${view===v?"on":""}" onclick="go('${v}')">${NAV_ICONS[v]||""} ${t}${v==="notifications"&&unread?` <span class="badge">${unread}</span>`:""}</button>`; }
+  $("nav").innerHTML=html
+    +`<span class="navgroup">👤 زما حساب</span><button onclick="enablePush()">🔔 ${t("enableNotif")}</button>${langSwitcher()}<button onclick="logout()">🚪 ${t("logout")}</button>`; }
 function go(v){ view=v; msg=""; renderNav(); render(); }
 async function logout(){ try{await api("logout");}catch(e){} token=""; localStorage.removeItem("hs_token"); D=null; boot(); }
 async function enablePush(){
