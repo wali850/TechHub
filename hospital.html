@@ -3493,3 +3493,18 @@ async function loadAnalytics(){
   }catch(e){ $("analyticsOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
 </script>
 
+<script>
+// ===== USERS PROMINENT (user: یوزران ورک دی) =====
+MODULES.users=["👥","یوزران — کارمند ته یوزر جوړ کړه","Users — create staff user","linear-gradient(135deg,#4527a0,#c2185b)"];
+const _roleModulesUsers=roleModules;
+roleModules=function(){ let m=_roleModulesUsers();
+  if(D&&D.user&&D.user.role==="admin"){ m=m.filter(v=>v!=="users"); m.unshift("users"); }
+  return m; };
+const _vDashUsers=vDashboard;
+vDashboard=function(){ let h=_vDashUsers();
+  if(D&&D.user&&D.user.role==="admin"){
+    const banner=`<button onclick="goView('users')" style="width:100%;text-align:right;background:linear-gradient(135deg,#4527a0,#c2185b);color:#fff;border:0;border-radius:18px;padding:20px 18px;font-size:21px;font-weight:900;cursor:pointer;margin-bottom:14px;line-height:1.7">👥 یوزران — هر کارمند ته ده هغه ده بخش لپاره یوزر جوړ کړه<br><span style="font-size:15px;font-weight:600">ټول یوزران: ${D.users.length} · ډاکټر، لابراتوار، رسیپشن، دواخانه، OT، نرس… دلته یې جوړ کړه ←</span></button>`;
+    h=banner+h;
+  }
+  return h; };
+</script>
