@@ -1513,48 +1513,97 @@ else{
 }
 </script>
 
+
 <script>
-// ===== Premium / Save / Download =====
-NAV_GROUPS.premium="⭐ پریمیم، سیو او ډانلوډ"; NAV_ICONS.premium="⭐";
-const _navItems4=navItems;
-navItems=function(){ const n=_navItems4(); n.push(["premium","⭐ پریمیم / 💾 سیو / ⬇️ ډانلوډ"]); return n; };
-const _render4=render;
-render=function(){ if(view==="premium"&&D){ $("main").innerHTML=msg+vPremium(); msg=""; return; } _render4(); };
-function vPremium(){
-  const p=(D.settings&&D.settings.premium)||{};
+// ===== Print / Save / Download / Admin Reports =====
+NAV_GROUPS.reports="📊 راپورونه، پرینټ او ډانلوډ"; NAV_ICONS.reports="📊";
+const _navItems5=navItems;
+navItems=function(){ const n=_navItems5();
+  if(["admin","administration","reception"].includes(D.user.role)) n.push(["reports","📊 راپور / 🖨️ پرینټ / 💾 سیو / ⬇️ ډانلوډ"]);
+  return n; };
+const _render5=render;
+render=function(){ if(view==="reports"&&D){ $("main").innerHTML=msg+vReports(); msg=""; return; } _render5(); };
+let lastReport=null;
+function vReports(){
+  const today=new Date().toISOString().slice(0,10);
   const u=window.APP_UPDATE||{};
-  const active=p.active&&(!p.until||p.until>=new Date().toISOString().slice(0,10));
-  return `<div class="card" style="border:3px solid #ffb020;background:linear-gradient(180deg,#fff8e1,#ffffff)">
-  <h2>⭐ پریمیم (Premium)</h2>
-  <p>${active?`✅ پریمیم فعال دی — پلان: ${esc(p.plan||"")}، تر ${esc(p.until||"")} پورې.`:"وړیا بڼه فعاله ده. پریمیم کې: څو روغتونه، اوتومات بیک اپ (ایمیل/کمپیوټر/فلش)، ده ګوګل ننوتل، راپورونه او لومړیتوب ملاتړ."}</p>
-  <p>مالک: <b>essamohammad Ahmad zai</b> — <span dir="ltr">Phone number 0707680236</span></p>
-  <div class="row"><div><label>میاشتنی نرخ (افغانۍ)</label><input id="pr_month" type="number" value="${esc(p.priceMonthly||0)}"></div>
-  <div><label>کلنی نرخ (افغانۍ)</label><input id="pr_year" type="number" value="${esc(p.priceYearly||0)}"></div></div>
-  <button class="btn2" onclick="premiumSavePrices()">💾 نرخونه سیو کړه</button>
-  <button onclick="premiumRequest('monthly')">⭐ میاشتنی پریمیم غواړم</button>
-  <button onclick="premiumRequest('yearly')">⭐ کلنی پریمیم غواړم</button>
-  <label>د فعالولو کوډ (له مالک څخه)</label><input id="pr_code" dir="ltr" placeholder="Premium code">
-  <button onclick="premiumActivate()">⭐ پریمیم فعال کړه</button>
-  ${p.requestedAt?`<p class="small">غوښتنه ثبت شوه: ${esc(p.requestedAt)} — له مالک سره اړیکه ونیسئ: 0707680236</p>`:""}
-  </div>
+  return `<div class="card"><h2>📊 ده اډمین راپور — ټولې برخې</h2>
+  <div class="row"><div><label>له نېټې</label><input id="rp_from" type="date" value="${today}"></div>
+  <div><label>تر نېټې</label><input id="rp_to" type="date" value="${today}"></div></div>
+  <button onclick="loadReport()">📊 راپور وګوره</button>
+  <button class="btn2" onclick="quickReport('day')">نن ورځ</button>
+  <button class="btn2" onclick="quickReport('week')">دا اونۍ</button>
+  <button class="btn2" onclick="quickReport('month')">دا میاشت</button>
+  <div id="rpOut"></div></div>
+  <div class="card"><h2>🖨️ پرینټ (Print)</h2>
+  <button onclick="go('doctor')">🖨️ نسخه پرینټ کړه</button>
+  <button class="btn2" onclick="go('patients')">🖨️ ده ناروغ کارت پرینټ کړه</button>
+  <button class="btn2" onclick="go('reception')">🖨️ رسید پرینټ کړه</button>
+  <button class="btn2" onclick="go('results')">🖨️ نتیجه پرینټ کړه</button>
+  <button class="btn2" onclick="printReport()">🖨️ ورځنی راپور پرینټ کړه</button></div>
   <div class="card"><h2>💾 سیو (Save)</h2>
-  <p class="small">هر ریکارډ چې ثبت کړئ په خپله سیو کېږي. دلته اوسنی بیک اپ سیو کړئ:</p>
-  <button onclick="downloadBackup()">💾 اوسنی بیک اپ سیو کړه (JSON)</button>
+  <button onclick="downloadBackup()">💾 اوسنی بیک اپ سیو کړه</button>
   <button class="btn2" onclick="go('settings')">⚙️ تنظیمات سیو کړه</button>
-  <button class="btn2" onclick="go('patients')">🧑 ناروغ سیو کړه</button>
-  <div id="backupOut"></div></div>
+  <button class="btn2" onclick="go('patients')">🧑 ناروغ سیو کړه</button><div id="backupOut"></div></div>
   <div class="card"><h2>⬇️ ډانلوډ (Download)</h2>
-  <p><a href="${esc(u.apkUrl||"#")}"><button>⬇️ موبایل اپ ډانلوډ کړه</button></a>
-  <a href="${esc(u.setupUrl||"#")}"><button>⬇️ کمپیوټر سیټ اپ ډانلوډ کړه</button></a></p>
-  <button class="btn2" onclick="downloadBackup()">⬇️ بیک اپ ډانلوډ کړه</button>
-  <button class="btn2" onclick="downloadTemplate('both')">⬇️ ایکسل ټیمپلیټ ډانلوډ کړه</button>
-  <button class="btn2" onclick="downloadCSV()">⬇️ حسابونه CSV ډانلوډ کړه</button>
-  <button class="btn2" onclick="window.print()">🖨️ راپور / نسخه چاپ یا PDF</button>
-  <p class="small">بڼه: ${esc(u.webVersion||"")} — ${esc(u.changelog||"")}</p></div>`;
+  <p><a href="${esc(u.apkUrl||"#")}"><button>⬇️ موبایل اپ</button></a>
+  <a href="${esc(u.setupUrl||"#")}"><button>⬇️ کمپیوټر سیټ اپ</button></a></p>
+  <button class="btn2" onclick="downloadBackup()">⬇️ بیک اپ</button>
+  <button class="btn2" onclick="downloadReportCSV()">⬇️ راپور Excel/CSV</button>
+  <button class="btn2" onclick="downloadTemplate('both')">⬇️ ایکسل ټیمپلیټ</button></div>`;
 }
-async function premiumSavePrices(){ await act(()=>api("premiumSavePrices",{priceMonthly:$("pr_month").value,priceYearly:$("pr_year").value}),"✅ نرخونه سیو شول."); view="premium"; renderNav(); render(); }
-async function premiumRequest(plan){ await act(()=>api("premiumRequest",{plan}),"✅ غوښتنه ثبت شوه. له مالک سره اړیکه ونیسئ: 0707680236"); view="premium"; renderNav(); render(); }
-async function premiumActivate(){ await act(()=>api("premiumActivate",{code:$("pr_code").value,plan:"monthly"}),"⭐ پریمیم فعال شو!"); view="premium"; renderNav(); render(); }
+function quickReport(k){ const t=new Date(),iso=d=>d.toISOString().slice(0,10);
+  $("rp_to").value=iso(t);
+  if(k==="day") $("rp_from").value=iso(t);
+  if(k==="week"){ const d=new Date(t); d.setDate(d.getDate()-6); $("rp_from").value=iso(d); }
+  if(k==="month") $("rp_from").value=iso(t).slice(0,8)+"01";
+  loadReport(); }
+const SRC={tests:"معاینات",test:"معاینه",medicine:"درمل",admission:"بستر",operation:"عملیات",delivery:"ولادت",consultation:"مشوره",emergency:"ایمرجنسي"};
+async function loadReport(){
+  try{ const r=await api("dailyReport",{from:$("rp_from").value,to:$("rp_to").value});
+    lastReport=r;
+    const tbl=(obj,label)=>`<h3>${label}</h3><table><tr><th>نوم</th><th>پیسې (افغانۍ)</th></tr>${
+      Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(ROLES[k]||SRC[k]||k)}</td><td><b>${money(v)}</b></td></tr>`).join("")||'<tr><td colspan="2">نشسته</td></tr>'}</table>`;
+    $("rpOut").innerHTML=`<div class="grid" style="margin-top:14px">
+      <div class="card"><div class="stat">${money(r.totalMoney)}</div>جمله پیسې (افغانۍ)</div>
+      <div class="card"><div class="stat">${r.work.patientsRegistered}</div>نوي ناروغان</div>
+      <div class="card"><div class="stat">${r.work.orders}</div>معاینات</div>
+      <div class="card"><div class="stat">${r.medicineOut.qty}</div>درمل وتلي (مقدار)</div></div>
+      ${tbl(r.byDept,"🏥 ده هرې برخې پیسې")}
+      ${tbl(r.bySource,"💰 پیسې له څه راغلې")}
+      ${tbl(r.byUser,"👤 کم یوزر ته څومره پیسې راغلې")}
+      <h3>🩺 کم ډاکټر ته څو مریضان تللي</h3>
+      <table><tr><th>ډاکټر</th><th>مریضان</th><th>معاینات</th><th>عاید</th><th>کمیشن</th></tr>
+      ${r.byDoctor.map(d=>`<tr><td>${esc(d.name)}</td><td>${d.patients}</td><td>${d.orders}</td><td>${money(d.income)}</td><td>${money(d.commission)} (${d.commissionPct}%)</td></tr>`).join("")||'<tr><td colspan="5">نشسته</td></tr>'}</table>
+      <h3>💊 دوا څومره وتلی</h3>
+      <table><tr><th>درمل</th><th>مقدار</th><th>قیمت</th></tr>
+      ${r.medicineOut.items.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.qty}</td><td>${money(m.value)}</td></tr>`).join("")||'<tr><td colspan="3">نشسته</td></tr>'}</table>
+      <h3>📋 ده ورځې کار</h3><p>نسخې: ${r.work.prescriptions} | نتایج: ${r.work.results} |
+      بستر: ${r.work.admissions} | عملیات: ${r.work.operations} | ولادت: ${r.work.deliveries} |
+      ایمرجنسي: ${r.work.emergency} | دواخانه پلور: ${r.work.pharmacySales}</p>
+      <button onclick="printReport()">🖨️ راپور پرینټ کړه</button>
+      <button class="btn2" onclick="downloadReportCSV()">⬇️ راپور ډانلوډ کړه</button>`;
+  }catch(e){ $("rpOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+function printReport(){ if(!lastReport){ alert("لومړی راپور وګوره."); return; }
+  const r=lastReport;
+  printHTML(`<div class="report"><div class="rhead"><h2>${esc(D.hospital)} — راپور ${esc(r.from)} تر ${esc(r.to)}</h2></div>
+  <p><b>جمله پیسې: ${money(r.totalMoney)} افغانۍ</b></p>
+  <h3>ده هرې برخې پیسې</h3>${Object.entries(r.byDept).map(([k,v])=>`<p>${esc(ROLES[k]||SRC[k]||k)}: ${money(v)}</p>`).join("")}
+  <h3>کم یوزر ته څومره پیسې راغلې</h3>${Object.entries(r.byUser).map(([k,v])=>`<p>${esc(k)}: ${money(v)}</p>`).join("")}
+  <h3>ډاکټران</h3>${r.byDoctor.map(d=>`<p>${esc(d.name)}: ${d.patients} مریضان، عاید ${money(d.income)}، کمیشن ${money(d.commission)}</p>`).join("")}
+  <h3>دوا وتلی</h3><p>مقدار ${r.medicineOut.qty} — قیمت ${money(r.medicineOut.value)} افغانۍ</p></div>`); }
+function downloadReportCSV(){ if(!lastReport){ alert("لومړی راپور وګوره."); return; }
+  const r=lastReport,rows=[["section","name","amount"]];
+  for(const [k,v] of Object.entries(r.byDept)) rows.push(["department",ROLES[k]||SRC[k]||k,v]);
+  for(const [k,v] of Object.entries(r.byUser)) rows.push(["user",k,v]);
+  for(const [k,v] of Object.entries(r.bySource)) rows.push(["source",SRC[k]||k,v]);
+  for(const d of r.byDoctor) rows.push(["doctor",d.name+" patients="+d.patients,d.income]);
+  rows.push(["total","جمله",r.totalMoney]);
+  const csv=rows.map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+  a.download="hospital-report-"+r.from+".csv"; a.click(); }
 </script>
 </body></html>
 <script>
