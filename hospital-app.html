@@ -3029,3 +3029,35 @@ render=function(){ _renderBench();
   }
 };
 </script>
+<script>
+// TrakCare-style: search-based navigation always on top + unified record.
+const _renderNavTrak=renderNav;
+renderNav=function(){ _renderNavTrak();
+  const nav=$("nav"); if(!nav||document.getElementById("topSearchWrap")) return;
+  const wrap=document.createElement("span"); wrap.id="topSearchWrap";
+  wrap.style.cssText="flex:1 0 220px;display:flex;gap:6px;align-items:center";
+  wrap.innerHTML=`<input id="topQ" placeholder="🔎 لټون: ناروغ، ID، موبایل، ډاکټر، معاینه، برخه..."
+    style="margin:0;min-height:44px;border-radius:999px" oninput="topSearch()">`;
+  nav.prepend(wrap);
+  let out=document.getElementById("topSearchOut");
+  if(!out){ out=document.createElement("div"); out.id="topSearchOut";
+    out.style.cssText="max-width:1150px;margin:8px auto 0;padding:0 12px";
+    document.querySelector("main").before(out); }
+};
+function topSearch(){
+  const q=$("topQ").value.trim().toLowerCase(); const out=$("topSearchOut");
+  if(!D||q.length<2){out.innerHTML="";return;}
+  const pats=D.patients.filter(p=>(p.name+" "+p.code+" "+p.phone).toLowerCase().includes(q)).slice(0,6);
+  const staff=D.users.filter(u=>(u.name+" "+(u.staffTypeName||"")+" "+(u.department||"")).toLowerCase().includes(q)).slice(0,6);
+  const tests=D.catalog.filter(c=>c.active&&c.name.toLowerCase().includes(q)).slice(0,6);
+  const secs=roleModules().filter(v=>MODULES[v]&&(MODULES[v][1]+" "+MODULES[v][2]).toLowerCase().includes(q)).slice(0,6);
+  out.innerHTML=`<div class="card" style="margin-bottom:8px">`+
+    secs.map(v=>`<p>${MODULES[v][0]} <b>${MODULES[v][1]}</b>
+      <button class="btn2" onclick="goView('${v}');document.getElementById('topSearchOut').innerHTML=''">پرانيزه</button></p>`).join("")+
+    pats.map(p=>`<p>🧑 <b>${esc(p.name)}</b> (${esc(p.code)}) ${esc(p.phone)}
+      <button class="btn2" onclick="goView('patients');setTimeout(()=>showRecord(${p.id}),50);document.getElementById('topSearchOut').innerHTML=''">دوسیه</button></p>`).join("")+
+    staff.map(u=>`<p>👤 <b>${esc(u.name)}</b> — ${esc(u.staffTypeName||u.roleName)}</p>`).join("")+
+    tests.map(c=>`<p>🧪 ${esc(c.name)} — ${money(c.price)} افغانۍ (${esc(ROLES[c.dept]||c.dept)})</p>`).join("")+
+    ((pats.length||staff.length||tests.length||secs.length)?"":"<p>ونه موندل شو.</p>")+`</div>`;
+}
+</script>
