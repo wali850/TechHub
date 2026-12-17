@@ -1512,6 +1512,50 @@ else{
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
+
+<script>
+// ===== Premium / Save / Download =====
+NAV_GROUPS.premium="⭐ پریمیم، سیو او ډانلوډ"; NAV_ICONS.premium="⭐";
+const _navItems4=navItems;
+navItems=function(){ const n=_navItems4(); n.push(["premium","⭐ پریمیم / 💾 سیو / ⬇️ ډانلوډ"]); return n; };
+const _render4=render;
+render=function(){ if(view==="premium"&&D){ $("main").innerHTML=msg+vPremium(); msg=""; return; } _render4(); };
+function vPremium(){
+  const p=(D.settings&&D.settings.premium)||{};
+  const u=window.APP_UPDATE||{};
+  const active=p.active&&(!p.until||p.until>=new Date().toISOString().slice(0,10));
+  return `<div class="card" style="border:3px solid #ffb020;background:linear-gradient(180deg,#fff8e1,#ffffff)">
+  <h2>⭐ پریمیم (Premium)</h2>
+  <p>${active?`✅ پریمیم فعال دی — پلان: ${esc(p.plan||"")}، تر ${esc(p.until||"")} پورې.`:"وړیا بڼه فعاله ده. پریمیم کې: څو روغتونه، اوتومات بیک اپ (ایمیل/کمپیوټر/فلش)، ده ګوګل ننوتل، راپورونه او لومړیتوب ملاتړ."}</p>
+  <p>مالک: <b>essamohammad Ahmad zai</b> — <span dir="ltr">Phone number 0707680236</span></p>
+  <div class="row"><div><label>میاشتنی نرخ (افغانۍ)</label><input id="pr_month" type="number" value="${esc(p.priceMonthly||0)}"></div>
+  <div><label>کلنی نرخ (افغانۍ)</label><input id="pr_year" type="number" value="${esc(p.priceYearly||0)}"></div></div>
+  <button class="btn2" onclick="premiumSavePrices()">💾 نرخونه سیو کړه</button>
+  <button onclick="premiumRequest('monthly')">⭐ میاشتنی پریمیم غواړم</button>
+  <button onclick="premiumRequest('yearly')">⭐ کلنی پریمیم غواړم</button>
+  <label>د فعالولو کوډ (له مالک څخه)</label><input id="pr_code" dir="ltr" placeholder="Premium code">
+  <button onclick="premiumActivate()">⭐ پریمیم فعال کړه</button>
+  ${p.requestedAt?`<p class="small">غوښتنه ثبت شوه: ${esc(p.requestedAt)} — له مالک سره اړیکه ونیسئ: 0707680236</p>`:""}
+  </div>
+  <div class="card"><h2>💾 سیو (Save)</h2>
+  <p class="small">هر ریکارډ چې ثبت کړئ په خپله سیو کېږي. دلته اوسنی بیک اپ سیو کړئ:</p>
+  <button onclick="downloadBackup()">💾 اوسنی بیک اپ سیو کړه (JSON)</button>
+  <button class="btn2" onclick="go('settings')">⚙️ تنظیمات سیو کړه</button>
+  <button class="btn2" onclick="go('patients')">🧑 ناروغ سیو کړه</button>
+  <div id="backupOut"></div></div>
+  <div class="card"><h2>⬇️ ډانلوډ (Download)</h2>
+  <p><a href="${esc(u.apkUrl||"#")}"><button>⬇️ موبایل اپ ډانلوډ کړه</button></a>
+  <a href="${esc(u.setupUrl||"#")}"><button>⬇️ کمپیوټر سیټ اپ ډانلوډ کړه</button></a></p>
+  <button class="btn2" onclick="downloadBackup()">⬇️ بیک اپ ډانلوډ کړه</button>
+  <button class="btn2" onclick="downloadTemplate('both')">⬇️ ایکسل ټیمپلیټ ډانلوډ کړه</button>
+  <button class="btn2" onclick="downloadCSV()">⬇️ حسابونه CSV ډانلوډ کړه</button>
+  <button class="btn2" onclick="window.print()">🖨️ راپور / نسخه چاپ یا PDF</button>
+  <p class="small">بڼه: ${esc(u.webVersion||"")} — ${esc(u.changelog||"")}</p></div>`;
+}
+async function premiumSavePrices(){ await act(()=>api("premiumSavePrices",{priceMonthly:$("pr_month").value,priceYearly:$("pr_year").value}),"✅ نرخونه سیو شول."); view="premium"; renderNav(); render(); }
+async function premiumRequest(plan){ await act(()=>api("premiumRequest",{plan}),"✅ غوښتنه ثبت شوه. له مالک سره اړیکه ونیسئ: 0707680236"); view="premium"; renderNav(); render(); }
+async function premiumActivate(){ await act(()=>api("premiumActivate",{code:$("pr_code").value,plan:"monthly"}),"⭐ پریمیم فعال شو!"); view="premium"; renderNav(); render(); }
+</script>
 </body></html>
 <script>
 // ===== OT / inpatient / dossier / professional additions (override views) =====
