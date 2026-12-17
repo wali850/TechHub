@@ -791,3 +791,33 @@ async function loadRegister(){
 }
 
 ;
+
+// ===== One app for all: role/department landing =====
+function landingView(u){
+  if(!u) return "dashboard";
+  if(u.staffType==="midwife"||u.department==="gynae") return "delivery";
+  if(u.role==="admin") return "dashboard";
+  if(u.role==="reception") return "reception";
+  if(u.role==="doctor") return u.department&&u.department!=="opd"?"departments":"doctor";
+  if(["lab","ultrasound","xray","ecg","other"].includes(u.role)) return "department";
+  if(u.role==="emergency") return "emergency";
+  if(u.role==="pharmacy_seller"||u.role==="pharmacy_purchase") return "pharmacy";
+  if(u.department) return "departments";
+  return "dashboard";
+}
+const _doLogin=doLogin;
+doLogin=async function(){
+  await _doLogin();
+  if(D&&D.user){ view=landingView(D.user);
+    if(view==="departments"&&D.user.department) selDept=D.user.department;
+    renderNav(); render(); }
+};
+const _boot=boot;
+boot=async function(){
+  await _boot();
+  if(D&&D.user&&view==="dashboard"){ view=landingView(D.user);
+    if(view==="departments"&&D.user.department) selDept=D.user.department;
+    renderNav(); render(); }
+};
+
+;
