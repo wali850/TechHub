@@ -2,9 +2,9 @@
 <html lang="ps" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>د روغتون سیستم</title>
-<link rel="manifest" href="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a4d68">
-<link rel="icon" href="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png"><link rel="apple-touch-icon" href="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#eef3f6;color:#17303c}
 header{background:linear-gradient(135deg,#0e8388,#0a4d68);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
@@ -140,7 +140,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ffd54f;border-color:#
 .idcard{background:linear-gradient(135deg,#00a676,#0077c8 55%,#6c4bd8)}
 .navgroup{flex:0 0 100%;font-weight:900;color:#075a7a;padding:6px 4px 0;font-size:13px}.navgroup::before{content:'▸ ';color:#ff8f00}
 </style></head><body>
-<header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
+<header><div class="brand"><img src="icon-192.png" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
 <main id="main"><div class="card center">بارېږي…</div></main><footer class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></footer>
@@ -149,7 +149,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ffd54f;border-color:#
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=x=>Number(x||0).toLocaleString("en-US");
-const BASE="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/";
+const BASE=(location.hostname.endsWith("github.io")||location.protocol==="file:")
+  ? "https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/"
+  : location.origin+location.pathname.replace(/[^/]*$/,"");
 let token=localStorage.getItem("hs_token")||"", D=null, view="dashboard", selPatient=null, portal=null, msg="";
 const ROLES={admin:"اډمین",doctor:"ډاکټر",reception:"رسیپشن",lab:"لابراتوار",ultrasound:"الټراساونډ",xray:"ایکسرې",ecg:"ECG",other:"نور معاینات",emergency:"ایمرجنسي",pharmacy_seller:"دواخانه — سیلر",pharmacy_purchase:"دواخانه — پرچیز",administration:"اداره"};
 const DEPTS=["lab","ultrasound","xray","ecg","other"];
@@ -221,16 +223,40 @@ setInterval(async()=>{ if(!D||!token) return;
 },20000);
 </script>
 <script>
+function showUpdateBanner(){
+  const u=window.APP_UPDATE||{}; if(!u.apkUrl) return;
+  const native=window.__hospitalAppVersion||(window.AndroidBridge&&window.AndroidBridge.appVersion?window.AndroidBridge.appVersion():"");
+  if(native&&u.apkVersionName&&native!==u.apkVersionName){
+    const d=document.createElement("div");
+    d.style.cssText="position:fixed;bottom:12px;left:12px;right:12px;z-index:999;background:linear-gradient(135deg,#0b6e6e,#0077c8);color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)";
+    d.innerHTML="🆕 نوی اپډیټ شته (بڼه "+esc(u.apkVersionName)+") — "+esc(u.changelog||"")+
+      ' <a href="'+esc(u.apkUrl)+'" style="background:#fff;color:#0a4d68;padding:8px 18px;border-radius:10px;text-decoration:none;display:inline-block;margin-top:8px">اوس یې نصب کړه</a>';
+    document.body.appendChild(d);
+  }
+}
 async function boot(){
   $("nav").style.display="none";
   try{
-    const st=await api("state"); $("hName").textContent=st.hospital;
+    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[]; window.APP_UPDATE=st.appUpdate||{};
+    // Server update: if web UI version changed, reload fresh (no manual download).
+    try{ const lv=localStorage.getItem("hs_web_version");
+      if(st.appUpdate&&st.appUpdate.webVersion&&lv&&lv!==st.appUpdate.webVersion
+         &&!sessionStorage.getItem("hs_reloaded_"+st.appUpdate.webVersion)){
+        sessionStorage.setItem("hs_reloaded_"+st.appUpdate.webVersion,"1");
+        localStorage.setItem("hs_web_version",st.appUpdate.webVersion);
+        location.replace(location.pathname+"?v="+encodeURIComponent(st.appUpdate.webVersion));
+        return;
+      }
+      if(st.appUpdate&&st.appUpdate.webVersion)
+        localStorage.setItem("hs_web_version",st.appUpdate.webVersion);
+    }catch(e){}
+    showUpdateBanner();
     if(st.setupNeeded) return renderSetup();
     if(token){ try{ bridge(); await refresh(); return; }catch(e){ token=""; localStorage.removeItem("hs_token"); } }
     renderLogin();
   }catch(e){ $("main").innerHTML=`<div class="card center"><h2>سرور ته لاسرسی نشته</h2><p class="small">انټرنېټ وګورئ او بیا هڅه وکړئ.</p><button onclick="boot()">بیا هڅه وکړئ</button></div>`; }
 }
-function renderSetup(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
+function renderSetup(){ $("main").innerHTML=`<div class="hero"><img src="banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
   <h2>لومړی ځل — سیستم جوړ کړئ</h2>${msg}
   <label>د روغتون نوم</label><input id="s_hosp" placeholder="مثال: شفا روغتون">
   <label>ستاسو نوم (اډمین)</label><input id="s_name">
@@ -244,15 +270,22 @@ async function doSetup(){ try{
   flash("✅ سیستم جوړ شو. اوس هرې برخې ته یوزر جوړ کړئ او د معایناتو نرخونه وټاکئ.");
   view="users"; await refresh();
 }catch(e){ flash(e.message,false); renderSetup(); } }
-function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
+function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="banner.jpg" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
   <div class="login-stack">
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
+    <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
     <label>پاسورډ</label><input id="l_pass" type="password" onkeydown="if(event.key==='Enter')doLogin()">
     <button style="width:100%" onclick="doLogin()">ننوځه</button></div>
+  <div class="card" style="border:3px solid #4285f4;background:linear-gradient(180deg,#eff6ff,#ffffff)">
+    <h2 style="text-align:center">🏥 نوی روغتون جوړ کړه</h2>
+    <div id="gBtn" style="display:flex;justify-content:center;margin:8px 0"></div>
+    <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:3px solid #4285f4;font-size:19px;font-weight:900;padding:16px" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه</button>
+    <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل د روغتون نوم ولیکي، خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړوي.</p></div>
   <div class="patient-box"><h2>ناروغ: خپل نمبر یا ایډي داخل کړه</h2>
     <div class="sub3">بیمار: شماره موبایل یا آی‌دی خود را وارد کنید<br>
     <span dir="ltr">Patient: enter your mobile number or ID</span></div>
+    <label>🏥 خپل روغتون وټاکئ</label><select id="p_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>📱 موبایل نمبر یا ایډي (ID)</label>
     <input id="p_ident" dir="ltr" inputmode="tel" placeholder="0700 000 000  یا  H-000001"
       onkeydown="if(event.key==='Enter')doPortal()">
@@ -262,20 +295,45 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="https:/
     <button class="bigbtn" onclick="doPortal()">زما ټول معلومات وګوره</button>
     <div class="privacy">یوازې ستاسو خپل معلومات ښکاري — د بل ناروغ هېڅ نه.
     کوډ هغه دی چې په کارت کې درکړل شوی.</div></div>
-  </div><div id="portalOut"></div>`; }
+  </div><div id="portalOut"></div>`; initGoogleBtn(); }
 async function doLogin(){ try{
   let r;
-  try{ r=await api("login",{username:$("l_user").value,password:$("l_pass").value}); }
+  try{ r=await api("login",{username:$("l_user").value,password:$("l_pass").value,hospitalCode:($("l_hosp")||{}).value||""}); }
   catch(e){ if(String(e.message).includes("TOTP_REQUIRED")){
       const code=prompt("د Authenticator اپ ۶ عددي کوډ ولیکئ:");
       if(!code) throw e;
-      r=await api("login",{username:$("l_user").value,password:$("l_pass").value,totp:code});
+      r=await api("login",{username:$("l_user").value,password:$("l_pass").value,totp:code,hospitalCode:($("l_hosp")||{}).value||""});
     } else throw e; }
   token=r.token; localStorage.setItem("hs_token",token); bridge(); msg="";
   view="dashboard"; await refresh();
 }catch(e){ flash(e.message,false); renderLogin(); } }
+function initGoogleBtn(){
+  const cid=window.GOOGLE_CLIENT_ID||"";
+  const fb=$("gFallback"); if(!fb) return;
+  if(!cid){ fb.textContent="🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه"; return; }
+  const start=()=>{ try{
+    google.accounts.id.initialize({client_id:cid,callback:onGoogleCred});
+    google.accounts.id.renderButton($("gBtn"),{theme:"outline",size:"large",width:300,text:"signin_with"});
+    fb.style.display="none";
+  }catch(e){} };
+  if(window.google&&google.accounts) return start();
+  const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=start;
+  document.head.appendChild(s);
+}
+function googleSignIn(){
+  if(!window.GOOGLE_CLIENT_ID){ flash("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه.",false); alert("ګوګل ننوتل فعالېږي — یو څو دقیقې وروسته بیا هڅه وکړه."); return; }
+  initGoogleBtn();
+  if(window.google&&google.accounts) google.accounts.id.prompt();
+}
+async function onGoogleCred(resp){
+  try{
+    const r=await api("googleLogin",{credential:resp.credential});
+    token=r.token; localStorage.setItem("hs_token",token); bridge();
+    flash("✅ په ګوګل سره ننوتلې."); view="dashboard"; await refresh();
+  }catch(e){ flash(e.message,false); renderLogin(); }
+}
 async function doPortal(){ try{
-  portal=await api("portalLogin",{identifier:$("p_ident").value,code:$("p_code").value});
+  portal=await api("portalLogin",{identifier:$("p_ident").value,code:$("p_code").value,hospitalCode:($("p_hosp")||{}).value||portal.hospitalCode||""});
   const p=portal.patient;
   $("portalOut").innerHTML=`<div class="card"><h2>${esc(portal.hospital)} — د ${esc(p.name)} ریکارډ</h2>
   <p>نوم: <b>${esc(p.name)}</b>${p.father?" — د "+esc(p.father)+" زوی/لور":""}<br>
@@ -342,14 +400,14 @@ async function doPortal(){ try{
 }catch(e){ $("portalOut").innerHTML=`<div class="err">${esc(e.message)}</div>`;
   $("portalOut").scrollIntoView({behavior:"smooth"}); } }
 async function openPortalDoc(id){
-  try{ const r=await api("portalDocument",{identifier:$("p_ident").value,code:$("p_code").value,documentId:id});
+  try{ const r=await api("portalDocument",{identifier:$("p_ident").value,code:$("p_code").value,documentId:id,hospitalCode:portal.hospitalCode||""});
     const w=window.open("","_blank");
     if(r.document.startsWith("data:image")) w.document.write(`<img src="${r.document}" style="max-width:100%">`);
     else w.location=r.document;
   }catch(e){ alert(e.message); }
 }
 async function sendFeedback(){
-  try{ await api("portalFeedback",{identifier:$("p_ident").value,code:$("p_code").value,
+  try{ await api("portalFeedback",{identifier:$("p_ident").value,code:$("p_code").value,hospitalCode:portal.hospitalCode||"",
       rating:Number($("fb_rating").value),message:$("fb_msg").value});
     $("fbOut").innerHTML='<div class="ok">✅ مننه! ستاسو نظر اډمین ته ورسېد.</div>';
   }catch(e){ $("fbOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
@@ -368,7 +426,7 @@ function orderTable(orders,portalMode=false){
 }
 async function openAttach(orderId,portalMode){
   try{ const r=portalMode
-      ? await api("portalAttachment",{identifier:$("p_ident").value,code:$("p_code").value,orderId})
+      ? await api("portalAttachment",{identifier:$("p_ident").value,code:$("p_code").value,orderId,hospitalCode:portal.hospitalCode||""})
       : await api("getAttachment",{orderId});
     const w=window.open("","_blank");
     if(r.attachment.startsWith("data:image")) w.document.write(`<img src="${r.attachment}" style="max-width:100%">`);
@@ -379,7 +437,7 @@ function findOrder(id,portalMode){ return (portalMode?portal.orders:D.orders).fi
 function printReport(orderId,portalMode){
   const o=findOrder(orderId,portalMode); if(!o) return;
   const hosp=portalMode?portal.hospital:D.hospital;
-  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(hosp)}</h2>
+  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(hosp)}</h2>
     <div>د ${esc(o.deptName)} راپور</div></div><div>${esc(o.completedAt||o.created)}</div></div>
     <table><tr><th>ناروغ</th><td>${esc(o.patientName)}</td><th>ID</th><td dir="ltr">${esc(o.patientCode)}</td></tr>
     <tr><th>موبایل</th><td>${esc(o.patientPhone)}</td><th>ډاکټر</th><td>${esc(o.doctorName)}</td></tr></table>
@@ -461,7 +519,7 @@ async function registerPatient(){
     window._lastCard={p,code:r.accessCode};
   }catch(e){ flash(e.message,false); render(); }
 }
-function idCardHTML(p,code){ return `<div class="idcard"><div><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</div>
+function idCardHTML(p,code){ return `<div class="idcard"><div><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</div>
   <div class="code" dir="ltr">${esc(p.code)}</div>
   <div>نوم: <b>${esc(p.name)}</b> | عمر: ${esc(p.age)}</div>
   <div>موبایل: <span dir="ltr">${esc(p.phone)}</span> | ډاکټر: ${esc(p.doctorName||"—")}</div>
@@ -646,7 +704,7 @@ async function payBatch(batchId){
   try{ const r=await api("payBatch",{batchId,method:$("paym_"+batchId).value});
     const p=r.payment, pat=D.patients.find(x=>x.id===p.patientId)||{};
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
       <div>د تادیې رسید</div></div><div>${esc(p.created)}</div></div>
       <p>ناروغ: <b>${esc(pat.name||"")}</b> <span dir="ltr">${esc(pat.code||"")}</span></p>
       <table><tr><th>معاینه</th><th>بخش</th><th>قیمت</th></tr>
@@ -787,7 +845,7 @@ function printRx(rx,pat,orders,withBg){
     const colors={teal:"#0b6e6e",blue:"#0a4d8c",minimal:"#333"};
     const col=colors[pad.template]||colors.teal;
     printHTML(`<div class="report"><div class="rhead" style="border-color:${col}">
-      <div><h2 style="color:${col}"><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><div>ډاکټر ${esc(D.user.name)}</div></div>
+      <div><h2 style="color:${col}"><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><div>ډاکټر ${esc(D.user.name)}</div></div>
       <div>${esc(vals.date)}</div></div>
       <p>ناروغ: <b>${esc(vals.patient_name)}</b> (<span dir="ltr">${esc(vals.patient_id)}</span>)
       | عمر: ${esc(vals.age_sex)} | موبایل: ${esc(vals.mobile)}</p>
@@ -953,7 +1011,7 @@ async function doSell(){
     const r=await api("sell",{customer:$("sell_cust").value,patientCode:$("sell_cust").value,items});
     if(r.warnings&&r.warnings.length) alert(r.warnings.map(w=>w.message).join("\n"));
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
       <div>د دواخانې رسید</div></div><div>${esc(r.sale.created)}</div></div>
       <table><tr><th>درمل</th><th>مقدار</th><th>قیمت</th><th>جمله</th></tr>
       ${r.sale.items.map(i=>`<tr><td>${esc(i.medicineName)}</td><td>${i.qty}</td>
@@ -1129,7 +1187,7 @@ function vQueue(){
   ${DEPTS.concat(["emergency"]).map(d=>`<option value="${d}">${ROLES[d]}</option>`).join("")}</select></div>
   <div><label>نېټه</label><input id="ap_date" type="date" value="${today}"></div></div>
   <button onclick="createAppt()">ټوکن ورکړه او چاپ کړه</button>
-  <p class="small">د انتظار سکرین: <a href="display.html" target="_blank" dir="ltr">${BASE}display</a>
+  <p class="small">د انتظار سکرین: <a href="display" target="_blank" dir="ltr">${BASE}display</a>
   (په تلویزیون/سکرین کې یې پرانیزئ — یوازې ټوکن او ډاکټر ښيي، د ناروغ نوم نه)</p></div>
   <div class="card"><h3>د نن ورځې نوبتونه</h3>
   <table><tr><th>ټوکن</th><th>ناروغ</th><th>ډاکټر/بخش</th><th>حالت</th><th></th></tr>
@@ -1451,7 +1509,7 @@ function render(){
   if(view==="pad") initPadDrag();
 }
 function billHTML(bill,adm,pat){
-  return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
+  return `<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
   <div>د بستر ناروغ بل</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
   <p>ناروغ: <b>${esc(pat?pat.name:adm.patientName||"")}</b> (${esc(pat?pat.code:adm.patientCode||"")})
   | بستر: ${esc(adm.bedName)} | تشخیص: ${esc(adm.diagnosis||"")}<br>
@@ -1541,7 +1599,7 @@ async function admitFull(){
       bedRatePerDay:Number($("adm_rate").value)});
     const pat=D.patients.find(p=>p.id===r.admission.patientId)||{};
     await refresh(); view="beds"; renderNav(); render();
-    printHTML(`<div class="idcard" style="color:#fff"><div><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)} — د بستر کېدو کارت</div>
+    printHTML(`<div class="idcard" style="color:#fff"><div><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)} — د بستر کېدو کارت</div>
     <div class="code" dir="ltr">${esc(pat.code||"")}</div>
     <div>ناروغ: <b>${esc(pat.name||"")}</b> | بستر: ${esc(r.admission.bedName)}</div>
     <div>تشخیص: ${esc(r.admission.diagnosis)} | ډیپازټ: ${money(r.admission.deposit)} افغانۍ</div>
@@ -1558,7 +1616,7 @@ async function discharge(bedId){
 }
 function printBedCard(bedId){ const b=D.beds.find(x=>x.id===bedId); if(!b)return;
   printHTML(`<div style="text-align:center;font-family:Tahoma;border:3px solid #0b6e6e;padding:20px;max-width:420px;margin:auto">
-  <h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><div style="font-size:28px"><b>${esc(b.name)}</b></div>
+  <h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><div style="font-size:28px"><b>${esc(b.name)}</b></div>
   <div style="font-size:24px">${esc(b.patientName)}</div><div dir="ltr">${esc(b.patientCode)}</div>
   ${qrSVG(BASE+"?patient="+b.patientCode,120)}<div>${esc(b.admittedAt)}</div></div>`); }
 async function admNote(id,kind){
@@ -1733,7 +1791,7 @@ async function openDoc(id){
 function printDischarge(){
   const r=window._record; if(!r)return; const p=r.patient;
   const adm=r.admissions[0]||{};
-  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
+  printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
   <div>د رخصت خلاصه (Discharge Summary)</div></div><div>${new Date().toISOString().slice(0,10)}</div></div>
   <table><tr><th>ناروغ</th><td>${esc(p.name)}</td><th>ID</th><td dir="ltr">${esc(p.code)}</td></tr>
   <tr><th>عمر/جنس</th><td>${esc(p.age)} ${esc(p.gender)}</td><th>موبایل</th><td>${esc(p.phone)}</td></tr>
@@ -1756,7 +1814,7 @@ async function saveReferral(){
     const res=await api("saveReferral",{patientId:r.patient.id,toHospital:$("ref_hosp").value,
       toDoctor:$("ref_doc").value,reason:$("ref_reason").value,diagnosis:$("ref_diag").value});
     await refresh();
-    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2>
+    printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2>
     <div>د راجع کولو لیک</div></div><div>${esc(res.referral.created)}</div></div>
     <p>محترم ${esc(res.referral.toHospital)} ${esc(res.referral.toDoctor)} ته،</p>
     <p>ناروغ <b>${esc(r.patient.name)}</b> (${esc(r.patient.code)})، عمر ${esc(r.patient.age)}،
@@ -1782,7 +1840,7 @@ async function saveCert(){
     const titles={birth:"د زېږون سند",death:"د مړینې سند",consent:"د عملیاتو رضایت لیک"};
     await refresh();
     printHTML(`<div class="report" style="border:3px double #0b6e6e;padding:30px">
-    <div class="center"><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
+    <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>${titles[res.certificate.type]}</h1></div>
     <p>نوم: <b>${esc(r.patient.name)}</b> &nbsp; ID: <span dir="ltr">${esc(r.patient.code)}</span></p>
     <p>عمر: ${esc(r.patient.age)} &nbsp; جنس: ${esc(r.patient.gender)} &nbsp; پته: ${esc(r.patient.address)}</p>
     <p>تفصیل: ${esc(res.certificate.details)}</p>
@@ -1968,7 +2026,7 @@ function googleRestoreStart(){
   const redirect=BASE;
   location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(cid)+
     "&redirect_uri="+encodeURIComponent(redirect)+
-    "&response_type=token&scope="+encodeURIComponent("https://www.googleapis.com/auth/drive.appdata");
+    "&response_type=token&scope="+encodeURIComponent("openid email https://www.googleapis.com/auth/drive.appdata");
 }
 async function handleGoogleCallback(){
   const hash=new URLSearchParams(location.hash.slice(1));
@@ -2018,6 +2076,7 @@ vSettings=function(){
     s.googleConfigured?'<span class="pill paid">Client ID ثبت دی — نښلول پاتې دي</span>':
     '<span class="pill unpaid">لا نه دی نښلول شوی</span>'}</p>
   <label>Google Client ID</label><input id="g_cid" dir="ltr" value="${esc(s.googleClientId||"")}">
+  <label>د اډمین ګوګل ایمیلونه (Google sign-in)</label><input id="g_emails" dir="ltr" value="${esc(s.googleAdminEmails||'afghan.ai12m@gmail.com')}">
   <label>Google Client Secret</label><input id="g_secret" dir="ltr" type="password" placeholder="••••••">
   <div class="row"><button class="btn2" onclick="saveGoogleCfg()">ثبت کړه</button>
   <button onclick="googleConnect()">له ګوګل سره ونښلوه</button>
@@ -2029,7 +2088,7 @@ vSettings=function(){
 };
 async function saveGoogleCfg(){
   await act(()=>api("saveSettings",{googleClientId:$("g_cid").value,
-    googleClientSecret:$("g_secret").value}),"✅ ثبت شو."); view="settings"; renderNav(); render();
+    googleClientSecret:$("g_secret").value,googleAdminEmails:($("g_emails")||{}).value||""}),"✅ ثبت شو."); view="settings"; renderNav(); render();
 }
 function googleConnect(){
   const cid=($("g_cid").value||"").trim();
@@ -2037,7 +2096,7 @@ function googleConnect(){
   location.href="https://accounts.google.com/o/oauth2/v2/auth?client_id="+encodeURIComponent(cid)+
     "&redirect_uri="+encodeURIComponent(BASE)+
     "&response_type=code&access_type=offline&prompt=consent&scope="+
-    encodeURIComponent("https://www.googleapis.com/auth/drive.appdata");
+    encodeURIComponent("openid email https://www.googleapis.com/auth/drive.appdata");
 }
 async function googleBackupNow(){
   await act(()=>api("googleBackupNow"),"✅ بیک اپ ګوګل ډرایو ته واستول شو.");
@@ -2354,7 +2413,7 @@ async function postnatal(id){
 function printBirthCert(id){
   const d=D.deliveries.find(x=>x.id===id); if(!d||!d.delivery)return;
   printHTML(`<div class="report" style="border:3px double #c2185b;padding:30px">
-  <div class="center"><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/icon-192.png" alt="">${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
+  <div class="center"><h2><img class="rlogo" src="icon-192.png" alt="">${esc(D.hospital)}</h2><h1>د زېږون سند</h1></div>
   <p>ماشوم ID: <b dir="ltr">${esc(d.babyCode)}</b> | جنس: ${d.delivery.babyGender==="male"?"هلک":"نجلۍ"}
   | وزن: ${esc(d.delivery.babyWeight)} | Apgar: ${esc(d.delivery.apgar)}</p>
   <p>مور: <b>${esc(d.motherName)}</b> (${esc(d.motherCode)})</p>
