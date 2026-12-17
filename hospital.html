@@ -267,8 +267,11 @@ function showUpdateBanner(){
 }
 async function boot(){
   $("nav").style.display="none";
+  // SPEED: show login instantly (cached hospitals), never block on network.
+  try{ window.HOSPITALS=JSON.parse(localStorage.getItem("hs_hospitals")||"[]"); }catch(e){ window.HOSPITALS=[]; }
+  if(!token) renderLogin();
   try{
-    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[]; window.APP_UPDATE=st.appUpdate||{};
+    const st=await api("state"); $("hName").textContent=st.hospital; window.GOOGLE_CLIENT_ID=st.googleClientId||""; window.HOSPITALS=st.hospitals||[]; try{localStorage.setItem("hs_hospitals",JSON.stringify(window.HOSPITALS))}catch(e){} window.APP_UPDATE=st.appUpdate||{};
     // Server update: if web UI version changed, reload fresh (no manual download).
     try{ const lv=localStorage.getItem("hs_web_version");
       if(st.appUpdate&&st.appUpdate.webVersion&&lv&&lv!==st.appUpdate.webVersion
@@ -287,7 +290,7 @@ async function boot(){
     renderLogin();
   }catch(e){ $("main").innerHTML=`<div class="card center"><h2>سرور ته لاسرسی نشته</h2><p class="small">انټرنېټ وګورئ او بیا هڅه وکړئ.</p><button onclick="boot()">بیا هڅه وکړئ</button></div>`; }
 }
-function renderSetup(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
+function renderSetup(){ $("main").innerHTML=`<div class="hero"><img loading="lazy" decoding="async" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
   <h2>لومړی ځل — سیستم جوړ کړئ</h2>${msg}
   <label>د روغتون نوم</label><input id="s_hosp" placeholder="مثال: شفا روغتون">
   <label>ستاسو نوم (اډمین)</label><input id="s_name">
@@ -301,7 +304,7 @@ async function doSetup(){ try{
   flash("✅ سیستم جوړ شو. اوس هرې برخې ته یوزر جوړ کړئ او د معایناتو نرخونه وټاکئ.");
   view="users"; await refresh();
 }catch(e){ flash(e.message,false); renderSetup(); } }
-function renderLogin(){ $("main").innerHTML=`<div class="hero"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
+function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="lazy" decoding="async" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
   <div class="login-stack">
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
     <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
