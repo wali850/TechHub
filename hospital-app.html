@@ -3113,3 +3113,19 @@ registerPatient=async function(){
   }catch(e){ flash(e.message,false); render(); }
 };
 </script>
+<script>
+// Own logo + creator credit: About card in Settings (login/header/footer/print already carry it).
+const _renderAbout=render;
+render=function(){ _renderAbout();
+  if(view==="settings"&&D&&!document.getElementById("aboutCard")){
+    const div=document.createElement("div"); div.className="card center"; div.id="aboutCard";
+    div.innerHTML=`<img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png"
+      onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو" style="width:96px;height:96px;border-radius:22px">
+    <h2>${esc(D.hospital)}</h2>
+    <div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div>
+    <div dir="ltr">Phone number 0707680236</div></div>
+    <p class="small">بڼه 2.1 — ویب، موبایل اپ او کمپیوټر سیټ اپ یو ډیزاین، یو سیستم.</p>`;
+    document.getElementById("main").appendChild(div);
+  }
+};
+</script>
