@@ -257,11 +257,22 @@ setInterval(async()=>{ if(!D||!token) return;
 function showUpdateBanner(){
   const u=window.APP_UPDATE||{}; if(!u.apkUrl) return;
   const native=window.__hospitalAppVersion||(window.AndroidBridge&&window.AndroidBridge.appVersion?window.AndroidBridge.appVersion():"");
-  if(native&&u.apkVersionName&&native!==u.apkVersionName){
-    const d=document.createElement("div");
-    d.style.cssText="position:fixed;bottom:12px;left:12px;right:12px;z-index:999;background:linear-gradient(135deg,#0b6e6e,#0077c8);color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)";
-    d.innerHTML="🆕 نوی اپډیټ شته (بڼه "+esc(u.apkVersionName)+") — "+esc(u.changelog||"")+
-      ' <a href="'+esc(u.apkUrl)+'" style="background:#fff;color:#0a4d68;padding:8px 18px;border-radius:10px;text-decoration:none;display:inline-block;margin-top:8px">اوس یې نصب کړه</a>';
+  // Show ONLY when server version is truly newer than installed.
+  const newer=(a,b)=>{ const x=String(a).split(".").map(n=>parseInt(n)||0),y=String(b).split(".").map(n=>parseInt(n)||0);
+    for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
+  if(native&&u.apkVersionName&&newer(u.apkVersionName,native)){
+    // Small dismissible pill — never covers dashboard cards.
+    try{ if(localStorage.getItem("hs_update_dismissed_"+u.apkVersionName)) return; }catch(e){}
+    if(document.getElementById("hsUpdatePill")) return;
+    const d=document.createElement("div"); d.id="hsUpdatePill";
+    d.style.cssText="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:999;max-width:min(94vw,430px);background:#0b6e6e;color:#fff;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;white-space:nowrap";
+    d.innerHTML='<span style="overflow:hidden;text-overflow:ellipsis">🆕 نوی اپډیټ '+esc(u.apkVersionName)+'</span>'+
+      '<a href="'+esc(u.apkUrl)+'" style="background:#fff;color:#0a4d68;padding:5px 12px;border-radius:999px;text-decoration:none;flex:0 0 auto">نصب کړه</a>'+
+      '<button type="button" aria-label="وروسته" style="background:transparent;border:0;color:#fff;font-size:15px;padding:2px 4px;cursor:pointer;flex:0 0 auto">✕ وروسته</button>';
+    d.querySelector("button").onclick=()=>{
+      try{ localStorage.setItem("hs_update_dismissed_"+u.apkVersionName,"1"); }catch(e){}
+      d.remove();
+    };
     document.body.appendChild(d);
   }
 }
