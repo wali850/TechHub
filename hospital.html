@@ -2950,3 +2950,82 @@ navItems=function(){
   return mods.map(v=>[v,(MODULES[v]?MODULES[v][0]+" "+MODULES[v][1]:v)]);
 };
 </script>
+<script>
+// ===== Benchmark layer: ICTHospital + Odoo + OpenEMR patterns (no branding/code) =====
+const _vDashBench=vDashboard;
+vDashboard=function(){
+  const today=new Date().toISOString().slice(0,10);
+  const occ=D.beds.filter(b=>b.patientId).length, free=D.beds.length-occ;
+  const pendPay=D.orders.filter(o=>o.status==="unpaid").reduce((s,o)=>s+o.price,0);
+  const apptToday=D.appointments.filter(a=>a.date===today&&a.status!=="cancelled").length;
+  const adm=D.admissions.filter(a=>a.status==="admitted").length;
+  const qa=[["patients","🧑 نوی ناروغ ثبت"],["queue","🎟️ ټوکن ورکړه"],["beds","🛏️ بستر کړه"],
+    ["department","🔬 لابراتوار کاري لېست"],["doctor","🩺 نسخه ولیکه"],["reception","🛎️ تادیه واخله"]]
+    .filter(([v])=>roleModules().includes(v));
+  return `<div class="card"><h2>📊 نن ورځ — ژوندی ډشبورډ (Live KPIs)</h2>
+  <div class="grid">
+   <div class="card"><div class="stat">${D.patients.length}</div>ټول ناروغان</div>
+   <div class="card"><div class="stat">${apptToday}</div>د نن نوبتونه</div>
+   <div class="card"><div class="stat">${adm}</div>اوس بستر ناروغان</div>
+   <div class="card"><div class="stat">${free} / ${D.beds.length}</div>خالي بسترونه (نیول شوي ${occ})</div>
+   <div class="card"><div class="stat">${money(pendPay)}</div>پاتې تادیات (افغانۍ)</div>
+   <div class="card"><div class="stat">${D.orders.filter(o=>o.status==="paid").length}</div>پاتې نتیجې (Outstanding Lab)</div>
+  </div>
+  <h3>⚡ چټک کارونه (Quick Actions)</h3>
+  <div class="row">${qa.map(([v,n])=>`<button onclick="goView('${v}')">${n}</button>`).join("")}</div>
+  <h3>🔎 عمومي لټون — ناروغ / ډاکټر / کارکوونکی</h3>
+  <input id="globalQ" placeholder="نوم، ID یا موبایل ولیکئ..." oninput="globalSearch()">
+  <div id="globalOut"></div></div>`+_vDashBench();
+};
+function globalSearch(){
+  const q=$("globalQ").value.trim().toLowerCase(); const out=$("globalOut");
+  if(q.length<2){out.innerHTML="";return;}
+  const pats=D.patients.filter(p=>(p.name+" "+p.code+" "+p.phone).toLowerCase().includes(q)).slice(0,8);
+  const staff=D.users.filter(u=>(u.name+" "+(u.staffTypeName||"")+" "+(u.department||"")).toLowerCase().includes(q)).slice(0,8);
+  out.innerHTML=pats.map(p=>`<p>🧑 <b>${esc(p.name)}</b> (${esc(p.code)}) ${esc(p.phone)}
+    <button class="btn2" onclick="goView('patients');setTimeout(()=>showRecord(${p.id}),50)">دوسیه پرانيزه</button></p>`).join("")
+    +staff.map(u=>`<p>👤 <b>${esc(u.name)}</b> — ${esc(u.staffTypeName||u.roleName)} ${u.department?"| "+esc(deptName(u.department)):""}</p>`).join("")
+    ||"<p>ونه موندل شو.</p>";
+}
+// urgent/critical first in worklist (ICTHospital radiology/lab)
+const _myWorkBench=myWorkOrders;
+myWorkOrders=function(){ return _myWorkBench().slice().sort((a,b)=>
+  (b.critical?1:0)-(a.critical?1:0) || a.id-b.id); };
+// patient summary smart counts (Odoo smart buttons / OpenEMR summary)
+const _showRecordBench=showRecord;
+showRecord=async function(id){ await _showRecordBench(id);
+  const r=window._record; if(!r||!r.patient||r.patient.id!==id) return;
+  const el=$("precord")||$("main"); if(!el||document.getElementById("smartCounts")) return;
+  const div=document.createElement("div"); div.id="smartCounts"; div.className="grid";
+  div.innerHTML=[["نسخې",r.prescriptions.length],["معاینات",r.orders.length],
+    ["OK نتیجې",r.orders.filter(o=>stageOf(o)==="verified").length],
+    ["بستر کېدل",r.admissions.length],["اسناد",(r.documents||[]).length],
+    ["حیاتي نښې",(r.vitals||[]).length]]
+    .map(([n,c])=>`<div class="card"><div class="stat">${c}</div>${n}</div>`).join("");
+  el.prepend(div);
+};
+// reports: outstanding lab, debtors, day book, occupancy (ICTHospital/Odoo)
+const _renderBench=render;
+render=function(){ _renderBench();
+  if(view==="reports"&&D&&!document.getElementById("benchReports")){
+    const today=new Date().toISOString().slice(0,10);
+    const outLab=D.orders.filter(o=>o.status==="paid");
+    const debtors={}; D.orders.filter(o=>o.status==="unpaid").forEach(o=>{
+      debtors[o.patientCode]=debtors[o.patientCode]||{name:o.patientName,total:0,n:0};
+      debtors[o.patientCode].total+=o.price; debtors[o.patientCode].n++; });
+    const dayPays=D.payments.filter(p=>p.created.startsWith(today));
+    const occ=D.beds.filter(b=>b.patientId).length;
+    const div=document.createElement("div"); div.className="card"; div.id="benchReports";
+    div.innerHTML=`<h2>📋 ورځنی کتاب (Day Book) — نن</h2>
+    <p>تادیات: <b>${dayPays.length}</b> | جمله: <b>${money(dayPays.reduce((s,p)=>s+p.amount,0))} افغانۍ</b>
+    | بستر اشغال: <b>${occ}/${D.beds.length}</b> (${D.beds.length?Math.round(occ*100/D.beds.length):0}%)</p>
+    <h3>⏳ پاتې نتیجې (Outstanding Lab/Radiology: ${outLab.length})</h3>
+    ${outLab.slice(0,20).map(o=>`<p>${stagePill(o)} ${esc(o.patientName)} (${esc(o.patientCode)}) — ${esc(o.testName)} | ${esc(o.deptName)}</p>`).join("")||"<p>نشسته.</p>"}
+    <h3>💳 پوروړي ناروغان (Debtors — تادیه پاتې)</h3>
+    <table><tr><th>ناروغ</th><th>ID</th><th>معاینات</th><th>پاتې پیسې</th></tr>
+    ${Object.entries(debtors).map(([code,d])=>`<tr><td>${esc(d.name)}</td><td dir="ltr">${esc(code)}</td><td>${d.n}</td><td><b>${money(d.total)}</b></td></tr>`).join("")||'<tr><td colspan="4">پوروړی نشته.</td></tr>'}</table>
+    <button class="btn2" onclick="window.print()">🖨️ چاپ</button>`;
+    document.getElementById("main").appendChild(div);
+  }
+};
+</script>
