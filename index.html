@@ -165,6 +165,76 @@ nav#nav button,nav#nav a{flex:0 0 auto!important;width:auto!important;min-height
 nav#nav select{flex:0 0 auto;width:auto;min-height:44px;border-radius:999px;padding:8px 12px}
 @media(max-width:640px){nav#nav{padding:7px 8px;gap:6px}nav#nav button,nav#nav a{font-size:13px;padding:8px 13px}}
 </style>
+
+<style id="proDesign">
+/* Professional clinical design — one system: website / app / setup */
+:root{--brand:#0f766e;--brand2:#0b3b4f;--teal:#0f766e;--accent:#14b8a6;
+--ink:#102a33;--muted:#5b7180;--line:#dbe6ea;--bg:#f4f7f8;--radius:12px;
+--danger:#b3261e;--warn:#b45309;--ok:#137333}
+body{background:var(--bg)!important;color:var(--ink);font-size:15px}
+header{background:linear-gradient(90deg,#0b3b4f,#0f766e)!important;padding:12px 18px;
+box-shadow:0 2px 10px rgba(11,59,79,.25)}
+header h1{font-size:20px;letter-spacing:0}
+.brand img{width:48px;height:48px;border-radius:10px;box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+nav#nav{background:#fff!important;border-bottom:1px solid var(--line)!important;
+box-shadow:0 1px 6px rgba(16,42,51,.06)}
+nav#nav button,nav#nav a{background:#eef4f5!important;color:var(--brand2)!important;
+border:1px solid transparent!important;font-weight:600}
+nav#nav button:hover{background:#e0eeee!important}
+nav#nav button.on{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+main{max-width:1180px}
+.card{background:#fff;border:1px solid var(--line)!important;border-top:1px solid var(--line)!important;
+border-radius:var(--radius);box-shadow:0 1px 4px rgba(16,42,51,.06);padding:18px}
+.card h2{font-size:19px;color:var(--brand2);margin:0 0 12px;padding-bottom:8px;
+border-bottom:2px solid #e6f0f1}
+.card h3{font-size:16px;color:var(--brand2)}
+.grid .card{text-align:center}
+.stat{font-size:30px;font-weight:800;color:var(--brand)!important}
+button,.btn{background:var(--brand)!important;background-image:none!important;color:#fff;
+border-radius:9px;font-weight:700;box-shadow:none;padding:11px 18px}
+button:hover,.btn:hover{background:#0b5f59!important}
+.btn2{background:#eef4f5!important;color:var(--brand2)!important;border:1px solid var(--line)}
+.btn2:hover{background:#e0eeee!important}
+.danger{background:var(--danger)!important;color:#fff!important}
+input,select,textarea{border:1px solid #b7cbd2!important;border-radius:9px;padding:11px 12px;
+background:#fff;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,184,166,.35)!important;
+border-color:var(--brand)!important}
+label{font-weight:600;color:#2c4a55;font-size:14px}
+table{font-size:14px}
+th{background:#eef4f5!important;background-image:none!important;color:var(--brand2);
+font-weight:700;border-bottom:2px solid var(--line);padding:10px 8px}
+td{border-bottom:1px solid #e8eff2;padding:9px 8px}
+tr:nth-child(even) td{background:#f8fbfc}
+.pill{background:#eef4f5;color:var(--brand2);font-weight:600}
+.unpaid{background:#fdecea!important;color:#7a1a14}
+.paid{background:#fef3c7!important;color:#7a4a00}
+.completed{background:#e6f4ea!important;color:#0d5c28}
+.warn{background:#fff8e6;border:1px solid #f0d48a;color:#5c4300}
+.ok{background:#e6f4ea;border:1px solid #a8d8b5;color:#0d5c28}
+.err{background:#fdecea;border:1px solid #f2b8b3;color:#7a1a14}
+.badge{background:var(--danger)}
+.hero{border:1px solid var(--line)!important;border-radius:var(--radius);
+box-shadow:0 4px 16px rgba(16,42,51,.12)}
+.hero img{border:0!important;border-radius:0}
+.patient-box{border:2px solid var(--brand);background:#fff;box-shadow:0 4px 16px rgba(16,42,51,.10)}
+.patient-box .bigbtn{background:var(--brand)!important;background-image:none!important}
+.credit{background:#fff!important;color:var(--brand2)!important;border:1px solid var(--line);
+box-shadow:none;font-weight:700}
+footer.credit{background:none!important;border:0;color:var(--muted)!important}
+.idcard,.patient-card{background:linear-gradient(135deg,#0b3b4f,#0f766e)!important}
+.allergy-banner{background:#fdecea;border:2px solid var(--danger);color:#7a1a14;
+border-radius:10px;padding:12px;font-weight:800;margin-bottom:12px}
+.module-card{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;
+text-align:right;box-shadow:0 1px 4px rgba(16,42,51,.06)}
+.module-card:hover{border-color:var(--brand)!important;box-shadow:0 4px 14px rgba(15,118,110,.15)}
+.checks{border:1px solid var(--line)}
+@media(max-width:640px){.card{padding:14px}.card h2{font-size:17px}header h1{font-size:17px}
+.stat{font-size:24px}button,.btn{padding:11px 14px}}
+@page{size:A4;margin:12mm}@media print{thead{display:table-header-group}tr{break-inside:avoid}table{display:table!important;overflow:visible!important}body{background:#fff!important}.report{color:#000}
+.report .rhead{border-bottom:3px solid #0f766e}
+.report th{background:#eef4f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 </head><body>
 <header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
@@ -176,6 +246,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=x=>Number(x||0).toLocaleString("en-US");
 const fmtAFN=x=>money(x)+" افغانۍ (AFN)";
+function shamsiToday(){ try{ return new Intl.DateTimeFormat("fa-AF-u-ca-persian",{timeZone:"Asia/Kabul",year:"numeric",month:"long",day:"numeric"}).format(new Date()); }catch(e){ return ""; } }
 function todayKabul(){ const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kabul",
   year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const o={}; for(const x of p)o[x.type]=x.value; return o.year+"-"+o.month+"-"+o.day; }
@@ -188,8 +259,11 @@ let token=localStorage.getItem("hs_token")||"", D=null, view="dashboard", selPat
 const ROLES={admin:"اډمین",doctor:"ډاکټر",reception:"رسیپشن",lab:"لابراتوار",ultrasound:"الټراساونډ",xray:"ایکسرې",ecg:"ECG",other:"نور معاینات",emergency:"ایمرجنسي",pharmacy_seller:"دواخانه — سیلر",pharmacy_purchase:"دواخانه — پرچیز",administration:"اداره"};
 const DEPTS=["lab","ultrasound","xray","ecg","other"];
 async function api(action,payload={}){
-  const r=await fetch(BASE+"api",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({action,token,...payload})});
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+  let r; try{ r=await fetch(BASE+"api",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action,token,...payload}),signal:ctrl.signal}); }
+  catch(e){ clearTimeout(to); throw new Error("انټرنېټ ورو دی یا نشته — بیا هڅه وکړئ."); }
+  clearTimeout(to);
   const d=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error||("HTTP "+r.status));
   return d;
@@ -197,11 +271,13 @@ async function api(action,payload={}){
 function bridge(){ try{ if(window.AndroidBridge&&window.AndroidBridge.saveToken&&token)
   window.AndroidBridge.saveToken(token,BASE); }catch(e){} }
 async function refresh(){ D=await api("bootstrap"); $("hName").textContent=D.hospital;
-  $("hUser").textContent=D.user.name+" — "+ROLES[D.user.role]; renderNav(); render(); }
+  $("hUser").textContent=D.user.name+" — "+ROLES[D.user.role]+" · "+shamsiToday(); renderNav(); render(); }
 function flash(m,ok=true){ msg=`<div class="${ok?"ok":"err"}">${esc(m)}</div>`; }
 let _busy=false; async function act(fn,okMsg){ if(_busy)return; _busy=true; document.querySelectorAll("button").forEach(b=>b.disabled=true); try{ const r=await fn(); if(okMsg)flash(okMsg); await refresh(); return r; }
   catch(e){ flash(e.message,false); render(); } finally{ _busy=false; } }
-function printHTML(html){ $("printArea").innerHTML=html; setTimeout(()=>window.print(),50); }
+function printHTML(html){ $("printArea").innerHTML=html;
+  setTimeout(()=>{ try{ if(window.AndroidBridge&&window.AndroidBridge.printPage){ window.AndroidBridge.printPage(); return; } }catch(e){}
+    window.print(); },80); }
 function navItems(){ const r=D.user.role; const n=[["dashboard"],["patients"],["queue"],["notifications"]];
   if(["admin","reception","administration"].includes(r)) n.push(["reception"]);
   if(DEPTS.includes(r)||r==="admin") n.push(["department"]);
@@ -221,12 +297,14 @@ const NAV_GROUPS={dashboard:"🏠 کور",patients:"🧑‍🤝‍🧑 نارو�
  accounts:"💰 حسابونه او کارکوونکي",staff:"💰 حسابونه او کارکوونکي",
  users:"⚙️ اداره او تنظیمات",audit:"⚙️ اداره او تنظیمات",settings:"⚙️ اداره او تنظیمات"};
 const NAV_ICONS={dashboard:"🏠",patients:"🧑",queue:"🎟️",notifications:"🔔",reception:"🛎️",department:"🔬",doctor:"🩺",results:"📋",pad:"📝",emergency:"🚑",beds:"🛏️",operations:"🏥",blood:"🩸",pharmacy:"💊",catalog:"🧪",import:"📥",accounts:"💰",staff:"👥",users:"🔐",audit:"📜",settings:"⚙️"};
-function renderNav(){ const unread=D.notifications.filter(n=>!n.read).length;
+function renderNav(){ const _sl=$("nav")?$("nav").scrollLeft:0; const unread=D.notifications.filter(n=>!n.read).length;
   $("nav").style.display="flex"; let html="";
   for(const [v,t] of navItems()){
     html+=`<button class="${view===v?"on":""}" onclick="go('${v}')">${NAV_ICONS[v]||""} ${t}${v==="notifications"&&unread?` <span class="badge">${unread}</span>`:""}</button>`; }
   $("nav").innerHTML=html
-    +`<button onclick="enablePush()">🔔 ${t("enableNotif")}</button>${langSwitcher()}<button onclick="logout()">🚪 ${t("logout")}</button>`; }
+    +`<button onclick="enablePush()">🔔 ${t("enableNotif")}</button>${langSwitcher()}<button onclick="logout()">🚪 ${t("logout")}</button>`;
+  const _on=$("nav").querySelector("button.on");
+  if(_on) _on.scrollIntoView({inline:"center",block:"nearest"}); else $("nav").scrollLeft=_sl; }
 function go(v){ view=v; msg=""; renderNav(); render(); }
 async function logout(){ try{await api("logout");}catch(e){} token=""; localStorage.removeItem("hs_token"); D=null; boot(); }
 async function enablePush(){
@@ -316,7 +394,7 @@ async function doSetup(){ try{
   view="users"; await refresh();
 }catch(e){ flash(e.message,false); renderSetup(); } }
 function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="lazy" decoding="async" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
-  <div class="login-stack">
+  <div class="login-stack"><div class="card center"><b>ژبه / زبان / Language:</b> ${langSwitcher()}<div class="small">${shamsiToday()}</div></div>
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
     <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
@@ -564,11 +642,22 @@ function vPatients(){
   return `<div class="card"><h2>نوی ناروغ ثبت کړئ</h2>
   <div class="row"><div><label>نوم *</label><input id="np_name"></div>
   <div><label>د پلار نوم</label><input id="np_father"></div>
-  <div><label>عمر (څو کاله)</label><input id="np_age"></div>
+  <div><label>عمر (څو کاله)</label><input id="np_age" type="number" inputmode="numeric" min="0" max="120"></div>
   <div><label>جنس</label><select id="np_gender"><option>نارینه</option><option>ښځینه</option></select></div></div>
-  <div class="row"><div><label>موبایل نمبر</label><input id="np_phone" dir="ltr"></div>
+  <div class="row"><div><label>موبایل نمبر</label><input id="np_phone" dir="ltr" type="tel" inputmode="tel" autocomplete="tel"></div>
   <div><label>پته</label><input id="np_address"></div>
   <div><label>کوم ډاکټر ته ځي</label><select id="np_doctor">${doctorOptions(0)}</select></div></div>
+  <div class="row"><div><label>تذکره نمبر</label><input id="np_tazkira" dir="ltr"></div>
+  <div><label>ولایت</label><input id="np_province" placeholder="مثال: کندهار"></div>
+  <div><label>ولسوالي</label><input id="np_district"></div>
+  <div><label>کلی</label><input id="np_village"></div></div>
+  <div class="row"><div><label>د وینې ګروپ</label><select id="np_blood"><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+  <div><label>وزن (kg)</label><input id="np_weight" type="number" step="any"></div>
+  <div><label>عمر واحد</label><select id="np_ageunit"><option>کاله</option><option>میاشتې</option><option>ورځې</option></select></div>
+  <div><label>حالت</label><select id="np_marital"><option value="">—</option><option>مجرد</option><option>متاهل</option><option>کونډه/کونډ</option></select></div></div>
+  <div class="row"><div><label>بیړنی تماس نوم</label><input id="np_emname"></div>
+  <div><label>بیړنی تماس موبایل</label><input id="np_emphone" dir="ltr" type="tel" inputmode="tel"></div>
+  <div><label>دنده</label><input id="np_occupation"></div></div>
   <div class="row"><div><label>🔴 الرجي (که وي)</label><input id="np_allergies" placeholder="مثال: penicillin, aspirin"></div>
   <div><label>شرکت/بیمه (که وي)</label><input id="np_company" placeholder="د شرکت نوم"></div></div>
   <button onclick="registerPatient()">ثبت کړه او کارت چاپ کړه</button>
@@ -596,7 +685,12 @@ function searchP(){ clearTimeout(searchTimer); searchTimer=setTimeout(async()=>{
 async function registerPatient(){
   try{ const r=await api("registerPatient",{name:$("np_name").value,father:$("np_father").value,
     age:$("np_age").value,gender:$("np_gender").value,phone:$("np_phone").value,
-    address:$("np_address").value,allergies:$("np_allergies").value,company:$("np_company").value,doctorId:Number($("np_doctor").value)});
+    address:$("np_address").value,allergies:$("np_allergies").value,company:$("np_company").value,
+    tazkira:$("np_tazkira").value,province:$("np_province").value,district:$("np_district").value,
+    village:$("np_village").value,bloodGroup:$("np_blood").value,weight:$("np_weight").value,
+    ageUnit:$("np_ageunit").value,marital:$("np_marital").value,emergencyName:$("np_emname").value,
+    emergencyPhone:$("np_emphone").value,occupation:$("np_occupation").value,
+    doctorId:Number($("np_doctor").value)});
     const p=r.patient;
     await refresh(); view="patients"; renderNav(); render();
     $("newCard").innerHTML=`<div class="ok">✅ ناروغ ثبت شو.</div>${idCardHTML(p,r.accessCode)}
@@ -778,16 +872,22 @@ function vReception(){
     ${b.orders.map(o=>`<tr><td>${esc(o.testName)}</td><td>${esc(o.deptName)}</td><td>${money(o.price)}</td></tr>`).join("")}
     <tr><th>جمله</th><th></th><th>${money(b.total)} افغانۍ</th></tr></table>
     <div class="row"><select id="paym_${b.batchId}"><option>نغدې</option><option>حساب پې</option><option>بانک</option></select>
-    <button onclick="payBatch('${b.batchId}')">تادیه واخله او رسید چاپ کړه</button></div></div>`).join("")
+    <button onclick="payBatch('${b.batchId}')">تادیه واخله او رسید چاپ کړه</button>
+    <button class="danger" onclick="cancelBatch('${b.batchId}')">لغوه کړه</button></div></div>`).join("")
   :"<p>د تادیې په تمه معاینه نشته.</p>"}</div>
   <div class="card"><h3>وروستۍ تادیات</h3>
   <table><tr><th>نېټه</th><th>مبلغ</th><th>طریقه</th><th>اخیستونکی</th><th>معاینات</th></tr>
   ${D.payments.slice(0,30).map(p=>`<tr><td>${esc(p.created)}</td><td>${money(p.amount)}</td>
   <td>${esc(p.method)}</td><td>${esc(p.receivedByName||"")}</td>
-  <td>${(p.items||[]).map(i=>esc(i.testName)).join("، ")}</td></tr>`).join("")}</table></div>`;
+  <td>${(p.items||[]).map(i=>esc(i.testName)).join("، ")}</td>
+  <td>${p.amount>0&&!p.refunded?`<button class="danger" onclick="refundPay(${p.id})">ریفنډ</button>`:p.refunded?"ریفنډ شوې":""}</td></tr>`).join("")}</table></div>`;
 }
 async function payBatch(batchId){
-  try{ const r=await api("payBatch",{batchId,method:$("paym_"+batchId).value});
+  try{ let r;
+    try{ r=await api("payBatch",{batchId,method:$("paym_"+batchId).value}); }
+    catch(e){ if(String(e.message).includes("نرخ نه دی")&&confirm(e.message+"\n\nوړیا یې ثبت کړم؟"))
+      r=await api("payBatch",{batchId,method:$("paym_"+batchId).value,confirmZero:true});
+      else throw e; }
     const p=r.payment, pat=D.patients.find(x=>x.id===p.patientId)||{};
     await refresh();
     printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="">${esc(D.hospital)}</h2>
@@ -799,6 +899,14 @@ async function payBatch(batchId){
       <p>طریقه: ${esc(p.method)} | اخیستونکی: ${esc(p.receivedByName)}</p></div>`);
   }catch(e){ flash(e.message,false); render(); }
 }
+async function cancelBatch(batchId){ const reason=prompt("د لغوه دلیل ولیکئ:"); if(!reason)return;
+  try{ await api("cancelBatch",{batchId,reason}); flash("✅ امر لغوه شو."); await refresh(); }
+  catch(e){ flash(e.message,false); render(); } }
+async function refundPay(id){ const reason=prompt("د ریفنډ دلیل ولیکئ:"); if(!reason)return;
+  if(!confirm("پیسې بېرته ورکړل شي؟"))return;
+  try{ const r=await api("refundPayment",{paymentId:id,reason});
+    flash("✅ ریفنډ شو: "+money(r.amount)+" افغانۍ"); await refresh(); }
+  catch(e){ flash(e.message,false); render(); } }
 function myDeptOrders(){
   const r=D.user.role;
   return D.orders.filter(o=>r==="admin"||o.dept===r);
@@ -921,7 +1029,7 @@ function printTestSlip(prefix){
     <div>ده معایناتو رسید (له نسخې جلا)</div></div><div>${esc(new Date().toISOString().slice(0,10))}</div></div>
     <p>ناروغ: <b>${esc(pat.name)}</b> (<span dir="ltr">${esc(pat.code)}</span>) | موبایل: ${esc(pat.phone)}</p>
     <table><tr><th>معاینه</th><th>بخش</th><th>قیمت</th></tr>
-    ${items.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(ROLES[c.dept]||c.dept)}</td><td>${money(c.price)}</td></tr>`).join("")}
+    ${items.map(c=>`<tr class="catrow" data-name="${esc(c.name.toLowerCase())}"><td>${esc(c.name)}${!c.price?' <span class="pill unpaid">نرخ نه دی ټاکل شوی</span>':""}</td><td>${esc(ROLES[c.dept]||c.dept)}</td><td>${money(c.price)}</td></tr>`).join("")}
     <tr><th>جمله</th><th></th><th>${money(items.reduce((s,c)=>s+c.price,0))} افغانۍ</th></tr></table></div>`);
 }
 function vDoctor(){
@@ -939,8 +1047,9 @@ function vDoctor(){
   <button onclick="saveRx(true)">نسخه ثبت + چاپ کړه</button></div></div>
   ${testSearchCard("doc")}`;
 }
+const COMMON_MEDS=["Paracetamol 500mg","Amoxicillin 500mg","Ampicillin 500mg","Ceftriaxone 1g Inj","Cefixime 200mg","Azithromycin 250mg","Metronidazole 400mg","Ciprofloxacin 500mg","Doxycycline 100mg","Ibuprofen 400mg","Diclofenac 50mg","Omeprazole 20mg","Metformin 500mg","Amlodipine 5mg","Enalapril 5mg","Atenolol 50mg","Furosemide 40mg","Salbutamol Inhaler","Prednisolone 5mg","Dexamethasone Inj","Hydrocortisone Inj","ORS","Zinc 20mg","Ferrous Sulfate","Folic Acid 5mg","Vitamin B Complex","Multivitamin","Cetirizine 10mg","Loratadine 10mg","Domperidone 10mg","Ondansetron 4mg","Hyoscine 10mg","Tramadol 50mg","Morphine Inj","Diazepam 5mg","Phenobarbital","Carbamazepine 200mg","Insulin","Oxytocin Inj","Magnesium Sulfate Inj","Tranexamic Acid 500mg","Vitamin K Inj","Normal Saline 1000ml","Ringer Lactate 1000ml","Dextrose 5% 1000ml","Chlorpheniramine 4mg","Albendazole 400mg","Mebendazole 100mg","Artemether-Lumefantrine","Chloroquine","Anti-TB Kit","Fluconazole 150mg","Clotrimazole Cream","Hydrocortisone Cream","Silver Sulfadiazine Cream","Chloramphenicol Eye Drops","Timolol Eye Drops"];
 function medRow(){ return `<div class="row medrow">
-  <input class="m_name" placeholder="درمل"><input class="m_dose" placeholder="مقدار (1x3)">
+  <input class="m_name" list="medList" placeholder="درمل (سرچ)"><datalist id="medList">${COMMON_MEDS.map(m=>`<option value="${m}">`).join("")}</datalist><input class="m_dose" placeholder="مقدار (1x3)">
   <input class="m_dur" placeholder="موده"><input class="m_inst" placeholder="لارښوونه"></div>`; }
 function addMedRow(){ $("medRows").insertAdjacentHTML("beforeend",medRow()); }
 function updTotal(){ let s=0; document.querySelectorAll(".testchk:checked")
@@ -1178,7 +1287,7 @@ function catalogSection(dept){
   const items=D.catalog.filter(c=>c.dept===dept&&(c.active||r==="admin"));
   return `<div class="card"><h3>${ROLES[dept]} — معاینات او نرخونه (${items.length})</h3>
   <div style="overflow:auto"><table><tr><th>معاینه</th><th>نارمل حد (Reference Range)</th><th>واحد (Unit)</th><th>قیمت (افغانۍ AFN)</th>${canEdit?"<th></th>":""}</tr>
-  ${items.map(c=>`<tr><td>${esc(c.name)}${c.active?"":' <span class="pill unpaid">غیرفعال</span>'}</td>
+  ${items.map(c=>`<tr class="catrow" data-name="${esc(c.name.toLowerCase())}"><td>${esc(c.name)}${!c.price?' <span class="pill unpaid">نرخ نه دی ټاکل شوی</span>':""}${c.active?"":' <span class="pill unpaid">غیرفعال</span>'}</td>
     <td class="small">${esc(c.normalRange||"—")}${c.refLow!==null&&c.refLow!==undefined||c.refHigh!==null&&c.refHigh!==undefined?`<br><span dir="ltr">${c.refLow??""}–${c.refHigh??""}</span>`:""}</td>
     <td dir="ltr">${esc(c.unit||"—")}</td>
     <td>${canEdit?`<input type="number" id="price_${c.id}" value="${c.price}" style="width:110px;margin:0">`:money(c.price)}</td>
@@ -1194,6 +1303,9 @@ function catalogSection(dept){
   <button onclick="addCatalog('${dept}')">ثبت کړه</button></div>`:""}
   </div>`;
 }
+function filterCatalog(q){ q=q.trim().toLowerCase();
+  document.querySelectorAll(".catrow").forEach(r=>{
+    r.style.display=!q||r.dataset.name.includes(q)?"":"none"; }); }
 function vCatalog(){
   return `<div class="warn">💡 نرخونه چې <b>0</b> دي، اډمین/رسیپشن/د بخش یوزر یې خپل اصلي قیمت ته بدل کړي.
   هر بدلون په آډیټ لاګ کې ثبتېږي.</div>`+DEPTS.map(catalogSection).join("");
@@ -2232,7 +2344,8 @@ function vReception(){
     ${disc?`<tr><td>منظور شوی تخفیف</td><td></td><td>-${money(disc.percent?Math.round(b.total*disc.percent/100):disc.amount)}</td></tr>`:""}
     </table>
     <div class="row"><select id="paym_${b.batchId}"><option>نغدې</option><option>حساب پې</option><option>بانک</option></select>
-    <button onclick="payBatch('${b.batchId}')">تادیه واخله او رسید چاپ کړه</button></div>
+    <button onclick="payBatch('${b.batchId}')">تادیه واخله او رسید چاپ کړه</button>
+    <button class="danger" onclick="cancelBatch('${b.batchId}')">لغوه کړه</button></div>
     <div class="row"><input id="disc_pct_${b.batchId}" type="number" placeholder="تخفیف %">
     <input id="disc_reason_${b.batchId}" placeholder="د تخفیف دلیل">
     <button class="btn2" onclick="requestDiscount('${b.batchId}')">له اډمین څخه تخفیف وغواړه</button></div>
@@ -3272,7 +3385,7 @@ vPatients=function(){
   پخوانی ناروغ په ID/تذکره/موبایل پیدا کېږي، نوی ID نه جوړېږي.</p>
   <div class="row"><div><label class="biglabel">نوم *</label><input id="np_name"></div>
   <div><label class="biglabel">د پلار نوم</label><input id="np_father"></div>
-  <div><label class="biglabel">عمر</label><input id="np_age"></div>
+  <div><label class="biglabel">عمر</label><input id="np_age" type="number" inputmode="numeric" min="0" max="120"></div>
   <div><label class="biglabel">جنس</label><select id="np_gender"><option>نارینه</option><option>ښځینه</option></select></div></div>
   <div class="row"><div><label class="biglabel">📱 موبایل نمبر * (اړین)</label><input id="np_phone" dir="ltr" placeholder="0700xxxxxx"></div>
   <div><label class="biglabel">🪪 تذکره / ملي ID نمبر</label><input id="np_tazkira" dir="ltr" placeholder="تذکره نمبر"></div>
@@ -3493,3 +3606,50 @@ async function loadAnalytics(){
   }catch(e){ $("analyticsOut").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
 </script>
 
+<script>
+// ===== USERS PROMINENT (user: یوزران ورک دی) =====
+MODULES.users=["👥","یوزران — کارمند ته یوزر جوړ کړه","Users — create staff user","linear-gradient(135deg,#4527a0,#c2185b)"];
+const _roleModulesUsers=roleModules;
+roleModules=function(){ let m=_roleModulesUsers();
+  if(D&&D.user&&D.user.role==="admin"){ m=m.filter(v=>v!=="users"); m.unshift("users"); }
+  return m; };
+const _vDashUsers=vDashboard;
+vDashboard=function(){ let h=_vDashUsers();
+  if(D&&D.user&&D.user.role==="admin"){
+    const banner=`<button onclick="goView('users')" style="width:100%;text-align:right;background:linear-gradient(135deg,#4527a0,#c2185b);color:#fff;border:0;border-radius:18px;padding:20px 18px;font-size:21px;font-weight:900;cursor:pointer;margin-bottom:14px;line-height:1.7">👥 یوزران — هر کارمند ته ده هغه ده بخش لپاره یوزر جوړ کړه<br><span style="font-size:15px;font-weight:600">ټول یوزران: ${D.users.length} · ډاکټر، لابراتوار، رسیپشن، دواخانه، OT، نرس… دلته یې جوړ کړه ←</span></button>`;
+    h=banner+h;
+  }
+  return h; };
+</script>
+<script>
+// ===== HELP / مرسته — complete guide every section, searchable =====
+MODULES.help=["❓","مرسته — ده ډاټابیس کارول","Help — full guide","linear-gradient(135deg,#00838f,#4527a0)"];
+const HELP_SECTIONS=[
+["👥 یوزران — کارمند ته یوزر جوړ کړه","Users","اډمین: ډشبورډ په سر کې «یوزران» کارت یا مینیو کې دوهمه تڼۍ ووهه. ۱) بشپړ نوم ۲) یوزرنېم هرڅومره غټ ۳) پاسورډ ۳–۱۰ توري ۴) موبایل ۵) ده کارمند ډول (ډاکټر، زنانه ډاکټر، سکرب نرس، قابله، لابراتوار تخنیکر…) ۶) جنس ۷) څانګه (۲۹ څانګې) ۸) رول — کوم ډشبورډ به ویني. بیا «کارکوونکی جوړ کړه». لاندې ټول یوزران ښکاري: سمول، غیرفعال کول، کمیشن ٪. هر کارمند په خپل یوزر ننوځي، یوازې خپله برخه ویني."],
+["🔐 اډمین او ګوګل ننوتل","Admin & Google","نوی روغتون: ده ننوتلو لاندې ده روغتون نوم ولیکه، «په ګوګل ننوځه» ووهه — هر ایمیل نوی اډمین جوړوي، خپل روغتون. بیا یوزران جوړ کړه. ګوګل یوازې اډمین لپاره دی؛ نور کارمندان په یوزر/پاسورډ ننوځي. اډمین ټولې برخې، راپورونه، تنظیمات، آډیټ ویني."],
+["🧑 رسیپشن — ناروغ ثبت، ID، ټوکن","Reception","رسیپشن ده ناروغ ID په لاس کې لري: نوم، عمر، موبایل (اړین)، پته، تذکره، ډاکټر وټاکه → ID او کوډ جوړېږي، کارت چاپ کړه (QR). زوړ ناروغ په ID یا موبایل پیدا کړه، دوه ځله مه ثبتوه. ټوکن/نوبت ورکړه، ده ډاکټر معایناتو پیسې واخله — رسید چاپ کړه. بستر، عملیات او ولادت ثبت هم رسیپشن کوي."],
+["🩺 ډاکټر — نسخه او معاینات","Doctor","کتار کې ناروغ وټاکه. نسخه جلا ده: درمل ولیکه، چاپ یې کړه (خپل چاپ شوی پیډ یا ده سیستم پیډ). معاینات جلا برخه کې په سرچ پیدا کړه (لابراتوار/ایکسرې/الټراساونډ/ECG) وټاکه → رسیپشن ته ځي. کلینیکي لاره وټاکې، معاینات په خپله ټاکل کېږي، ته یې تایید کړه. نتیجه چې OK شي، ستا انباکس او موبایل ته راځي."],
+["🔬 لابراتوار / ایکسرې / الټراساونډ / ECG","Lab & Imaging","کاري لېست (Worklist) کې یوازې تادیه شوي معاینات راځي. معاینه وټاکه → نمونه واخیسته → نتیجه ولیکه (قیمت، واحد، نارمل حد، نارمل/غیرنارمل/بحراني) → ✅ OK ووهه. نتیجه سمدستي ډاکټر او ناروغ پورټل ته ځي. ایکسرې/الټراساونډ کې Findings او Impression ولیکه."],
+["💊 دواخانه — سیل او پرچیز جلا","Pharmacy","سیل یوزر یوازې پلور ویني، پرچیز یوازې اخیستل — یو بل نه ویني. سیل: درمل وټاکه، مقدار، پیسې، رسید. پرچیز: سټاک راوړه، عرضه کوونکی، نرخ، ختمېدو نیټه — ختمېدو خبرداری په خپله راځي. له ایکسل څخه ټول درمل یو ځل پورته کړه."],
+["🏥 عملیات خونه (OT)","Operation Theatre","رسیپشن عملیات ثبتوي: نیټه، خونه، سرجن، مرستیال، انستیزیا ډاکټر، سکرب نرس، سرکولیټنګ نرس، ریکوري نرس. مخکې چک لېست، انستیزیا ریکارډ، عملیات نوټ، ریکوري، چارجونه — OT پاڼه چاپ کړه."],
+["🛏️ بستر / وارډ","Ward / Inpatient","رسیپشن بستر ثبتوي: وارډ/بستر، ډاکټر، تشخیص، ډیپازټ. نرس حیاتي نښې او درمل ورکول ثبتوي. روان بل په خپله جوړېږي. رخصت کې وروستی بل او ډیسچارج خلاصه چاپ کړه."],
+["🤱 ولادت خانه","Delivery","قابله/زنانه ډاکټر: داخلول، پارټوګراف، ولادت ریکارډ، نوی ماشوم ته جلا ID، وروسته چکونه، چارجونه، ده زیږون سند چاپ کړه."],
+["📊 راپورونه — چاپ / سیو / ډانلوډ","Reports","اډمین: ورځ/اوونۍ/میاشت — ده هرې څانګې پیسې، چا څومره واخیستې، له څه څخه، کوم ډاکټر څو ناروغان، درمل څومره ووتل، جمله. 🖨️ چاپ، 💾 سیو، ⬇️ ډانلوډ (Excel/CSV)."],
+["🧑‍⚕️ ناروغ پورټل","Patient Portal","ناروغ ده ننوتلو لاندې خپل ID یا موبایل + کوډ داخل کړي — ټولې نسخې، معاینات او نتیجې یوازې خپلې ویني، ده بل چا نه."],
+["💰 کمیشن او ده پیسو پالیسي","Commission & Payment","دواړه اختیاري دي، اډمین یې ټاکي: کمیشن آن/آف او ٪ هر چا ته جلا. پیسې: ټولې رسیپشن کې، یا هره څانګه خپلې، یا ګډ — ده هر روغتون خپله پالیسي. تنظیماتو کې یې بدل کړه."],
+["💾 بیک اپ، آفلاین/آنلاین، سرور","Backup & Sync","ډاټا په Supabase سرور کې ده، کمپیوټر خراب شي نه ورکېږي. کمپیوټر سیټ اپ آفلاین په سویچ کار کوي، انټرنېټ راشي په خپله سینک کېږي. بیک اپ: هره ورځ کمپیوټر + فلش ته؛ ایمیل بیک اپ لپاره تنظیماتو کې SMTP یو ځل وټاکه. اپ ده سرور له لارې اپډیټېږي، هر ځل ډانلوډ نه غواړي."],
+["🔎 سرچ او مینیو","Search & Menu","په سر کې سرچ: ناروغ، ID، موبایل، ډاکټر، معاینه، درمل، څانګه پیدا کړه. مینیو په سر کې یو لین دی، په لاس یې سکرول کړه. ژبې: پښتو / دري / English په سر کې بدلېږي."]];
+function vHelp(){
+  return `<div class="card"><h2>❓ مرسته — ده ډاټابیس ده کارولو مکمل تفصیل</h2>
+  <p class="small">هره برخه لاندې تشریح شوې ده. په سرچ کې یې پیدا کړه. / راهنمای کامل / Full guide</p>
+  <input id="helpQ" placeholder="🔎 مرسته کې سرچ: یوزر، لابراتوار، رسیپشن، بیک اپ..." oninput="helpSearch()" style="font-size:17px">
+  <div id="helpOut">${HELP_SECTIONS.map(s=>`<div class="card" style="margin-top:10px"><h3>${s[0]}</h3><p style="line-height:2">${s[2]}</p><p class="small" dir="ltr">${s[1]}</p></div>`).join("")}</div></div>`;
+}
+function helpSearch(){ const q=$("helpQ").value.trim().toLowerCase();
+  const list=HELP_SECTIONS.filter(s=>!q||(s[0]+" "+s[1]+" "+s[2]).toLowerCase().includes(q));
+  $("helpOut").innerHTML=list.map(s=>`<div class="card" style="margin-top:10px"><h3>${s[0]}</h3><p style="line-height:2">${s[2]}</p><p class="small" dir="ltr">${s[1]}</p></div>`).join("")||"<p>ونه موندل شو.</p>"; }
+const _roleModulesHelp=roleModules;
+roleModules=function(){ let m=_roleModulesHelp(); if(!m.includes("help")) m.push("help"); return m; };
+const _renderHelp=render;
+render=function(){ if(view==="help"){ $("main").innerHTML=msg+vHelp(); msg=""; return; } _renderHelp(); };
+</script>
