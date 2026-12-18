@@ -3730,7 +3730,22 @@ function vEshis(){
   if(!keys.includes(eshisMod)) eshisMod=keys[0];
   const def=mods[eshisMod];
   const rows=(D.eshis||[]).filter(x=>x.module===eshisMod);
-  return `<div class="card"><h2>🏢 نورې برخې (ESHIS)</h2>
+  return `<div class="card"><h2>🧩 تخنیکي وسیلې</h2>
+  <p class="small">MPI دوه ځلې ناروغ یوځای کول · CPOE امر · FEFO سټاک · AFN/USD · سیستم روغتیا</p>
+  ${hasPerm("patients.edit")?`<div class="row"><div><label class="biglabel">دوه ځلې ریکارډ ID (source)</label><input id="mpi_src" type="number"></div>
+  <div><label class="biglabel">اصلي ریکارډ ID (target)</label><input id="mpi_dst" type="number"></div></div>
+  <button class="btn2" onclick="mpiMerge()">🔗 MPI یوځای کړه (تاریخ ساتل کېږي)</button>
+  <button class="btn2" onclick="mpiDuplicates()">🔍 دوه ځلې ناروغان وښیه</button>`:""}
+  ${hasPerm("prescription.create")?`<div class="row"><div><label class="biglabel">CPOE ناروغ ID</label><input id="cpoe_code" placeholder="P-..."></div>
+  <div><label class="biglabel">ډول</label><select id="cpoe_type"><option value="test">معاینه</option><option value="medicine">درمل</option><option value="procedure">پروسېجر</option><option value="nursing">نرسنګ</option><option value="diet">خواړه</option><option value="physio">فزیو</option></select></div></div>
+  <label class="biglabel">امر تفصیل</label><input id="cpoe_detail" placeholder="مثال: CBC / Paracetamol / NPO">
+  <button class="btn2" onclick="cpoeSend()">📋 CPOE امر ثبت کړه</button>`:""}
+  <div><button class="btn2" onclick="fefoShow()">📦 FEFO — ژر ختمېدونکي لومړی</button>
+  <button class="btn2" onclick="currencyShow()">💱 AFN/USD بدلون</button>
+  ${hasPerm("settings.manage")?`<button class="btn2" onclick="healthShow()">❤️ سیستم روغتیا / څارنه</button>`:""}
+  <button class="btn2" onclick="toggleAccess()">🔠 لوی فونټ / لوړ کانټراسټ</button></div>
+  <div id="techOut"></div></div>
+  <div class="card"><h2>🏢 نورې برخې (ESHIS)</h2>
   <p class="small">حسابداري (ډبل انټري)، HR، تدارکات، بیمه، کیفیت، امبولانس، پخلنځی، امنیت، مړی خونه او نور — هر ریکارډ ثبت، حالت او راپور لري.</p>
   <label class="biglabel">برخه وټاکئ</label>
   <select onchange="eshisMod=this.value;render()">${keys.map(k=>`<option value="${k}" ${k===eshisMod?"selected":""}>${esc(mods[k].ps)} — ${esc(mods[k].en)}</option>`).join("")}</select>
@@ -3784,8 +3799,36 @@ async function trialBalance(){
     <p class="small">AP پاتې: ${r.ap.length} · AR پاتې: ${r.ar.length}</p>`;
   }catch(e){ flash(e.message,false); render(); }
 }
+async function mpiMerge(){ if(!confirm("دوه ریکارډونه یوځای شي؟ تاریخ اصلي ریکارډ ته ځي، زوړ ID ساتل کېږي."))return;
+  const r=await act(()=>api("mergePatients",{sourceId:Number(document.getElementById("mpi_src").value),
+    targetId:Number(document.getElementById("mpi_dst").value)}),"✅ یوځای شو.");
+  view="eshis"; renderNav(); render(); }
+async function mpiDuplicates(){ try{ const r=await api("duplicatePatients");
+  document.getElementById("techOut").innerHTML=r.duplicates.length?
+    r.duplicates.map(g=>`<p class="small">⚠️ ${g.map(p=>esc(p.code)+" "+esc(p.name)+" (ID "+p.id+")").join(" · ")}</p>`).join(""):
+    `<p class="small">✅ دوه ځلې ناروغ ونه موندل شو.</p>`; }catch(e){ flash(e.message,false); render(); } }
+async function cpoeSend(){ await act(()=>api("cpoeOrder",{patientCode:document.getElementById("cpoe_code").value,
+  type:document.getElementById("cpoe_type").value,detail:document.getElementById("cpoe_detail").value}),"✅ CPOE امر ثبت شو.");
+  eshisMod="cpoe"; view="eshis"; renderNav(); render(); }
+async function fefoShow(){ try{ const r=await api("fefoList");
+  document.getElementById("techOut").innerHTML=`<p class="small">${esc(r.policy)}</p>`+
+   r.medicines.slice(0,30).map(m=>`<p class="small">💊 ${esc(m.name)} — سټاک ${m.stock} — ختمېږي: ${esc(m.expiry||"—")}</p>`).join(""); }
+  catch(e){ flash(e.message,false); render(); } }
+async function currencyShow(){ const amt=prompt("مبلغ په افغانیو ولیکئ (نرخ په تنظیماتو usdRate کې ټاکل کېږي):","1000"); if(!amt)return;
+  try{ const r=await api("currencyConvert",{amount:Number(amt),from:"AFN"});
+  document.getElementById("techOut").innerHTML=`<p>💱 ${r.amount} AFN = <b>${r.converted} USD</b> (نرخ 1 USD = ${r.rate} AFN)${r.taxRate?` · مالیه ${r.taxRate}% = ${r.taxAmount}`:""}</p>`; }
+  catch(e){ flash(e.message,false); render(); } }
+async function healthShow(){ try{ const r=await api("systemHealth");
+  document.getElementById("techOut").innerHTML=`<p class="small">❤️ ${esc(r.webVersion)} · ناروغان ${r.counts.patients} · معاینات ${r.counts.orders} · څانګې ${r.counts.departments} · ماډیولونه ${r.counts.modules}<br>${esc(r.backup.rpo)} · وروستی بیک اپ: ${esc(r.backup.lastBackupDay||"—")}</p>`; }
+  catch(e){ flash(e.message,false); render(); } }
+function toggleAccess(){ const on=document.documentElement.classList.toggle("bigfont");
+  try{localStorage.setItem("hospAccess",on?"1":"");}catch(e){} }
+try{ if(localStorage.getItem("hospAccess")) document.documentElement.classList.add("bigfont"); }catch(e){}
+const _st=document.createElement("style"); _st.textContent="html.bigfont body{font-size:20px}html.bigfont .card{border:2px solid #000}html.bigfont button,html.bigfont input,html.bigfont select{font-size:19px;padding:14px}";
+document.head.appendChild(_st);
 const _renderEshis=render;
 render=function(){ if(view==="eshis"){ $("main").innerHTML=msg+vEshis(); msg=""; return; } _renderEshis(); };
 HELP_SECTIONS.push(["🔐 هر یوزر ته اختیارات","Per-user permissions","اډمین: یوزران ← «هر یوزر ته اختیارات وټاکه» کې کارمند وټاکه، هر اختیار (لیدل/جوړول/سمول/حذف، تادیه، نتیجه OK، دواخانه سیل/پرچیز، راپورونه، چاپ، بیک اپ...) ورکړه یا بند کړه، ثبت کړه. بند شوی په مینیو کې نه ښکاري او سرور یې ردوي. ډیفالټ له رول څخه دی، «ډیفالټ» تڼۍ یې بېرته راوړي. هر بدلون په آډیټ کې ثبتېږي."],
+["🧩 تخنیکي برخې (MPI/CPOE/eMAR)","Technical modules","نورې برخې کې: CPOE ټول امرونه، د درملو سمون، eMAR، لوړ خطر درمل، Recall، ضایع، بېرته راګرځول، انتقال/رخصت/بیا داخلېدل، سرچینې مهالوېش، انتظار وخت، فزیکي شمېرنه، وسایل (هارډویر پکار دی)، ډاټا لېږد/آرشیف، AFN/USD نرخ، API/Webhook، آفلاین شخړه، څارنه او SOP. دوه ځلې ثبت شوی ناروغ (MPI) په «نورې برخې» سر کې یوځای کېږي — تاریخ نه حذفېږي. لوی فونټ/لوړ کانټراسټ تڼۍ په سر کې ده."],
 ["🏢 نورې برخې (ESHIS)","ESHIS modules","ډشبورډ کې «نورې برخې»: حسابداري ډبل انټري ژورنال (ډیبټ=کریډټ)، د حسابونو چارټ، AP/AR، بانک، مالیه، بندول، HR قرارداد/رخصتي/ارزونه/روزنه، تدارکات PO/عرضه کوونکي/تجهیزات او استهلاک، د بیمې کلیم، شکایت/کیفیت/انتان/کثافات، ترمیم، امبولانس، پخلنځی، کالي، امنیت، مړی خونه، لیدونکي، سندونه، نرسنګ دندې، د درملو بیچ/ګودام، سرپرست او رضایت."]);
 </script>
