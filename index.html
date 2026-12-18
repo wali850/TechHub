@@ -3943,3 +3943,60 @@ window.printHTML=function(html){const docId="DOC-"+Date.now().toString(36).toUpp
 updateCrumbs();
 })();
 </script>
+<script>
+/* ===== Command Center + hospital map + white-label ===== */
+MODULES.command=["🛰️","کمانډ سنټر — ژوندۍ عملیات","Command Center","linear-gradient(135deg,#0a2e4f,#00b4d8)"];
+function vCommand(){
+  const today=todayKabul();
+  const unpaid=D.orders.filter(o=>o.status==="unpaid"),waiting=D.orders.filter(o=>o.status==="paid"),
+    done=D.orders.filter(o=>o.status==="completed"&&String(o.created).startsWith(today));
+  const income=D.payments.filter(p=>String(p.created).startsWith(today)).reduce((s,p)=>s+p.amount,0);
+  const crit=D.orders.filter(o=>o.critical&&!o.criticalAck);
+  const wards={};for(const b of D.beds){(wards[b.ward]=wards[b.ward]||[]).push(b)}
+  const bedColor=b=>b.patientId?"#b3261e":b.state==="cleaning"?"#b26a00":b.state==="maintenance"||b.state==="blocked"?"#555":b.state==="reserved"?"#6c4bd8":"#1b7f43";
+  const bedLabel=b=>b.patientId?"نیول شوی":b.state==="cleaning"?"پاکول":b.state==="maintenance"?"ترمیم":b.state==="reserved"?"ریزرف":"خالي";
+  return `<div class="card" style="background:linear-gradient(135deg,#0a2e4f,#0b6e9e);color:#fff">
+   <h2>🛰️ کمانډ سنټر — ${esc(D.hospital)}</h2>
+   <p style="opacity:.9">ژوندۍ عملیات · ${esc(shamsiToday())} · څانګې: ${(D.departments||[]).length} · ماډیولونه: ${Object.keys(D.eshisModules||{}).length}</p></div>
+  <div class="grid">
+   <div class="card"><div class="stat">${D.patients.length}</div>ناروغان (وروستي)</div>
+   <div class="card"><div class="stat" style="color:#b26a00">${unpaid.length}</div>تادیه پاتې</div>
+   <div class="card"><div class="stat">${waiting.length}</div>په کار کې معاینات</div>
+   <div class="card"><div class="stat" style="color:#1b7f43">${done.length}</div>نن بشپړې نتیجې</div>
+   <div class="card"><div class="stat">${money(income)}</div>د نن عاید (افغانۍ)</div>
+   <div class="card"><div class="stat" style="color:#b3261e">${crit.length}</div>🚨 بحراني نتیجې (تایید پاتې)</div>
+   <div class="card"><div class="stat">${D.beds.filter(b=>b.patientId).length}/${D.beds.length}</div>نیول شوي بسترونه</div>
+   <div class="card"><div class="stat">${(D.admissions||[]).filter(a=>a.status!=="discharged").length}</div>داخل ناروغان</div>
+  </div>
+  <div class="card"><h3>🗺️ د روغتون نقشه — بسترونه په وارډ</h3>
+   <p class="small"><span style="color:#1b7f43">■</span> خالي <span style="color:#b3261e">■</span> نیول شوی <span style="color:#b26a00">■</span> پاکول <span style="color:#555">■</span> ترمیم/بند</p>
+   ${Object.entries(wards).map(([w,bs])=>`<h4>${esc(w)} (${bs.filter(b=>b.patientId).length}/${bs.length})</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${bs.map(b=>`<div title="${esc(b.name)} — ${bedLabel(b)}${b.patientName?" — "+esc(b.patientName):""}"
+      style="background:${bedColor(b)};color:#fff;border-radius:10px;padding:10px 8px;min-width:86px;text-align:center;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,.2)">
+      🛏️ ${esc(String(b.name).split("—").pop().trim())}<br><b>${bedLabel(b)}</b>${b.patientCode?`<br>${esc(b.patientCode)}`:""}</div>`).join("")}</div>`).join("")}
+  </div>
+  <div class="card"><h3>📈 اجرائیوي تحلیل (Executive)</h3>
+   <button class="btn2" onclick="execAnalytics()">BI راپور وښیه</button><div id="execOut"></div>
+   <p class="small">AI کاري ځای: «نورې برخې» کې AI یادښت + د نسخې وړاندیز (ډاکټر تاییدوي). څو روغتونونه: هر ګوګل ایمیل خپل روغتون/اډمین جوړوي. اشتراک/لایسنس، Onboarding، ملاتړ ټکټ او White-label په «نورې برخې» کې دي.</p></div>`;
+}
+async function execAnalytics(){try{const r=await api("biReport");
+  document.getElementById("execOut").innerHTML=`<table><tr><th>شاخص</th><th>ارزښت</th></tr>
+  <tr><td>ناروغان</td><td>${r.patients}</td></tr><tr><td>معاینات</td><td>${r.orders}</td></tr>
+  <tr><td>نسخې</td><td>${r.prescriptions}</td></tr><tr><td>ټول عاید</td><td>${money(r.revenue)} افغانۍ</td></tr>
+  <tr><td>داخلېدل / عملیات</td><td>${r.admissions} / ${r.operations}</td></tr></table>
+  <p class="small">په څانګه: ${Object.entries(r.byDept).map(([k,v])=>esc(k)+": "+v).join(" · ")}</p>`;}
+  catch(e){flash(e.message,false);render();}}
+const _renderCmd=render;
+render=function(){if(view==="command"){$("main").innerHTML=msg+vCommand();msg="";return;}_renderCmd();};
+const _roleModulesCmd=roleModules;
+roleModules=function(){const m=_roleModulesCmd();
+  if(["admin","administration","medical_director","dept_manager"].includes(D.user.role)&&!m.includes("command"))m.unshift("command");
+  return m;};
+/* white-label: per-hospital brand color/name (logo/credit unchanged) */
+const _refreshBrand=refresh;
+refresh=async function(){await _refreshBrand();
+  try{const c=D.settings&&D.settings.brandColor;
+    if(c&&/^#[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty("--navy",c);
+    if(D.settings&&D.settings.brandName)$("hName").textContent=D.settings.brandName;}catch(e){}};
+HELP_SECTIONS.push(["🛰️ کمانډ سنټر او نقشه","Command Center","ډشبورډ کې «کمانډ سنټر»: ژوندۍ شمېرې (تادیه پاتې، په کار کې معاینات، بحراني نتیجې، عاید)، د وارډونو بستر نقشه په رنګونو، او BI اجرائیوي راپور. White-label برانډ رنګ/نوم په تنظیماتو کې هر روغتون خپل ټاکي — لوګو او جوړه ونکی کریډیټ نه بدلېږي."]);
+</script>
