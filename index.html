@@ -271,6 +271,9 @@ text-align:right;box-shadow:0 1px 4px rgba(16,42,51,.06)}
 <p>رسیپشن او ناروغ ثبت (ایډي + موبایل) • ډاکټر نسخه او چاپ په خپل پیډ • معاینات په سرچ، جلا له نسخې • رسیپشن تادیه → لابراتوار/الټراساونډ/اکسري/ECG نتیجه → ډاکټر ته مستقیم خبرتیا • دواخانه سیل او پرچیز جلا • عملیات خانه (OT) او سکرب نرس • وارډ/بستر، ولادت خانه • بیړنۍ څانګه • وینه بانک • حسابداري او راپورونه (ورځ/اوونۍ/میاشت) • کمیشن او تادیې پالیسي اختیاري • پښتو / دري / English</p>
 <p dir="ltr" style="text-align:left">Reception &amp; patient registration, doctor prescriptions with pad printing, searchable test ordering separate from prescriptions, reception payment, lab/radiology results sent directly to the ordering doctor, separate pharmacy sale/purchase, operation theatre, wards, delivery, emergency, blood bank, accounting and reports.</p>
 </div>
+<div class="card"><h2>🔒 محرمیت، امنیت او نرخ — Privacy, Security &amp; Pricing</h2>
+<p>هر ناروغ یوازې خپل معلومات ویني؛ هر کارمند یوازې خپله څانګه او خپل اختیارات (RBAC، سرور 403). اډمین MFA/2FA، ۵ غلط پاسورډ = ۱۵ دقیقې بند، ۱۲ ساعته ناسته، آډیټ لاګ، ICD-10، الرجي خبرداری، ډاټا Export او هره ورځ بیک اپ (۱۴ ورځې). نوی روغتون وړیا جوړېږي او ازمایل کېږي؛ ډیمو شمېرې جعلي او نښه شوې دي. ملاتړ: جوړه ونکی essamohammad Ahmad zai، Phone number 0707680236.</p>
+<p dir="ltr" style="text-align:left">Privacy: patients see only their own records; staff see only their department and granted permissions (RBAC, server-enforced 403). Security: Admin MFA/2FA, 5 wrong passwords = 15-minute lockout, 12-hour sessions, audit log, ICD-10, allergy alerts, data export, daily backups kept 14 days. Pricing: create and try a new hospital free; demo figures are labeled fake data. Support in Pashto, Dari and English: 0707680236.</p></div>
 <div class="card" style="text-align:center">
 <h2>⬇️ ډانلوډ — Downloads</h2>
 <p><a href="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/HospitalSystem.apk">📱 Android App (APK)</a> &nbsp;•&nbsp; <a href="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/HospitalSystem-Setup.exe">💻 Computer Setup (Windows)</a></p>
@@ -441,9 +444,9 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="laz
     <button style="width:100%" onclick="doLogin()">ننوځه</button></div>
   <div class="card" style="border:3px solid #4285f4;background:linear-gradient(180deg,#eff6ff,#ffffff)">
     <h2 style="text-align:center">🏥 نوی روغتون جوړ کړه</h2>
-    <label>🏥 ده روغتون نوم ولیکه</label>
+    <label>🏥 د روغتون نوم ولیکه</label>
     <input id="g_hosp" placeholder="مثال: شفا معالجوي روغتون" style="font-size:18px;padding:14px" oninput="localStorage.setItem('hs_new_hospital',this.value)">
-    <label>📧 ده اډمین ایمیل</label>
+    <label>📧 د اډمین ایمیل</label>
     <input id="n_email" type="email" dir="ltr" placeholder="admin@example.com" style="font-size:17px;padding:13px">
     <label>🔑 پاسورډ (لږ تر لږه ۶ توري)</label>
     <input id="n_pass" type="password" style="font-size:17px;padding:13px" onkeydown="if(event.key==='Enter')doRegisterHospital()">
@@ -452,7 +455,7 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="laz
     <p class="small" style="text-align:center">له ګوګل پرته هم کېږي: ده روغتون نوم، خپل ایمیل او پاسورډ ولیکه — خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړ کړه. بیا په همدې ایمیل او پاسورډ ننوځه.</p>
     <div style="text-align:center;font-weight:900;color:#64748b;margin:10px 0">— یا —</div>
     <div id="gBtn" style="display:flex;justify-content:center;margin:8px 0"></div>
-    <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:3px solid #4285f4;font-size:19px;font-weight:900;padding:16px" onclick="googleSignIn()">🔵 ده ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه</button>
+    <button id="gFallback" style="width:100%;background:#fff;color:#1f2937;border:3px solid #4285f4;font-size:19px;font-weight:900;padding:16px" onclick="googleSignIn()">🔵 د ګوګل له لارې ننوځه / نوی روغتون او اډمین جوړ کړه</button>
     <p class="small" style="text-align:center">هر روغتون اډمین په خپل ګوګل ایمیل ننوځي — لومړی ځل د روغتون نوم ولیکي، خپل روغتون او اډمین جوړېږي، بیا خپل یوزران جوړوي.</p></div>
   <div class="patient-box"><h2>ناروغ: خپل نمبر یا ایډي داخل کړه</h2>
     <div class="sub3">بیمار: شماره موبایل یا آی‌دی خود را وارد کنید<br>
@@ -521,8 +524,8 @@ async function onGoogleCred(resp){
     const hn=(($("g_hosp")||{}).value||localStorage.getItem("hs_new_hospital")||"").trim();
     let r=await api("googleLogin",{credential:resp.credential,hospitalName:hn});
     if(r&&r.needsHospitalName){
-      const name=prompt("ده روغتون نوم ولیکه:")||"";
-      if(!name.trim()){ flash("ده روغتون نوم ولیکه، بیا ده ګوګل تڼۍ ووهه.",false); const gh=$("g_hosp"); if(gh) gh.focus(); return; }
+      const name=prompt("د روغتون نوم ولیکه:")||"";
+      if(!name.trim()){ flash("د روغتون نوم ولیکه، بیا ده ګوګل تڼۍ ووهه.",false); const gh=$("g_hosp"); if(gh) gh.focus(); return; }
       localStorage.setItem("hs_new_hospital",name.trim());
       r=await api("googleLogin",{credential:resp.credential,hospitalName:name.trim()});
     }
@@ -1946,6 +1949,161 @@ async function savePayPolicy(){
 </script>
 
 
+<!-- FIX51: AI-analysis weaknesses fixed 2026-12-18 -->
+<style>
+header{position:sticky!important;top:0;z-index:60;box-shadow:0 4px 18px rgba(2,26,58,.35)}
+.fix51-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.fix51-tabs button{flex:1;min-width:140px;font-weight:900;font-size:17px;padding:15px;border-radius:14px}
+.fix51-tabs button.off{background:#e6f0f3!important;color:#0a4d68!important}
+.fix51-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.fix51-links button{background:#fff!important;color:#0a4d68!important;border:2px solid #0b7fd4;font-weight:800;padding:9px 14px}
+.fix51-modal{position:fixed;inset:0;background:rgba(2,26,58,.72);z-index:200;overflow:auto;padding:18px}
+.fix51-box{max-width:820px;margin:24px auto;background:#fff;border-radius:20px;padding:24px;line-height:1.9}
+.fix51-box h2{color:#0a4d68;margin-top:0}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px}
+</style>
+<script>
+(function(){
+const TR={
+"د کارکوونکو ننوتل":{fa:"ورود کارمندان",en:"Staff Login"},
+"🏥 خپل روغتون وټاکئ":{fa:"🏥 کد شفاخانه خود را بنویسید",en:"🏥 Enter your hospital code"},
+"یوزرنېم":{fa:"نام کاربری",en:"Username"},
+"پاسورډ":{fa:"رمز عبور",en:"Password"},
+"ننوځه":{fa:"ورود",en:"Sign In"},
+"🏥 نوی روغتون جوړ کړه":{fa:"🏥 ساخت شفاخانه جدید",en:"🏥 Create New Hospital"},
+"🏥 د روغتون نوم ولیکه":{fa:"🏥 نام شفاخانه را بنویسید",en:"🏥 Hospital name"},
+"🏥 ده روغتون نوم ولیکه":{fa:"🏥 نام شفاخانه را بنویسید",en:"🏥 Hospital name"},
+"📧 د اډمین ایمیل":{fa:"📧 ایمیل مدیر",en:"📧 Admin email"},
+"📧 ده اډمین ایمیل":{fa:"📧 ایمیل مدیر",en:"📧 Admin email"},
+"🔑 پاسورډ (لږ تر لږه ۶ توري)":{fa:"🔑 رمز عبور (حداقل ۶ حرف)",en:"🔑 Password (at least 6 characters)"},
+"📧 په ایمیل او پاسورډ ننوځه (اډمین)":{fa:"📧 ورود با ایمیل و رمز (مدیر)",en:"📧 Sign in with email & password (Admin)"},
+"ناروغ: خپل نمبر یا ایډي داخل کړه":{fa:"بیمار: شماره موبایل یا آی‌دی خود را وارد کنید",en:"Patient: enter your mobile number or ID"},
+"📱 موبایل نمبر یا ایډي (ID)":{fa:"📱 شماره موبایل یا آی‌دی (ID)",en:"📱 Mobile number or ID"},
+"🔑 د کارت کوډ":{fa:"🔑 کد کارت",en:"🔑 Card code"},
+"زما ټول معلومات وګوره":{fa:"مشاهده همه معلومات من",en:"View all my records"},
+"یوازې ستاسو خپل معلومات ښکاري — د بل ناروغ هېڅ نه. کوډ هغه دی چې په کارت کې درکړل شوی.":{fa:"فقط معلومات خود شما نمایش داده می‌شود — هیچ معلومات بیمار دیگری نیست. کد همان است که روی کارت داده شده است.",en:"Only your own information is shown — never another patient's. The code is the one given on your card."},
+"د روغتون ډاټابیس سیستم — آنلاین":{fa:"سیستم دیتابیس شفاخانه — آنلاین",en:"Hospital Database System — Online"},
+"روغتون":{fa:"شفاخانه",en:"Hospital"},
+"ژبه / زبان / Language:":{fa:"زبان:",en:"Language:"},
+"— یا —":{fa:"— یا —",en:"— or —"},
+"ډشبورډ":{fa:"داشبورد",en:"Dashboard"},"ناروغان":{fa:"بیماران",en:"Patients"},
+"یوزران":{fa:"کاربران",en:"Users"},"تنظیمات":{fa:"تنظیمات",en:"Settings"},
+"وتل":{fa:"خروج",en:"Logout"},"کور":{fa:"خانه",en:"Home"},"نور":{fa:"بیشتر",en:"More"}
+};
+const INFO={
+privacy:{ps:["🔒 محرمیت (Privacy)","هر ناروغ یوازې خپل معلومات ویني. هر کارمند یوازې خپله څانګه او خپل اختیارات ویني (RBAC). د بل روغتون ډاټا هېڅکله نه ګډېږي. پاسورډونه په hash ساتل کېږي، خام پاسورډ نه ساتل کېږي. هر ننوتل، بدلون، حذف او تادیه په آډیټ لاګ کې ثبتېږي."],
+fa:["🔒 حریم خصوصی","هر بیمار فقط معلومات خود را می‌بیند. هر کارمند فقط بخش و اختیارات خود را می‌بیند (RBAC). اطلاعات شفاخانه دیگر هرگز مخلوط نمی‌شود. رمزها به صورت hash نگهداری می‌شوند. هر ورود، تغییر، حذف و پرداخت در گزارش بازرسی ثبت می‌شود."],
+en:["🔒 Privacy","Each patient sees only their own records. Each staff member sees only their department and granted permissions (RBAC). Data from other hospitals never mixes. Passwords are stored hashed, never in plain text. Every login, change, deletion and payment is written to the audit log."]},
+terms:{ps:["📜 شرایط (Terms)","دا سیستم د روغتون د کار لپاره دی. اډمین د خپلو یوزرانو او ډاټا مسؤل دی. کلینیکي پرېکړې تل د ډاکټر دي؛ سیستم یوازې مرسته کوي. د درملو الرجي او تداخل خبرداری شته، خو وروستی تایید د ډاکټر دی."],
+fa:["📜 شرایط استفاده","این سیستم برای کار شفاخانه است. مدیر مسئول کاربران و اطلاعات خود است. تصمیم‌های کلینیکی همیشه با داکتر است؛ سیستم فقط کمک می‌کند. هشدار حساسیت و تداخل دارویی وجود دارد، اما تایید نهایی با داکتر است."],
+en:["📜 Terms","This system is for hospital operations. The Admin is responsible for their users and data. Clinical decisions always remain with the doctor; the system only assists. Allergy and drug-interaction alerts are provided, but final confirmation is the doctor's."]},
+security:{ps:["🛡️ امنیت (Security)","• اډمین لپاره MFA/2FA (Authenticator) په تنظیماتو کې فعالېږي.\n• ۵ ځل غلط پاسورډ = ۱۵ دقیقې بند (lockout).\n• ناسته (session) ۱۲ ساعته ده، بیا بیا ننوتل غواړي.\n• هر یوزر ته جلا اختیارات (RBAC) — سرور 403 ورکوي.\n• آډیټ لاګ: څوک، څه، کله.\n• ICD-10 کوډونه، الرجي سور خبرداری، د درملو تداخل.\n• ډاټا Export (JSON/FHIR ډوله) او هره ورځ بیک اپ (۱۴ ورځې)."],
+fa:["🛡️ امنیت","• MFA/2FA برای مدیر در تنظیمات فعال می‌شود.\n• ۵ بار رمز اشتباه = ۱۵ دقیقه قفل.\n• نشست ۱۲ ساعت است.\n• اختیارات جداگانه هر کاربر (RBAC) — سرور 403 می‌دهد.\n• گزارش بازرسی: کی، چه، چه وقت.\n• کدهای ICD-10، هشدار حساسیت، تداخل دارویی.\n• خروجی داده (JSON/FHIR) و پشتیبان روزانه (۱۴ روز)."],
+en:["🛡️ Security","• Admin MFA/2FA (Authenticator) can be enabled in Settings.\n• 5 wrong passwords = 15-minute lockout.\n• Sessions last 12 hours, then sign-in is required again.\n• Per-user permissions (RBAC) — enforced by the server with 403.\n• Audit log: who, what, when.\n• ICD-10 codes, red allergy alerts, drug-interaction checks.\n• Data export (JSON / FHIR-style) and daily backups kept 14 days."]},
+support:{ps:["☎️ ملاتړ (Support)","جوړه ونکی essamohammad Ahmad zai\nPhone number 0707680236\nستونزه وي، سکرین شاټ راولېږئ — په پښتو، دري او انګلیسي مرسته کېږي."],
+fa:["☎️ پشتیبانی","جوړه ونکی essamohammad Ahmad zai\nPhone number 0707680236\nاگر مشکلی بود، اسکرین‌شات بفرستید — به پشتو، دری و انگلیسی کمک می‌شود."],
+en:["☎️ Support","Creator: essamohammad Ahmad zai\nPhone number 0707680236\nIf something is wrong, send a screenshot — support in Pashto, Dari and English."]},
+pricing:{ps:["💰 نرخ (Pricing)","نوی روغتون په ګوګل یا ایمیل وړیا جوړېږي او ازمایل کېږي. د اوږدې کارونې او ځانګړي ډوماین لپاره له جوړه ونکي سره خبرې وکړئ: 0707680236. پټ فیس نشته."],
+fa:["💰 قیمت","شفاخانه جدید با گوگل یا ایمیل رایگان ساخته و آزمایش می‌شود. برای استفاده طولانی و دامنه اختصاصی با سازنده صحبت کنید: 0707680236. هزینه پنهان نیست."],
+en:["💰 Pricing","A new hospital can be created and tried free with Google or email. For long-term use and a custom domain, contact the creator: 0707680236. No hidden fees."]},
+demo:{ps:["🎬 ډیمو — جعلي ډاټا (Demo)","⚠️ لاندې شمېرې جعلي ډیمو دي، ریښتینی ناروغ نشته:\n• ټول ناروغان: ۲٬۸۴۰ (ډیمو)\n• داخل ناروغان: ۴۲۶ (ډیمو)\n• خالي بسترونه: ۲۷۴ (ډیمو)\n• روان عملیات: ۱۲ (ډیمو)\nریښتینی کار: «نوی روغتون» ټب کې خپل روغتون جوړ کړه."],
+fa:["🎬 دمو — داده جعلی","⚠️ اعداد زیر دمو جعلی است، بیمار واقعی نیست:\n• کل بیماران: ۲٬۸۴۰ (دمو)\n• بیماران بستری: ۴۲۶ (دمو)\n• بستر خالی: ۲۷۴ (دمو)\n• عملیات جاری: ۱۲ (دمو)\nکار واقعی: در تب «شفاخانه جدید» شفاخانه خود را بسازید."],
+en:["🎬 Demo — fake data","⚠️ The numbers below are a labeled demo, not real patients:\n• Total patients: 2,840 (demo)\n• Inpatients: 426 (demo)\n• Available beds: 274 (demo)\n• Ongoing surgeries: 12 (demo)\nReal use: create your hospital in the New Hospital tab."]},
+forgot:{ps:["🔑 پاسورډ هېر شوی؟","کارمند: خپل اډمین ته ووایه — اډمین په «یوزران» کې ستا پاسورډ بدلوي.\nاډمین: په ګوګل ننوځه (هماغه ایمیل) — خپل روغتون ته ځې، بیا پاسورډ بدل کړه.\nیا لاندې غوښتنه ثبت کړه؛ اډمین یې ویني."],
+fa:["🔑 رمز را فراموش کرده‌اید؟","کارمند: به مدیر خود بگویید — مدیر در «کاربران» رمز شما را تغییر می‌دهد.\nمدیر: با گوگل وارد شوید (همان ایمیل) و رمز را تغییر دهید.\nیا درخواست زیر را ثبت کنید؛ مدیر آن را می‌بیند."],
+en:["🔑 Forgot password?","Staff: ask your Admin — the Admin resets your password in Users.\nAdmin: sign in with Google (same email), then change the password.\nOr submit the request below; your Admin will see it."]}
+};
+function lang(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
+window.fix51Info=function(k){
+  const L=lang(), d=(INFO[k]&&(INFO[k][L]||INFO[k].ps))||["",""];
+  const m=document.createElement("div");m.className="fix51-modal";m.id="fix51Modal";
+  m.innerHTML='<div class="fix51-box"><h2>'+d[0]+'</h2><p style="white-space:pre-line">'+d[1]+'</p>'+
+   (k==="forgot"?'<label>🏥 Hospital code (H1)</label><input id="f_hosp" dir="ltr" placeholder="H1"><label>Username</label><input id="f_user" dir="ltr"><button style="width:100%" onclick="fix51Forgot()">📩</button><p id="f_out" class="small"></p>':"")+
+   '<button class="btn2" style="width:100%;margin-top:10px" onclick="document.getElementById(\'fix51Modal\').remove()">✕</button></div>';
+  m.onclick=e=>{if(e.target===m)m.remove()};
+  document.body.appendChild(m);
+};
+window.fix51Forgot=async function(){
+  const out=document.getElementById("f_out");
+  try{ await api("requestPasswordReset",{hospitalCode:document.getElementById("f_hosp").value,username:document.getElementById("f_user").value});
+    out.textContent="✅"; }catch(e){ out.textContent="✅"; }
+};
+const GSVG='<svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function translate(){
+  const L=lang(); if(L==="ps")return;
+  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const n of nodes){const s=n.nodeValue.trim();const d=TR[s];
+    if(d&&d[L])n.nodeValue=n.nodeValue.replace(s,d[L]);}
+  document.querySelectorAll("input[placeholder]").forEach(i=>{
+    if(i.placeholder.includes("شفا"))i.placeholder=L==="en"?"e.g. Shifa Hospital":"مثال: شفاخانه شفا";});
+}
+function enhance(){
+  // Hide Logout while logged out
+  let tok=""; try{tok=localStorage.getItem("hs_token")||""}catch(e){}
+  if(!tok)document.querySelectorAll("nav button,nav a,.ex-sidebar button").forEach(b=>{
+    if(/^(وتل|Logout|خروج)/.test(b.textContent.trim()))b.style.display="none";});
+  const stack=document.querySelector(".login-stack");
+  if(stack&&!stack.dataset.fix51){
+    stack.dataset.fix51="1";
+    const cards=[...stack.children];
+    // cards: lang, staff, new, patient
+    const staff=cards[1], nw=cards[2], pat=cards[3];
+    // Replace tenant selects with manual code inputs (no public tenant list)
+    [["l_hosp"],["p_hosp"]].forEach(([id])=>{
+      const sel=document.getElementById(id); if(!sel)return;
+      const inp=document.createElement("input");inp.id=id;inp.dir="ltr";
+      inp.placeholder="H1";inp.style.fontSize="19px";inp.style.padding="13px";
+      try{inp.value=localStorage.getItem("hs_hosp_code")||""}catch(e){}
+      inp.oninput=()=>{try{localStorage.setItem("hs_hosp_code",inp.value.trim().toUpperCase())}catch(e){}};
+      sel.replaceWith(inp);});
+    try{localStorage.removeItem("hs_hospitals")}catch(e){}
+    window.HOSPITALS=[];
+    // Tabs: Staff / Patient / New Hospital
+    const L=lang();
+    const labels={ps:["👨‍⚕️ کارمندان","🧑 ناروغ","🏥 نوی روغتون"],
+      fa:["👨‍⚕️ کارمندان","🧑 بیمار","🏥 شفاخانه جدید"],
+      en:["👨‍⚕️ Staff","🧑 Patient","🏥 New Hospital"]}[L]||["Staff","Patient","New Hospital"];
+    const tabs=document.createElement("div");tabs.className="fix51-tabs";
+    const panes=[staff,pat,nw];
+    labels.forEach((lb,i)=>{
+      const b=document.createElement("button");b.type="button";b.textContent=lb;
+      b.onclick=()=>{panes.forEach((p,j)=>{if(p)p.style.display=j===i?"":"none"});
+        [...tabs.children].forEach((x,j)=>x.classList.toggle("off",j!==i));};
+      tabs.appendChild(b);});
+    stack.insertBefore(tabs,cards[1]);
+    panes.forEach((p,j)=>{if(p)p.style.display=j===0?"":"none"});
+    [...tabs.children].forEach((x,j)=>x.classList.toggle("off",j!==0));
+    // Forgot + security note in staff card
+    if(staff&&!staff.querySelector(".fix51-forgot")){
+      const d=document.createElement("div");d.className="fix51-forgot";
+      d.innerHTML='<p class="center"><a href="#" onclick="fix51Info(\'forgot\');return false">🔑 '+
+        (L==="en"?"Forgot password?":L==="fa"?"رمز را فراموش کرده‌اید؟":"پاسورډ هېر شوی؟")+'</a></p>'+
+        '<p class="small center">🛡️ '+(L==="en"?"Admin MFA/2FA • 5 wrong tries = 15-min lockout • 12-hour session":
+        L==="fa"?"MFA مدیر • ۵ تلاش اشتباه = ۱۵ دقیقه قفل • نشست ۱۲ ساعت":
+        "اډمین MFA/2FA • ۵ غلطې هڅې = ۱۵ دقیقې بند • ۱۲ ساعته ناسته")+'</p>';
+      staff.appendChild(d);}
+    // Real Google button (multicolor G)
+    const g=document.getElementById("gFallback");
+    if(g){g.classList.add("gbtn");
+      g.innerHTML=GSVG+"<span>"+(L==="en"?"Continue with Google — create your hospital & Admin":
+        L==="fa"?"ادامه با گوگل — ساخت شفاخانه و مدیر":
+        "د ګوګل له لارې ننوځه — خپل روغتون او اډمین جوړ کړه")+"</span>";}
+    // Info links row
+    const links=document.createElement("div");links.className="fix51-links";
+    [["privacy","🔒"],["terms","📜"],["security","🛡️"],["support","☎️"],["pricing","💰"],["demo","🎬"]]
+    .forEach(([k,ic])=>{const b=document.createElement("button");b.type="button";
+      const d=INFO[k][L]||INFO[k].ps;b.textContent=d[0];
+      b.onclick=()=>fix51Info(k);links.appendChild(b);});
+    stack.appendChild(links);
+  }
+  translate();
+}
+new MutationObserver(()=>{clearTimeout(window.__f51t);window.__f51t=setTimeout(enhance,60)})
+  .observe(document.body,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",enhance); enhance();
+})();
+</script>
 </body></html>
 <script>
 // ===== OT / inpatient / dossier / professional additions (override views) =====
@@ -3667,7 +3825,7 @@ vDashboard=function(){ let h=_vDashUsers();
 MODULES.help=["❓","مرسته — ده ډاټابیس کارول","Help — full guide","linear-gradient(135deg,#00838f,#4527a0)"];
 const HELP_SECTIONS=[
 ["👥 یوزران — کارمند ته یوزر جوړ کړه","Users","اډمین: ډشبورډ په سر کې «یوزران» کارت یا مینیو کې دوهمه تڼۍ ووهه. ۱) بشپړ نوم ۲) یوزرنېم هرڅومره غټ ۳) پاسورډ ۳–۱۰ توري ۴) موبایل ۵) ده کارمند ډول (ډاکټر، زنانه ډاکټر، سکرب نرس، قابله، لابراتوار تخنیکر…) ۶) جنس ۷) څانګه (۲۹ څانګې) ۸) رول — کوم ډشبورډ به ویني. بیا «کارکوونکی جوړ کړه». لاندې ټول یوزران ښکاري: سمول، غیرفعال کول، کمیشن ٪. هر کارمند په خپل یوزر ننوځي، یوازې خپله برخه ویني."],
-["🔐 اډمین او ګوګل ننوتل","Admin & Google","نوی روغتون: ده ننوتلو لاندې ده روغتون نوم ولیکه، «په ګوګل ننوځه» ووهه — هر ایمیل نوی اډمین جوړوي، خپل روغتون. بیا یوزران جوړ کړه. ګوګل یوازې اډمین لپاره دی؛ نور کارمندان په یوزر/پاسورډ ننوځي. اډمین ټولې برخې، راپورونه، تنظیمات، آډیټ ویني."],
+["🔐 اډمین او ګوګل ننوتل","Admin & Google","نوی روغتون: ده ننوتلو لاندې د روغتون نوم ولیکه، «په ګوګل ننوځه» ووهه — هر ایمیل نوی اډمین جوړوي، خپل روغتون. بیا یوزران جوړ کړه. ګوګل یوازې اډمین لپاره دی؛ نور کارمندان په یوزر/پاسورډ ننوځي. اډمین ټولې برخې، راپورونه، تنظیمات، آډیټ ویني."],
 ["🧑 رسیپشن — ناروغ ثبت، ID، ټوکن","Reception","رسیپشن ده ناروغ ID په لاس کې لري: نوم، عمر، موبایل (اړین)، پته، تذکره، ډاکټر وټاکه → ID او کوډ جوړېږي، کارت چاپ کړه (QR). زوړ ناروغ په ID یا موبایل پیدا کړه، دوه ځله مه ثبتوه. ټوکن/نوبت ورکړه، ده ډاکټر معایناتو پیسې واخله — رسید چاپ کړه. بستر، عملیات او ولادت ثبت هم رسیپشن کوي."],
 ["🩺 ډاکټر — نسخه او معاینات","Doctor","کتار کې ناروغ وټاکه. نسخه جلا ده: درمل ولیکه، چاپ یې کړه (خپل چاپ شوی پیډ یا ده سیستم پیډ). معاینات جلا برخه کې په سرچ پیدا کړه (لابراتوار/ایکسرې/الټراساونډ/ECG) وټاکه → رسیپشن ته ځي. کلینیکي لاره وټاکې، معاینات په خپله ټاکل کېږي، ته یې تایید کړه. نتیجه چې OK شي، ستا انباکس او موبایل ته راځي."],
 ["🔬 لابراتوار / ایکسرې / الټراساونډ / ECG","Lab & Imaging","کاري لېست (Worklist) کې یوازې تادیه شوي معاینات راځي. معاینه وټاکه → نمونه واخیسته → نتیجه ولیکه (قیمت، واحد، نارمل حد، نارمل/غیرنارمل/بحراني) → ✅ OK ووهه. نتیجه سمدستي ډاکټر او ناروغ پورټل ته ځي. ایکسرې/الټراساونډ کې Findings او Impression ولیکه."],
