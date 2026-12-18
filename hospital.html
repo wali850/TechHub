@@ -438,7 +438,7 @@ async function doSetup(){ try{
 function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="lazy" decoding="async" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div>
   <div class="login-stack"><div class="card center"><b>ژبه / زبان / Language:</b> ${langSwitcher()}<div class="small">${shamsiToday()}</div></div>
   <div class="card"><h2>د کارکوونکو ننوتل</h2>${msg}
-    <label>🏥 خپل روغتون وټاکئ</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
+    <label>🏥 د روغتون کوډ ولیکئ (مثال H1)</label><select id="l_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>یوزرنېم</label><input id="l_user" dir="ltr">
     <label>پاسورډ</label><input id="l_pass" type="password" onkeydown="if(event.key==='Enter')doLogin()">
     <button style="width:100%" onclick="doLogin()">ننوځه</button></div>
@@ -460,7 +460,7 @@ function renderLogin(){ $("main").innerHTML=`<div class="hero"><img loading="laz
   <div class="patient-box"><h2>ناروغ: خپل نمبر یا ایډي داخل کړه</h2>
     <div class="sub3">بیمار: شماره موبایل یا آی‌دی خود را وارد کنید<br>
     <span dir="ltr">Patient: enter your mobile number or ID</span></div>
-    <label>🏥 خپل روغتون وټاکئ</label><select id="p_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
+    <label>🏥 د روغتون کوډ ولیکئ (مثال H1)</label><select id="p_hosp"><option value="">— روغتون وټاکئ —</option>${(window.HOSPITALS||[]).map(h=>`<option value="${esc(h.code)}">${esc(h.name)} (${esc(h.code)})</option>`).join("")}</select>
     <label>📱 موبایل نمبر یا ایډي (ID)</label>
     <input id="p_ident" dir="ltr" inputmode="tel" placeholder="0700 000 000  یا  H-000001"
       onkeydown="if(event.key==='Enter')doPortal()">
