@@ -377,7 +377,7 @@ async function boot(){
     if(st.setupNeeded) return renderSetup();
     if(token){ try{ bridge(); await refresh(); return; }catch(e){ token=""; localStorage.removeItem("hs_token"); } }
     renderLogin();
-  }catch(e){ $("main").innerHTML=`<div class="card center"><h2>سرور ته لاسرسی نشته</h2><p class="small">انټرنېټ وګورئ او بیا هڅه وکړئ.</p><button onclick="boot()">بیا هڅه وکړئ</button></div>`; }
+  }catch(e){ renderLogin(); $("main").insertAdjacentHTML("afterbegin",`<div class="err center"><b>سرور ته لاسرسی نشته</b> — انټرنېټ وګورئ. <button class="btn2" onclick="boot()">بیا هڅه وکړئ</button></div>`); }
 }
 function renderSetup(){ $("main").innerHTML=`<div class="hero"><img loading="lazy" decoding="async" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg" onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital — Care Today... Healthier Tomorrow"></div><div class="credit"><div>جوړه ونکی essamohammad Ahmad zai</div><div dir="ltr">Phone number 0707680236</div></div><div class="card" style="max-width:520px;margin:auto">
   <h2>لومړی ځل — سیستم جوړ کړئ</h2>${msg}
@@ -3999,4 +3999,198 @@ refresh=async function(){await _refreshBrand();
     if(c&&/^#[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty("--navy",c);
     if(D.settings&&D.settings.brandName)$("hName").textContent=D.settings.brandName;}catch(e){}};
 HELP_SECTIONS.push(["🛰️ کمانډ سنټر او نقشه","Command Center","ډشبورډ کې «کمانډ سنټر»: ژوندۍ شمېرې (تادیه پاتې، په کار کې معاینات، بحراني نتیجې، عاید)، د وارډونو بستر نقشه په رنګونو، او BI اجرائیوي راپور. White-label برانډ رنګ/نوم په تنظیماتو کې هر روغتون خپل ټاکي — لوګو او جوړه ونکی کریډیټ نه بدلېږي."]);
+</script>
+<style id="eshisPremium">
+/* ===== ESHIS Premium Design (user-sent Master Prompt) — VISIBLE layer =====
+   Deep navy / white / electric blue / cyan. Command Center on dashboard,
+   persistent sidebar (desktop), role workspace, KPI cards, charts,
+   bed map, patient timeline, light/dark. Real data only. */
+:root{--navy:#071f3d;--navy2:#0a2e4f;--blue:#0b6e9e;--cyan:#00b4d8;--sky:#e8f3fa;
+--green:#1b7f43;--amber:#b26a00;--red:#b3261e;--ink:#102a33;--muted:#5b7180;--line:#dbe6ea}
+body{background:linear-gradient(180deg,#eaf4fa 0,#f6fafc 320px,#f4f7f8 100%)!important}
+header{background:linear-gradient(120deg,var(--navy) 0,var(--navy2) 55%,var(--blue) 100%)!important;
+border-bottom:3px solid var(--cyan);padding:14px 20px;box-shadow:0 6px 22px rgba(7,31,61,.35)}
+header h1{font-size:23px;font-weight:900;letter-spacing:.2px}
+header .sub{color:#bfe3f2}
+.brand img{border:2px solid var(--cyan)!important;border-radius:14px}
+nav#nav{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--line)!important;
+box-shadow:0 4px 16px rgba(7,31,61,.08)}
+nav#nav button,nav#nav a{background:var(--sky)!important;color:var(--navy2)!important;border-radius:999px}
+nav#nav button.on{background:linear-gradient(120deg,var(--navy2),var(--blue))!important;color:#fff!important;
+box-shadow:0 4px 12px rgba(11,110,158,.4)}
+main{max-width:1240px}
+.card{border-radius:18px!important;border:1px solid #d7e6ef!important;
+box-shadow:0 6px 20px rgba(7,31,61,.07)!important}
+.card h2{color:var(--navy2)!important;border-bottom:2px solid var(--sky)!important}
+button,.btn{background:linear-gradient(120deg,var(--navy2),var(--blue))!important;color:#fff!important;
+border-radius:11px!important;font-weight:800;box-shadow:0 4px 12px rgba(11,110,158,.28)}
+button:hover,.btn:hover{background:linear-gradient(120deg,var(--blue),var(--cyan))!important}
+.btn2{background:var(--sky)!important;color:var(--navy2)!important;box-shadow:none}
+.danger{background:var(--red)!important}
+.stat{color:var(--blue)!important;font-size:32px}
+th{background:var(--navy2)!important;color:#fff!important}
+tr:nth-child(even) td{background:#f2f8fb}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(0,180,216,.4)!important;border-color:var(--cyan)!important}
+/* persistent sidebar on desktop */
+@media(min-width:1100px){
+ body.logged-in{padding-inline-start:264px}
+ body.logged-in #sideBar{transform:none!important;width:264px;background:linear-gradient(180deg,var(--navy),var(--navy2));
+  box-shadow:6px 0 24px rgba(7,31,61,.25)}
+ body.logged-in #sideBar button{border-radius:11px}
+ body.logged-in #sideBar button.on{background:linear-gradient(120deg,var(--blue),var(--cyan))}
+}
+/* premium login hero */
+.eshis-hero{max-width:1180px;margin:0 auto 16px;border-radius:22px;overflow:hidden;color:#fff;
+background:linear-gradient(120deg,var(--navy) 0,var(--navy2) 52%,var(--blue) 100%);
+box-shadow:0 14px 36px rgba(7,31,61,.35);border-bottom:4px solid var(--cyan)}
+.eshis-hero .in{padding:26px 24px}
+.eshis-hero h2{margin:0 0 6px;font-size:30px;font-weight:900;color:#fff;border:0!important}
+.eshis-hero p{margin:0;color:#cfeaf6;line-height:1.9}
+.eshis-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.eshis-chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700}
+.eshis-hero img.banner{width:100%;display:block;max-height:300px;object-fit:cover}
+.hero{display:none!important}
+/* command center */
+.cmd-hero{border-radius:20px;color:#fff;padding:22px;margin-bottom:14px;
+background:linear-gradient(120deg,var(--navy),var(--navy2) 55%,var(--blue));
+border-bottom:4px solid var(--cyan);box-shadow:0 12px 30px rgba(7,31,61,.3)}
+.cmd-hero h2{color:#fff!important;border:0!important;margin:0 0 4px;font-size:24px}
+.cmd-hero p{color:#cfeaf6;margin:0}
+.kpi{border-top:5px solid var(--cyan)!important;text-align:center}
+.kpi.warn-k{border-top-color:var(--amber)!important}.kpi.bad-k{border-top-color:var(--red)!important}
+.kpi.ok-k{border-top-color:var(--green)!important}
+.chart-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.chart-row .lbl{flex:0 0 150px;font-weight:700;color:var(--navy2)}
+.chart-track{flex:1;background:var(--sky);border-radius:999px;height:18px;overflow:hidden}
+.chart-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.chart-row .val{flex:0 0 90px;font-weight:800;color:var(--navy2)}
+.bedmap{display:flex;flex-wrap:wrap;gap:7px}
+.bedcell{border-radius:12px;padding:10px 8px;min-width:92px;text-align:center;color:#fff;
+font-size:12px;box-shadow:0 4px 10px rgba(7,31,61,.22)}
+/* patient timeline */
+.timeline{position:relative;margin:6px 0;padding-inline-start:26px}
+.timeline:before{content:"";position:absolute;inset-inline-start:8px;top:6px;bottom:6px;
+width:3px;border-radius:3px;background:linear-gradient(180deg,var(--cyan),var(--blue))}
+.tl-item{position:relative;padding:8px 0 8px}
+.tl-item:before{content:"";position:absolute;inset-inline-start:-24px;top:14px;width:13px;height:13px;
+border-radius:50%;background:#fff;border:4px solid var(--cyan)}
+.tl-item b{color:var(--navy2)}
+/* dark */
+html.dark body{background:#0a1622!important;color:#e8f1f6}
+html.dark .card{background:#122636!important;color:#e8f1f6;border-color:#274b63!important}
+html.dark .card h2,html.dark .chart-row .lbl,html.dark .chart-row .val,html.dark .tl-item b{color:#cfe8f5!important}
+html.dark nav#nav{background:#0f2434!important}
+html.dark nav#nav button{background:#1b3a50!important;color:#cfe8f5!important}
+html.dark td{background:transparent!important;border-color:#274b63}
+html.dark tr:nth-child(even) td{background:#16304a!important}
+@media(max-width:640px){.eshis-hero h2{font-size:23px}.chart-row .lbl{flex-basis:104px}}
+@media print{#sideBar,.eshis-hero{display:none!important}body{padding:0!important}}
+</style>
+<script>
+/* ESHIS premium visible layer — wraps existing renderers, real data only */
+(function(){
+function heroHTML(){
+ return `<div class="eshis-hero"><img class="banner" loading="lazy" decoding="async"
+  src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg"
+  onerror="this.onerror=null;this.src='banner.jpg'" alt="Hospital">
+  <div class="in"><h2>🏥 ESHIS — د روغتون هوښیار سیستم</h2>
+  <p>Enterprise Smart Hospital Information System · یو روغتون، یو سیستم، یو د ناروغ ریکارډ — ټولې څانګې سره نښتې.</p>
+  <div class="eshis-chips"><span>🛰️ کمانډ سنټر</span><span>🩺 ډاکټر</span><span>🔬 لابراتوار</span>
+  <span>💊 دواخانه</span><span>🛏️ بسترونه</span><span>💰 حسابونه</span><span>🧑 د ناروغ پورټل</span></div></div></div>`;
+}
+const _rl=window.renderLogin;
+if(typeof _rl==="function") window.renderLogin=function(){_rl();
+  const m=document.getElementById("main");
+  if(m&&!m.querySelector(".eshis-hero")) m.insertAdjacentHTML("afterbegin",heroHTML());};
+const _rs=window.renderSetup;
+if(typeof _rs==="function") window.renderSetup=function(){_rs();
+  const m=document.getElementById("main");
+  if(m&&!m.querySelector(".eshis-hero")) m.insertAdjacentHTML("afterbegin",heroHTML());};
+
+function chartRow(label,val,max,suffix){
+ const pct=max>0?Math.max(2,Math.round(val/max*100)):0;
+ return `<div class="chart-row"><span class="lbl">${esc(label)}</span>
+  <span class="chart-track"><span class="chart-bar" style="display:block;width:${pct}%"></span></span>
+  <span class="val">${money(val)}${suffix||""}</span></div>`;
+}
+function commandHTML(){
+ const today=todayKabul();
+ const unpaid=D.orders.filter(o=>o.status==="unpaid"),waiting=D.orders.filter(o=>o.status==="paid"),
+  done=D.orders.filter(o=>o.status==="completed"&&String(o.created).startsWith(today)),
+  crit=D.orders.filter(o=>o.critical&&!o.criticalAck),
+  income=D.payments.filter(p=>String(p.created).startsWith(today)).reduce((s,p)=>s+Number(p.amount||0),0),
+  bedsOcc=D.beds.filter(b=>b.patientId).length,
+  adm=(D.admissions||[]).filter(a=>a.status!=="discharged").length,
+  low=D.medicines.filter(m=>m.stock<=m.lowThreshold).length;
+ const role=(typeof ROLES!=="undefined"&&ROLES[D.user.role])||D.user.role;
+ const byDept={};for(const o of D.orders)byDept[o.deptName||o.dept||"—"]=(byDept[o.deptName||o.dept||"—"]||0)+1;
+ const deptRows=Object.entries(byDept).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
+ const wards={};for(const b of D.beds)(wards[b.ward]=wards[b.ward]||[]).push(b);
+ const bedColor=b=>b.patientId?"#b3261e":b.state==="cleaning"?"#b26a00":
+  (b.state==="maintenance"||b.state==="blocked")?"#555":b.state==="reserved"?"#6c4bd8":"#1b7f43";
+ const bedLabel=b=>b.patientId?"نیول شوی":b.state==="cleaning"?"پاکول":
+  b.state==="maintenance"?"ترمیم":b.state==="reserved"?"ریزرف":"خالي";
+ return `<div class="cmd-hero"><h2>🛰️ کمانډ سنټر — ${esc(D.hospital)}</h2>
+  <p>${esc(role)} کاري ځای · ${esc(D.user.name||"")} · ${esc(shamsiToday())} · ژوندۍ رښتینې شمېرې</p></div>
+ <div class="grid">
+  <div class="card kpi"><div class="stat">${D.patients.length}</div>🧑 ناروغان</div>
+  <div class="card kpi warn-k"><div class="stat" style="color:var(--amber)">${unpaid.length}</div>💳 تادیه پاتې</div>
+  <div class="card kpi"><div class="stat">${waiting.length}</div>🔬 په کار کې معاینات</div>
+  <div class="card kpi ok-k"><div class="stat" style="color:var(--green)">${done.length}</div>✅ نن بشپړې نتیجې</div>
+  <div class="card kpi ok-k"><div class="stat">${money(income)}</div>💰 د نن عاید (افغانۍ)</div>
+  <div class="card kpi bad-k"><div class="stat" style="color:var(--red)">${crit.length}</div>🚨 بحراني نتیجې</div>
+  <div class="card kpi"><div class="stat">${bedsOcc}/${D.beds.length}</div>🛏️ نیول شوي بسترونه</div>
+  <div class="card kpi"><div class="stat">${adm}</div>🏥 داخل ناروغان</div>
+  <div class="card kpi warn-k"><div class="stat" style="color:var(--amber)">${low}</div>💊 کم سټاک درمل</div>
+ </div>
+ <div class="card"><h2>📊 معاینات په څانګه</h2>
+  ${deptRows.length?deptRows.map(([k,v])=>chartRow(k,v,maxDept)).join(""):'<p class="small">لا معاینات نشته.</p>'}
+  ${chartRow("بستر اشغال",bedsOcc,Math.max(1,D.beds.length)," / "+D.beds.length)}
+ </div>
+ <div class="card"><h2>🗺️ د بسترونو نقشه — په وارډ</h2>
+  <p class="small"><span style="color:#1b7f43">■</span> خالي <span style="color:#b3261e">■</span> نیول شوی
+  <span style="color:#b26a00">■</span> پاکول <span style="color:#555">■</span> ترمیم</p>
+  ${Object.keys(wards).length?Object.entries(wards).map(([w,bs])=>
+   `<h3>${esc(w)} (${bs.filter(b=>b.patientId).length}/${bs.length})</h3>
+    <div class="bedmap">${bs.map(b=>`<div class="bedcell" title="${esc(b.name)} — ${bedLabel(b)}"
+     style="background:${bedColor(b)}">🛏️ ${esc(String(b.name).split("—").pop().trim())}<br><b>${bedLabel(b)}</b>
+     ${b.patientCode?`<br>${esc(b.patientCode)}`:""}</div>`).join("")}</div>`).join("")
+   :'<p class="small">بسترونه لا نه دي ثبت شوي.</p>'}
+ </div>`;
+}
+const _vd=window.vDashboard;
+if(typeof _vd==="function") window.vDashboard=function(){
+ try{return commandHTML()+_vd();}catch(e){return _vd();}};
+
+/* patient timeline inside record */
+const _sr=window.showRecord;
+if(typeof _sr==="function") window.showRecord=async function(id){
+ await _sr(id);
+ try{
+  const host=document.getElementById("precord"); if(!host||host.querySelector(".timeline"))return;
+  const p=D.patients.find(x=>x.id===id); if(!p)return;
+  const ev=[];
+  for(const o of D.orders.filter(o=>o.patientId===id))
+   ev.push([o.created,"🔬 "+(o.testName||"معاینه")+" — "+(o.status==="completed"?"نتیجه: "+(o.resultText||"بشپړه"):o.status==="paid"?"په کار کې":"تادیه پاتې")]);
+  for(const rx of (D.prescriptions||[]).filter(r=>r.patientId===id))
+   ev.push([rx.created,"💊 نسخه — "+(rx.doctorName||"")]);
+  for(const a of (D.admissions||[]).filter(a=>a.patientId===id))
+   ev.push([a.created||a.admittedAt,"🛏️ داخلېدل — "+(a.ward||"")+" "+(a.bedName||"")]);
+  ev.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+  host.insertAdjacentHTML("beforeend",
+   `<div class="card"><h2>🕘 د ناروغ ټایم لاین — ${esc(p.name)} (${esc(p.code)})</h2>
+    ${p.allergies?`<div class="allergy-banner" role="alert">🔴 الرجي: ${esc(p.allergies)}</div>`:""}
+    <div class="timeline">${ev.length?ev.slice(0,40).map(([t,x])=>
+     `<div class="tl-item"><b>${esc(x)}</b><br><span class="small">${esc(t||"")}</span></div>`).join("")
+     :'<div class="tl-item">لا پېښې نشته.</div>'}</div></div>`);
+ }catch(e){}
+};
+/* logged-in class for persistent sidebar */
+const _rn=window.renderNav;
+if(typeof _rn==="function") window.renderNav=function(){_rn();
+ document.body.classList.toggle("logged-in",!!(typeof D!=="undefined"&&D&&D.user));
+ try{if(typeof renderSide==="function")renderSide("");}catch(e){}};
+})();
 </script>
