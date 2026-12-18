@@ -5262,4 +5262,74 @@ document.addEventListener("DOMContentLoaded",enhance);enhance();
 let n=0;const iv=setInterval(()=>{enhance();if(++n>12)clearInterval(iv)},700);
 })();
 </script>
-
+<!-- GOOGLE-FIX 2026-12-18: Google button prominent, never hidden by tabs/terms -->
+<style>
+.gfix-btn{width:100%;background:#fff!important;color:#1f2937!important;border:3px solid #4285f4;border-radius:14px;font-size:19px;font-weight:900;padding:16px 12px;margin:10px 0;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 4px 14px rgba(66,133,244,.25)}
+.gfix-btn:hover{background:#eff6ff}
+.gfix-wrap{background:linear-gradient(180deg,#eff6ff,#fff);border:3px solid #4285f4;border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.gfix-wrap p{margin:4px 0;text-align:center;font-weight:700}
+@keyframes gfixPulse{0%,100%{box-shadow:0 0 0 0 rgba(66,133,244,.55)}50%{box-shadow:0 0 0 10px rgba(66,133,244,0)}}
+.gfix-hi{animation:gfixPulse 1s ease 3}
+</style>
+<script>
+(function(){
+var GSVG='<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function L(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
+var TX={ps:["د ګوګل له لارې ننوځه","اډمین: په ګوګل ننوځه — لومړی ځل ستا روغتون او اډمین جوړېږي، بیا همدې ګوګل سره خپل روغتون ته ننوځې."],
+fa:["ورود با گوگل","مدیر: با گوگل وارد شوید — بار اول شفاخانه و مدیر شما ساخته می‌شود، بعد با همان گوگل وارد شفاخانه خود می‌شوید."],
+en:["Continue with Google","Admin: sign in with Google — first time your hospital & Admin are created, then the same Google signs you into your hospital."]};
+window.gfixGo=function(){
+ var tabs=document.querySelectorAll(".fix51-tabs button");
+ if(tabs[2])tabs[2].click();
+ setTimeout(function(){
+  var g=document.getElementById("gFallback");
+  var t=document.getElementById("f82Terms");
+  var target=(t&&!t.checked)?t.closest("label"):g;
+  if(target){target.scrollIntoView({behavior:"smooth",block:"center"});
+   target.classList.add("gfix-hi");setTimeout(function(){target.classList.remove("gfix-hi")},3200);}
+  if(t&&!t.checked)t.focus();
+ },120);
+};
+function enhance(){
+ var tok="";try{tok=localStorage.getItem("hs_token")||""}catch(e){}
+ if(tok)return;
+ var stack=document.querySelector(".login-stack");if(!stack)return;
+ var l=L(),t=TX[l]||TX.ps;
+ // 1) Prominent Google box ABOVE the tabs — visible on first screen, every tab
+ if(!document.getElementById("gfixBox")){
+  var box=document.createElement("div");box.className="gfix-wrap";box.id="gfixBox";
+  box.innerHTML='<button type="button" class="gfix-btn" id="gfixBtn" onclick="gfixGo()">'+GSVG+"<span></span></button><p class='small'></p>";
+  var tabs=document.querySelector(".fix51-tabs");
+  if(tabs)stack.insertBefore(box,tabs);else stack.insertBefore(box,stack.firstChild);
+ }
+ var b=document.getElementById("gfixBtn");
+ if(b)b.querySelector("span").textContent=t[0];
+ var bp=document.querySelector("#gfixBox p");if(bp)bp.textContent=t[1];
+ // 2) In New Hospital card: move Google button to TOP (right after hospital name),
+ //    terms checkbox directly above it so both are seen together, never hidden.
+ var g=document.getElementById("gFallback"),hn=document.getElementById("g_hosp");
+ if(g&&hn&&g.dataset.gfix!=="1"){
+  g.dataset.gfix="1";g.classList.add("gfix-btn");
+  hn.after(g);
+ }
+ var terms=document.getElementById("f82Terms");
+ if(terms&&g&&terms.dataset.gfix!=="1"){
+  var lab=terms.closest("label");
+  if(lab){terms.dataset.gfix="1";g.before(lab);}
+ }
+ // stale 12-hour session text -> 4-hour default
+ document.querySelectorAll("p,li,div").forEach(function(el){
+  if(el.children.length)return;
+  var s=el.textContent;
+  if(/۱۲ ساعته ناسته|12-hour session|نشست ۱۲ ساعت/.test(s))
+   el.textContent=s.replace("۱۲ ساعته ناسته","۴ ساعته ناسته (اډمین ۱–۱۲ ټاکي)")
+     .replace("12-hour session","4-hour session (Admin sets 1–12)")
+     .replace("نشست ۱۲ ساعت","نشست ۴ ساعت (مدیر ۱–۱۲ تعیین می‌کند)");
+ });
+}
+new MutationObserver(function(){clearTimeout(window.__gfixt);window.__gfixt=setTimeout(enhance,90)})
+ .observe(document.body,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",enhance);enhance();
+var n=0,iv=setInterval(function(){enhance();if(++n>14)clearInterval(iv)},700);
+})();
+</script>
