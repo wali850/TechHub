@@ -4987,3 +4987,156 @@ new MutationObserver(()=>{clearTimeout(window.__f67t);window.__f67t=setTimeout(e
 document.addEventListener("DOMContentLoaded",enhance);enhance();
 })();
 </script>
+<!-- FIX82: ChatGPT 82 + AI 75 weaknesses 2026-12-18 -->
+<style>
+.hero{height:118px!important;overflow:hidden}.hero img{width:100%;height:118px!important;object-fit:cover;object-position:center 30%;display:block}
+@media(max-width:640px){.hero,.hero img{height:84px!important}}
+.f82-intro{background:linear-gradient(120deg,#021a3a,#065a8a 60%,#0b7fd4);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.f82-intro h2{margin:0 0 4px;font-size:20px;color:#fff}.f82-intro p{margin:0 0 10px;opacity:.92}
+.f82-cta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.f82-cta button{padding:13px 6px;font-size:16px;font-weight:900;border-radius:12px}
+.f82-links{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.f82-links button{padding:9px 13px;border-radius:99px;font-weight:800}
+.f82-gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f82-gal figure{margin:0}.f82-gal img{width:100%;border-radius:12px;border:2px solid #bae6fd}
+.f82-gal figcaption{font-size:13px;font-weight:700;text-align:center;padding:4px}
+.f82-meter{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:5px 0}.f82-meter i{display:block;height:100%;width:0;background:#dc2626;transition:width .2s}
+.f82-eye{margin-top:5px;padding:7px 12px;border-radius:9px;font-weight:800}
+.f82-terms{display:flex;gap:9px;align-items:flex-start;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:11px;margin:10px 0;font-weight:700}
+.f82-terms input{width:22px;height:22px;flex:none}
+</style>
+<script>
+(function(){
+const GAL="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/gallery/";
+function L(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
+const X={
+intro:{ps:["ESHIS — د روغتون هوښیار سیستم","رسیپشن، ډاکټر، لابراتوار، دواخانه او ناروغ — ټول په یوه سیستم کې. لاندې خپله برخه وټاکئ:","کارمندان ننوځي","ناروغ خپل راپور","نوی روغتون جوړ کړه"],
+fa:["ESHIS — سیستم هوشمند شفاخانه","پذیرش، داکتر، لابراتوار، دواخانه و بیمار — همه در یک سیستم. بخش خود را انتخاب کنید:","ورود کارمندان","گزارش بیمار","ساخت شفاخانه جدید"],
+en:["ESHIS — Smart Hospital System","Reception, doctor, laboratory, pharmacy and patient — all in one system. Choose your entry:","Staff Sign In","Patient Reports","Create New Hospital"]},
+links:{ps:["عکسونه","لارښود","اسناد او امنیت","د سیستم حالت","ملاتړ"],fa:["تصاویر","راهنما","اسناد و امنیت","حالت سیستم","پشتیبانی"],en:["Screenshots","Guide","Docs & Security","System Status","Support"]},
+gallery:{ps:["د ډشبورډونو ریښتیني عکسونه","اډمین ډشبورډ","ډاکټر ډشبورډ","لابراتوار","دواخانه","موبایل بڼه","دا عکسونه د سیستم ریښتیني سکرینونه دي (ټیسټ ډاټا)."],
+fa:["تصاویر واقعی داشبوردها","داشبورد مدیر","داشبورد داکتر","لابراتوار","دواخانه","نمای موبایل","این تصاویر صفحه‌های واقعی سیستم است (داده آزمایشی)."],
+en:["Real dashboard screenshots","Admin Dashboard","Doctor Dashboard","Laboratory","Pharmacy","Mobile view","These are real screens of the system (test data)."]},
+guide:{ps:["لارښود — ګام په ګام","۱) نوی روغتون: «نوی روغتون» ټب کې نوم ولیکه، په ګوګل یا ایمیل (پاسورډ ۱۰+ توري) ننوځه — ستا روغتون او اډمین جوړېږي.\n۲) یوزران: اډمین په «یوزران» کې هر کارمند ته یوزر او اختیارات جوړوي.\n۳) رسیپشن: ناروغ ثبت کړه — ایډي او کارت کوډ ورکړه.\n۴) ډاکټر: نسخه ولیکه، معاینات په سرچ جلا وټاکه.\n۵) رسیپشن تادیه واخلي — لابراتوار ته خبر ځي.\n۶) لابراتوار: معاینه وټاکه، نتیجه ولیکه، OK کړه — ډاکټر ته مستقیم ځي.\n۷) ناروغ: خپل موبایل/ایډي + کارت کوډ داخل کړي، خپل راپورونه ویني.\n۸) دواخانه: سیل او پرچیز جلا یوزران دي."],
+fa:["راهنما — گام به گام","۱) شفاخانه جدید: در تب «شفاخانه جدید» نام بنویسید، با گوگل یا ایمیل (رمز ۱۰+ حرف) وارد شوید.\n۲) کاربران: مدیر در «کاربران» برای هر کارمند کاربر و اختیارات می‌سازد.\n۳) پذیرش: بیمار را ثبت کنید — آی‌دی و کد کارت بدهید.\n۴) داکتر: نسخه بنویسید، آزمایش‌ها را با جستجو جدا انتخاب کنید.\n۵) پذیرش پرداخت بگیرد — لابراتوار خبر می‌شود.\n۶) لابراتوار: آزمایش را انتخاب، نتیجه را بنویسید، OK کنید — مستقیم به داکتر می‌رود.\n۷) بیمار: موبایل/آی‌دی + کد کارت را وارد کند و گزارش‌های خود را ببیند.\n۸) دواخانه: فروش و خرید کاربران جدا هستند."],
+en:["Guide — step by step","1) New hospital: in the New Hospital tab enter the name, sign in with Google or email (password 10+ characters) — your hospital and Admin are created.\n2) Users: the Admin creates a user and permissions for every staff member in Users.\n3) Reception: register the patient — give ID and card code.\n4) Doctor: write the prescription; pick tests separately by search.\n5) Reception takes payment — the laboratory is notified.\n6) Laboratory: select the test, enter the result, press OK — it goes directly to the doctor.\n7) Patient: enter mobile/ID + card code and see their own reports.\n8) Pharmacy: sale and purchase are separate users."]},
+docs:{ps:["تخنیکي اسناد او امنیت","• ډاټابیس: Supabase PostgreSQL (SQL)، API په Edge Function، RLS بند — ناروغ ډاټا مستقیم نه لوستل کېږي.\n• اختیارات: هر یوزر جلا RBAC، سرور 403 ورکوي؛ آډیټ لاګ (څوک، څه، کله).\n• پاسورډونه hash، ناسته ۱۲ ساعته، ۵ غلطې = ۱۵ دقیقې بند، اډمین MFA/2FA.\n• بیک اپ: هره ورځ، ۱۴ ورځې ساتل؛ Export JSON/FHIR ډوله؛ ICD-10، الرجي او تداخل خبرداری.\n• اپ: Android APK + Windows Setup (آفلاین LAN + آنلاین سنک) + ویب سایټ — یو ډیزاین.\n• رښتیا: خپل ډوماین لا KYC کې بند دی؛ WhatsApp/SMS او لاب وسایل جلا خدمت/هارډویر غواړي. سند (HIMSS او نور) نه ادعا کوو."],
+fa:["اسناد تخنیکی و امنیت","• دیتابیس: Supabase PostgreSQL (SQL)، API در Edge Function، RLS بسته — داده بیمار مستقیم خوانده نمی‌شود.\n• اختیارات: RBAC جداگانه هر کاربر، سرور 403 می‌دهد؛ گزارش بازرسی (کی، چه، چه وقت).\n• رمزها hash، نشست ۱۲ ساعت، ۵ اشتباه = ۱۵ دقیقه قفل، MFA مدیر.\n• پشتیبان: روزانه، ۱۴ روز؛ خروجی JSON/FHIR؛ ICD-10، هشدار حساسیت و تداخل.\n• اپ: Android APK + Windows Setup (آفلاین LAN + همگام آنلاین) + وب‌سایت — یک دیزاین.\n• حقیقت: دامنه اختصاصی هنوز در KYC بند است؛ WhatsApp/SMS و وسایل لاب خدمت/سخت‌افزار جدا می‌خواهد. سند بین‌المللی ادعا نمی‌کنیم."],
+en:["Technical docs & security","• Database: Supabase PostgreSQL (SQL), API on Edge Functions, RLS locked — patient data is never read directly.\n• Permissions: per-user RBAC enforced by server (403); audit log (who, what, when).\n• Hashed passwords, 12-hour sessions, 5 wrong tries = 15-min lockout, Admin MFA/2FA.\n• Backups: daily, kept 14 days; JSON/FHIR-style export; ICD-10, allergy & interaction alerts.\n• Apps: Android APK + Windows Setup (offline LAN + online sync) + website — one design.\n• Honest: custom domain still blocked by KYC; WhatsApp/SMS and lab devices need separate services/hardware. No international certification is claimed."]},
+status:{ps:["د سیستم حالت","سرور: ګورم…","بیک اپ: هره ورځ اتومات، ۱۴ ورځې ساتل کېږي. د بیا رغونې ازموینه: اډمین په تنظیماتو کې بیک اپ ډانلوډ او Restore کولی شي.\nڅارنه: د سرور حالت همدلته ژوندی کتل کېږي؛ ستونزه وي ملاتړ ته خبر ورکړئ."],
+fa:["حالت سیستم","سرور: بررسی می‌شود…","پشتیبان: روزانه خودکار، ۱۴ روز نگهداری. آزمون بازیابی: مدیر در تنظیمات پشتیبان را دانلود و Restore می‌تواند.\nنظارت: حالت سرور همین‌جا زنده بررسی می‌شود؛ اگر مشکلی بود به پشتیبانی خبر دهید."],
+en:["System status","Server: checking…","Backups: automatic daily, kept 14 days. Restore test: the Admin can download a backup and Restore it in Settings.\nMonitoring: server status is checked live here; report problems to Support."]},
+terms:{ps:"زه شرایط او محرمیت منم",fa:"شرایط و حریم خصوصی را قبول دارم",en:"I accept the Terms and Privacy"},
+needTerms:{ps:"لومړی شرایط او محرمیت ومنئ (ټیک ولګوئ).",fa:"اول شرایط و حریم خصوصی را قبول کنید.",en:"Please accept the Terms and Privacy first."},
+show:{ps:"پاسورډ وښیه",fa:"نمایش رمز",en:"Show password"},hide:{ps:"پاسورډ پټ کړه",fa:"پنهان کردن رمز",en:"Hide password"},
+strength:{ps:["ډېر کمزوری","کمزوری","منځنی","قوي","ډېر قوي"],fa:["بسیار ضعیف","ضعیف","متوسط","قوی","بسیار قوی"],en:["Very weak","Weak","Medium","Strong","Very strong"]},
+pricing:{ps:["نرخ او پلانونه","پلان ۱ — وړیا ازمایښت: ۳۰ ورځې، ۱ روغتون، تر ۲۰ یوزرانو، ټولې برخې، پټ فیس نشته.\nپلان ۲ — روغتون: له ۳۰ ورځو وروسته د روغتون په کچه تړون (یوزران، روزنه، ملاتړ) — جعلي نرخ نه لیکو، له جوړه ونکي سره خبرې وکړئ.\nپلان ۳ — څو روغتونه: هر روغتون جلا ډاټا/اډمین/اختیارات، جلا تړون.\nاړیکه: 0707680236 · afghan.ai12m@gmail.com"],
+fa:["قیمت و پلان‌ها","پلان ۱ — آزمایش رایگان: ۳۰ روز، ۱ شفاخانه، تا ۲۰ کاربر، همه بخش‌ها، هزینه پنهان نیست.\nپلان ۲ — شفاخانه: بعد از ۳۰ روز قرارداد بر اساس اندازه شفاخانه (کاربران، آموزش، پشتیبانی) — قیمت جعلی نمی‌نویسیم.\nپلان ۳ — چند شفاخانه: داده/مدیر/اختیارات جدا هر شفاخانه، قرارداد جدا.\nتماس: 0707680236 · afghan.ai12m@gmail.com"],
+en:["Pricing & plans","Plan 1 — Free Pilot: 30 days, 1 hospital, up to 20 users, every section, no hidden fees.\nPlan 2 — Hospital: after 30 days, an agreement by hospital size (users, training, support) — we publish no fake price; talk to the creator.\nPlan 3 — Multi-Hospital: separate data/Admin/permissions per hospital, separate agreement.\nContact: 0707680236 · afghan.ai12m@gmail.com"]}
+};
+function modal(title,body){
+ const m=document.createElement("div");m.className="fix51-modal";m.id="f82Modal";
+ m.innerHTML='<div class="fix51-box" style="max-width:760px"><h2>'+title+'</h2>'+body+
+ '<button class="btn2" style="width:100%;margin-top:10px" onclick="document.getElementById(\'f82Modal\').remove()">✕ '+(L()==="en"?"Close":L()==="fa"?"بستن":"بند کړه")+'</button></div>';
+ m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m;
+}
+window.f82Info=function(k){
+ const l=L();
+ if(k==="gallery"){const g=X.gallery[l];
+  modal(g[0],'<div class="f82-gal">'+
+   [["desktop-admin.png",g[1]],["desktop-doctor.png",g[2]],["desktop-lab.png",g[3]],["desktop-pharmacy_seller.png",g[4]],["mobile-admin.png",g[5]]]
+   .map(a=>'<figure><img loading="lazy" src="'+GAL+a[0]+'" alt="'+a[1]+'"><figcaption>'+a[1]+'</figcaption></figure>').join("")+
+   '</div><p class="small">'+g[6]+'</p>');return;}
+ if(k==="status"){const s=X.status[l];const m=modal(s[0],'<p id="f82St"><b>'+s[1]+'</b></p><p style="white-space:pre-line">'+s[2]+'</p>');
+  const t0=Date.now();
+  fetch("https://aofzotnlfrqfgwlnlkqf.supabase.co/functions/v1/hospital/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"state"})})
+   .then(r=>r.json()).then(d=>{const el=document.getElementById("f82St");if(el)el.innerHTML="🟢 "+(l==="en"?"Server online":"سرور آنلاین دی")+" · "+(Date.now()-t0)+"ms · "+(d.hospital||"ESHIS")+" · Web "+((d.appUpdate||{}).webVersion||"");})
+   .catch(()=>{const el=document.getElementById("f82St");if(el)el.textContent="🔴 "+(l==="en"?"Server unreachable — check internet":"سرور ته لاسرسی نشته");});
+  return;}
+ const d=X[k][l];modal(d[0],'<p style="white-space:pre-line">'+d[1]+'</p>');
+};
+const _info=window.fix51Info;
+if(_info)window.fix51Info=function(k){if(k==="pricing")return f82Info("pricing");return _info(k);};
+function goTab(i){
+ const tabs=document.querySelectorAll(".fix51-tabs button");
+ if(tabs[i])tabs[i].click();
+ const stack=document.querySelector(".login-stack");
+ if(stack)stack.scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.f82Go=goTab;
+function enhance(){
+ const l=L(),tok=(()=>{try{return localStorage.getItem("hs_token")||""}catch(e){return ""}})();
+ // translation leaks: header, creator, menu, notifications, patient repeats
+ const leak=[["جوړه ونکی","سازنده","Creator"],["مینیو","منو","Menu"],["خبرتیاوې","اعلان‌ها","Notifications"],
+  ["ډشبورډ","داشبورد","Dashboard"],["ناروغ: خپل نمبر یا ایډي داخل کړه","بیمار: شماره موبایل یا آی‌دی خود را وارد کنید","Patient: enter your mobile number or ID"],
+  ["یوازې ستاسو خپل معلومات ښکاري — د بل ناروغ هېڅ نه. کوډ هغه دی چې په کارت کې درکړل شوی.","فقط معلومات خود شما نمایش داده می‌شود — هیچ معلومات بیمار دیگری نیست. کد همان است که روی کارت داده شده است.","Only your own information is shown — never another patient's. The code is the one given on your card."]];
+ const idx={ps:0,fa:1,en:2}[l];
+ document.querySelectorAll("header *,nav *,.patient-box h2,.patient-box .privacy,.credit *").forEach(el=>{
+  if(el.children.length)return;const t=el.textContent.trim();
+  for(const r of leak)if(r.includes(t)&&r[idx]!==t)el.textContent=r[idx];
+ });
+ const sub=document.querySelectorAll(".patient-box .sub3");sub.forEach(s=>s.style.display="none");
+ // password label contradiction -> 10+
+ document.querySelectorAll("label").forEach(el=>{
+  if(/۶ توري|۶ حرف|6 characters/.test(el.textContent))
+   el.textContent=l==="en"?"Password (at least 10 characters)":l==="fa"?"رمز عبور (حداقل ۱۰ حرف)":"پاسورډ (لږ تر لږه ۱۰ توري)";});
+ if(tok)return;
+ const stack=document.querySelector(".login-stack");if(!stack)return;
+ if(!document.getElementById("f82Intro")){
+  const d=document.createElement("div");d.className="f82-intro";d.id="f82Intro";
+  const t=X.intro[l];
+  d.innerHTML="<h2>"+t[0]+"</h2><p>"+t[1]+"</p><div class='f82-cta'>"+
+   "<button onclick='f82Go(0)'>"+t[2]+"</button><button onclick='f82Go(1)'>"+t[3]+"</button><button onclick='f82Go(2)'>"+t[4]+"</button></div>";
+  stack.insertBefore(d,stack.firstChild);
+  const links=document.createElement("div");links.className="f82-links";links.id="f82Links";
+  links.innerHTML=["gallery","guide","docs","status"].map((k,i)=>"<button class='btn2' onclick=\"f82Info('"+k+"')\">"+X.links[l][i]+"</button>").join("")+
+   "<button class='btn2' onclick=\"fix51Info('support')\">"+X.links[l][4]+"</button>";
+  stack.appendChild(links);
+ }else{
+  const t=X.intro[l],d=document.getElementById("f82Intro");
+  d.querySelector("h2").textContent=t[0];d.querySelector("p").textContent=t[1];
+  d.querySelectorAll("button").forEach((b,i)=>b.textContent=t[2+i]);
+  document.querySelectorAll("#f82Links button").forEach((b,i)=>b.textContent=X.links[l][i]);
+ }
+ // terms acceptance + show/strength on new-hospital password
+ const np=document.getElementById("n_pass");
+ if(np&&!document.getElementById("f82Terms")){
+  const w=document.createElement("div");
+  w.innerHTML='<button type="button" class="btn2 f82-eye" id="f82Eye">'+X.show[l]+'</button>'+
+   '<div class="f82-meter"><i id="f82Bar"></i></div><div class="small" id="f82Str"></div>'+
+   '<label class="f82-terms"><input type="checkbox" id="f82Terms"><span id="f82TermsTx">'+X.terms[l]+
+   ' — <a href="#" onclick="fix51Info(\'terms\');return false">Terms</a> · <a href="#" onclick="fix51Info(\'privacy\');return false">Privacy</a></span></label>';
+  np.after(w);
+  document.getElementById("f82Eye").onclick=function(){
+   np.type=np.type==="password"?"text":"password";
+   this.textContent=np.type==="password"?X.show[L()]:X.hide[L()];};
+  np.addEventListener("input",()=>{
+   let s=0;const v=np.value;
+   if(v.length>=10)s++;if(v.length>=14)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;
+   if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+   const bar=document.getElementById("f82Bar"),tx=document.getElementById("f82Str");
+   bar.style.width=(s*20)+"%";bar.style.background=["#dc2626","#f97316","#eab308","#22c55e","#059669"][Math.max(0,s-1)];
+   tx.textContent=v?X.strength[L()][Math.max(0,s-1)]+" ("+v.length+"/10+)":"";});
+ }
+ const tt=document.getElementById("f82TermsTx");
+ if(tt&&tt.firstChild)tt.firstChild.textContent=X.terms[l]+" — ";
+ const lp=document.getElementById("l_pass");
+ if(lp&&!document.getElementById("f82Eye2")){
+  const b=document.createElement("button");b.type="button";b.className="btn2 f82-eye";b.id="f82Eye2";b.textContent=X.show[l];
+  b.onclick=function(){lp.type=lp.type==="password"?"text":"password";this.textContent=lp.type==="password"?X.show[L()]:X.hide[L()];};
+  lp.after(b);
+ }
+}
+function termsOk(){
+ const c=document.getElementById("f82Terms");
+ if(c&&!c.checked){alert(X.needTerms[L()]);c.focus();return false;}
+ return true;
+}
+["doRegisterHospital","googleSignIn"].forEach(fn=>{
+ const orig=window[fn];
+ if(typeof orig==="function"&&!orig.__f82){
+  const wrapped=function(){if(!termsOk())return;return orig.apply(this,arguments);};
+  wrapped.__f82=1;window[fn]=wrapped;}
+});
+new MutationObserver(()=>{clearTimeout(window.__f82t);window.__f82t=setTimeout(enhance,90)})
+ .observe(document.body,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",enhance);enhance();
+})();
+</script>
