@@ -4194,3 +4194,337 @@ if(typeof _rn==="function") window.renderNav=function(){_rn();
  try{if(typeof renderSide==="function")renderSide("");}catch(e){}};
 })();
 </script>
+<style id="eshisExact">
+/* ===== ESHIS exact user-image layout (2026-12-18) ===== */
+:root{--ex-navy:#041e42;--ex-navy2:#07305f;--ex-blue:#0b7fd4;--ex-cyan:#19c2e6;--ex-bg:#dceefb}
+body{background:linear-gradient(180deg,#bfe0f7,#eaf5fd 300px,#eef6fc)!important}
+@media(min-width:1100px){body.logged-in{padding-inline-start:218px}body.logged-in #sideBar{width:218px}}
+#sideBar{background:linear-gradient(180deg,#05264e,#031733)!important;padding:0!important}
+.ex-logo{display:flex;gap:10px;align-items:center;padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.ex-logo img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:2px solid var(--ex-cyan)}
+.ex-logo b{font-size:24px;letter-spacing:1px;color:#fff;display:block;line-height:1}
+.ex-logo span{font-size:11px;color:#9fd3f2}
+.ex-menu{padding:12px 10px}
+#sideBar .ex-menu button{display:flex;gap:11px;align-items:center;width:100%;text-align:start;background:transparent;color:#dceefb;padding:11px 12px;border-radius:11px;margin:2px 0;font-size:15px;box-shadow:none}
+#sideBar .ex-menu button:hover{background:rgba(25,194,230,.18)}
+#sideBar .ex-menu button.on{background:linear-gradient(90deg,#0b7fd4,#19a7e0)!important;color:#fff;box-shadow:0 6px 16px rgba(11,127,212,.45)}
+.ex-better{margin:16px 12px;padding:16px 14px;border-radius:16px;background:linear-gradient(135deg,#0a3a6e,#062a52);border:1px solid rgba(25,194,230,.4);color:#fff}
+.ex-better .plus{font-size:34px;color:var(--ex-cyan);line-height:1}
+.ex-better b{display:block;margin-top:6px}
+.ex-credit{padding:0 14px 16px;font-size:11px;color:#8fb9d8;line-height:1.7}
+.ex-top{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(4,30,66,.10);flex-wrap:wrap}
+.ex-top .hosp b{font-size:18px;color:#0a2e4f;display:block}
+.ex-top .hosp span{font-size:12px;color:#5b7180}
+.ex-search{flex:1;min-width:200px;position:relative}
+.ex-search input{width:100%;border-radius:999px!important;padding:11px 18px!important;background:#f2f8fc}
+.ex-bell{position:relative;background:#eef6fc!important;color:#0a2e4f!important;border-radius:50%!important;width:44px;height:44px;padding:0!important;box-shadow:none}
+.ex-bell .badge{position:absolute;top:-4px;inset-inline-end:-4px;background:#e53935;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center}
+.ex-user{display:flex;gap:10px;align-items:center}
+.ex-user .ava{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0b7fd4,#19c2e6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.ex-user b{color:#0a2e4f;display:block;line-height:1.2}.ex-user span{font-size:12px;color:#5b7180}
+.ex-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.ex-kpi{background:#fff;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(4,30,66,.09);cursor:pointer;border:1px solid #dbeaf6}
+.ex-kpi .ic{width:52px;height:52px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 52px}
+.ex-kpi small{color:#5b7180;font-weight:700;display:block}
+.ex-kpi b{font-size:27px;color:#0a2e4f;line-height:1.1}
+.ex-row{display:grid;grid-template-columns:1.65fr 1.25fr 1fr;gap:12px;margin-bottom:14px}
+.ex-row2{display:grid;grid-template-columns:1.15fr 1fr 1.35fr 1fr;gap:12px;margin-bottom:14px}
+.ex-row3{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.ex-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(4,30,66,.09);border:1px solid #dbeaf6;overflow:hidden}
+.ex-card h3{margin:0 0 10px;color:#0a2e4f;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.ex-card h3 a{font-size:12px;color:#0b7fd4;cursor:pointer}
+.ex-overview{position:relative;min-height:270px;color:#fff;padding:0}
+.ex-overview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ex-overview .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,30,66,.82),rgba(4,30,66,.15) 65%)}
+.ex-overview .in{position:relative;padding:18px}
+.ex-overview h3{color:#fff;font-size:20px}
+.ex-live{color:#39e07a;font-size:13px}
+.ex-stat-chip{background:rgba(4,30,66,.72);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:9px 12px;margin:8px 0;max-width:230px;backdrop-filter:blur(3px)}
+.ex-stat-chip b{display:block}
+.ex-alert{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef4f8;align-items:flex-start}
+.ex-alert .dot{width:30px;height:30px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 30px;font-weight:900}
+.ex-alert small{color:#5b7180;display:block}
+.ex-bars{display:flex;align-items:flex-end;gap:7px;height:92px;padding-top:8px}
+.ex-bars i{flex:1;background:linear-gradient(180deg,#19c2e6,#0b7fd4);border-radius:6px 6px 0 0;min-height:3px}
+.ex-barlbl{display:flex;gap:7px;font-size:10px;color:#5b7180}.ex-barlbl span{flex:1;text-align:center;overflow:hidden}
+.ex-donut{width:128px;height:128px;border-radius:50%;margin:6px auto;display:flex;align-items:center;justify-content:center}
+.ex-donut div{width:88px;height:88px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ex-donut b{font-size:24px;color:#0a2e4f}.ex-donut span{font-size:11px;color:#5b7180}
+.ex-future{background:linear-gradient(135deg,#07305f,#0b7fd4);color:#fff;position:relative}
+.ex-future h3{color:#fff;font-size:24px;letter-spacing:1px}
+.ex-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ex-mini div{background:#f2f8fc;border-radius:12px;padding:10px;text-align:center}
+.ex-mini b{font-size:21px;color:#0a2e4f;display:block}.ex-mini small{color:#5b7180}
+.ex-list{width:100%;font-size:13px}.ex-list td{padding:7px 4px;border-bottom:1px solid #eef4f8}
+.ex-pill{border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
+.ex-welcome{background:linear-gradient(120deg,#eaf5fd,#fff)}
+.ex-map{position:relative;min-height:190px;color:#fff;padding:0}
+.ex-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ex-map .in{position:relative;padding:16px;background:linear-gradient(180deg,rgba(4,30,66,.75),transparent 60%)}
+.ex-map h3{color:#fff}
+.ex-legend{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(4,30,66,.85);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.9}
+.ex-brand img{width:100%;height:120px;object-fit:cover;border-radius:12px}
+.ex-bottom{display:none}
+@media(max-width:1099px){.ex-kpis{grid-template-columns:repeat(2,1fr)}.ex-row,.ex-row2,.ex-row3{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+ .ex-kpis{grid-template-columns:1fr 1fr}.ex-row,.ex-row2,.ex-row3{grid-template-columns:1fr}
+ .ex-top .hosp{flex:1}.ex-search{order:3;flex-basis:100%}
+ body.logged-in{padding-bottom:76px}
+ .ex-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:1200;box-shadow:0 -6px 20px rgba(4,30,66,.18);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .ex-bottom button{flex:1;background:transparent!important;color:#5b7180!important;box-shadow:none;font-size:11px;padding:6px 2px;border-radius:12px}
+ .ex-bottom button.on{color:#0b7fd4!important;background:#eaf5fd!important}
+ .ex-bottom button span{display:block;font-size:21px}
+}
+@media print{.ex-bottom,.ex-top{display:none!important}}
+</style>
+<script>
+/* ESHIS exact image layout — real data only, no fake numbers */
+(function(){
+const L={
+ ps:{dash:"ډشبورډ",patients:"ناروغان",appt:"نوبتونه",adm:"داخلېدل",lab:"لابراتوار",rad:"رادیولوژي",pharm:"دواخانه",fin:"مالي چارې",reports:"راپورونه",settings:"تنظیمات",logout:"وتل",better:"ښه پاملرنه",future:"روښانه راتلونکی",search:"ناروغ، ډاکټر یا خدمت ولټوه…",total:"ټول ناروغان",inp:"داخل ناروغان",beds:"خالي بسترونه",surg:"روان عملیات",docs:"ډاکټران په ډیوټي",overview:"د روغتون عمومي حالت",live:"ژوندی",emerg:"ایمرجنسي",icu:"ICU",oproom:"عملیات خونه",inprog:"روان دی",stats:"د ناروغانو احصایه",week:"دا اونۍ",admissions:"داخلېدل",discharges:"رخصتېدل",alerts:"خبرداري او نوټیفیکیشنونه",viewall:"ټول وګوره",revenue:"د عاید عمومي حالت",today:"نن",occupancy:"د بسترونو اشغال",occupied:"نیول شوي",available:"خالي",deptact:"د څانګو فعالیت",futureT:"د هوښیار روغتیا راتلونکی",doctor:"ډاکټر ډشبورډ",nurse:"نرس ډشبورډ",labd:"لابراتوار ډشبورډ",pharmd:"دواخانه ډشبورډ",welcome:"ESHIS ته ښه راغلاست",priority:"ستاسو روغتیا، زموږ لومړیتوب",map:"د روغتون نقشه — بسترونه",analytics:"تحلیل او راپورونه",performance:"د روغتون فعالیت",branding:"تنظیمات او برانډ",home:"کور",more:"نور",summary:"د روغتون لنډیز",pending:"پاتې",completed:"بشپړ",urgent:"عاجل",low:"کم سټاک",sales:"د نن پلور",cleaning:"پاکول",maint:"ترمیم"},
+ fa:{dash:"داشبورد",patients:"بیماران",appt:"نوبت‌ها",adm:"بستری‌ها",lab:"لابراتوار",rad:"رادیولوژی",pharm:"دواخانه",fin:"امور مالی",reports:"گزارش‌ها",settings:"تنظیمات",logout:"خروج",better:"مراقبت بهتر",future:"آینده روشن‌تر",search:"بیمار، داکتر یا خدمت را جستجو کنید…",total:"مجموع بیماران",inp:"بیماران بستری",beds:"بسترهای خالی",surg:"عملیات جاری",docs:"داکتران در وظیفه",overview:"نمای کلی شفاخانه",live:"زنده",emerg:"عاجل",icu:"ICU",oproom:"اتاق عملیات",inprog:"در جریان",stats:"آمار بیماران",week:"این هفته",admissions:"بستری‌ها",discharges:"رخصت‌ها",alerts:"هشدارها و اطلاعیه‌ها",viewall:"مشاهده همه",revenue:"نمای کلی درآمد",today:"امروز",occupancy:"اشغال بسترها",occupied:"اشغال‌شده",available:"خالی",deptact:"فعالیت بخش‌ها",futureT:"آینده مراقبت هوشمند",doctor:"داشبورد داکتر",nurse:"داشبورد نرس",labd:"داشبورد لابراتوار",pharmd:"داشبورد دواخانه",welcome:"به ESHIS خوش آمدید",priority:"صحت شما، اولویت ما",map:"نقشه شفاخانه — بسترها",analytics:"تحلیل و گزارش‌ها",performance:"عملکرد شفاخانه",branding:"تنظیمات و برند",home:"خانه",more:"بیشتر",summary:"خلاصه شفاخانه",pending:"باقی",completed:"تکمیل",urgent:"عاجل",low:"کمبود",sales:"فروش امروز",cleaning:"پاک‌کاری",maint:"ترمیم"},
+ en:{dash:"Dashboard",patients:"Patients",appt:"Appointments",adm:"Admissions",lab:"Laboratory",rad:"Radiology",pharm:"Pharmacy",fin:"Finance",reports:"Reports",settings:"Settings",logout:"Logout",better:"Better Care",future:"Brighter Future",search:"Search patient, doctor, or service…",total:"Total Patients",inp:"Inpatients",beds:"Available Beds",surg:"Ongoing Surgeries",docs:"Doctors On Duty",overview:"Hospital Overview",live:"Live",emerg:"Emergency",icu:"ICU",oproom:"Operation Room",inprog:"In Progress",stats:"Patient Statistics",week:"This Week",admissions:"Admissions",discharges:"Discharges",alerts:"Alerts & Notifications",viewall:"View All →",revenue:"Revenue Overview",today:"Today",occupancy:"Bed Occupancy",occupied:"Occupied",available:"Available",deptact:"Department Activity",futureT:"The Future of Smart Healthcare",doctor:"Doctor Dashboard",nurse:"Nurse Dashboard",labd:"Laboratory Dashboard",pharmd:"Pharmacy Dashboard",welcome:"Welcome to ESHIS",priority:"Your Health, Our Priority",map:"3D Hospital Map — Beds",analytics:"Analytics & Reports",performance:"Hospital Performance",branding:"Settings & Branding",home:"Home",more:"More",summary:"Hospital Summary",pending:"Pending",completed:"Completed",urgent:"Urgent",low:"Low Stock",sales:"Today Sales",cleaning:"Cleaning",maint:"Maintenance"}};
+const x=()=>L[LANG]||L.ps;
+const BANNER="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg";
+const ICON="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png";
+function menuItems(){const l=x();return [
+ ["dashboard","▦",l.dash],["patients","👥",l.patients],["queue","📅",l.appt],["beds","🛏️",l.adm],
+ ["department","🔬",l.lab],["departments","🩻",l.rad],["pharmacy","💊",l.pharm],["accounts","💰",l.fin],
+ ["reports","📊",l.reports],["settings","⚙️",l.settings]];}
+window.renderSide=function(q){
+ const side=document.getElementById("sideBar");if(!side)return;const l=x();
+ const items=menuItems().filter(([v,ic,lb])=>!q||lb.toLowerCase().includes(q.toLowerCase()));
+ side.innerHTML=`<div class="ex-logo"><img src="${ICON}" onerror="this.onerror=null;this.src='icon-192.png'" alt="ESHIS">
+  <div><b>ESHIS</b><span>Smart Hospital System</span></div></div>
+ <div class="ex-menu">
+  <input type="search" placeholder="🔍 ${esc(l.search)}" value="${esc(q||"")}"
+   oninput="renderSide(this.value);const i=document.querySelector('#sideBar input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"
+   style="width:100%;padding:9px 12px;border-radius:10px;border:0;margin-bottom:8px">
+  ${items.map(([v,ic,lb])=>`<button class="${view===v?"on":""}" onclick="toggleSide(false);go('${v}')"><span>${ic}</span>${esc(lb)}</button>`).join("")}
+  <button onclick="toggleSide(false);go('eshis')"><span>🏢</span>ESHIS +</button>
+  <button onclick="logout()"><span>⏻</span>${esc(l.logout)}</button>
+ </div>
+ <div class="ex-better"><div class="plus">✚</div><b>${esc(l.better)}</b>${esc(l.future)}</div>
+ <div class="ex-credit">جوړه ونکی essamohammad Ahmad zai<br><span dir="ltr">Phone number 0707680236</span></div>`;
+};
+function topBar(){const l=x();const unread=(D.notifications||[]).filter(n=>!n.read).length;
+ const role=(typeof ROLES!=="undefined"&&ROLES[D.user.role])||D.user.role;
+ return `<div class="ex-top">
+  <div class="hosp"><b>🏥 ${esc(D.hospital)}</b><span>Smart • Safe • Connected · ${esc(shamsiToday())}</span></div>
+  <div class="ex-search"><input type="search" placeholder="🔍 ${esc(l.search)}"
+   onkeydown="if(event.key==='Enter'){go('patients');setTimeout(()=>{const q=document.getElementById('q');if(q){q.value=this.value;searchP();}},60)}"></div>
+  <button class="ex-bell" onclick="go('notifications')" aria-label="Notifications">🔔${unread?`<span class="badge">${unread}</span>`:""}</button>
+  ${langSwitcher()}
+  <div class="ex-user"><div class="ava">${esc((D.user.name||"U").trim().charAt(0))}</div>
+   <div><b>${esc(D.user.name||"")}</b><span>${esc(role)}</span></div></div></div>`;}
+function bars(vals,labels){const m=Math.max(1,...vals);
+ return `<div class="ex-bars">${vals.map(v=>`<i style="height:${Math.max(3,Math.round(v/m*100))}%" title="${v}"></i>`).join("")}</div>
+ <div class="ex-barlbl">${labels.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`;}
+function lineChart(a,b){const m=Math.max(1,...a,...b);const W=320,H=150;
+ const pts=s=>s.map((v,i)=>`${(i/(s.length-1)*W).toFixed(1)},${(H-8-v/m*(H-24)).toFixed(1)}`).join(" ");
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:170px" role="img">
+  ${[0,.25,.5,.75,1].map(f=>`<line x1="0" x2="${W}" y1="${8+f*(H-24)}" y2="${8+f*(H-24)}" stroke="#e3eef6"/>`).join("")}
+  <polyline points="${pts(a)}" fill="none" stroke="#0b7fd4" stroke-width="3"/>
+  <polyline points="${pts(b)}" fill="none" stroke="#19b36b" stroke-width="3"/></svg>`;}
+function exactDashboard(){
+ const l=x(),today=todayKabul();
+ const adm=(D.admissions||[]).filter(a=>a.status!=="discharged");
+ const bedsFree=(D.beds||[]).filter(b=>!b.patientId&&!["cleaning","maintenance","blocked"].includes(b.state)).length;
+ const bedsOcc=(D.beds||[]).filter(b=>b.patientId).length;
+ const occPct=D.beds&&D.beds.length?Math.round(bedsOcc/D.beds.length*100):0;
+ const ops=(D.operations||[]).filter(o=>o.date===today&&!["done","completed","cancelled"].includes(o.status));
+ const docs=(D.users||[]).filter(u=>u.role==="doctor"&&u.active!==false);
+ const emerg=(D.emergency||[]).filter(e=>e.date===today||String(e.created||"").startsWith(today)).length;
+ const icuAdm=adm.filter(a=>/icu/i.test(a.ward||"")).length;
+ const income=(D.payments||[]).filter(p=>String(p.created).startsWith(today)).reduce((s,p)=>s+Number(p.amount||0),0);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);
+   return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kabul",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);});
+ const admWeek=days.map(d=>(D.admissions||[]).filter(a=>String(a.admittedAt||a.created||"").startsWith(d)).length);
+ const disWeek=days.map(d=>(D.admissions||[]).filter(a=>String(a.dischargedAt||"").startsWith(d)).length);
+ const revWeek=days.map(d=>(D.payments||[]).filter(p=>String(p.created).startsWith(d)).reduce((s,p)=>s+Number(p.amount||0),0));
+ const deptCount={};for(const o of D.orders||[])deptCount[o.deptName||o.dept||"—"]=(deptCount[o.deptName||o.dept||"—"]||0)+1;
+ const deptRows=Object.entries(deptCount).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ const crit=(D.orders||[]).filter(o=>o.critical&&!o.criticalAck);
+ const low=(D.medicines||[]).filter(m=>m.stock<=m.lowThreshold);
+ const alerts=[
+  ...crit.slice(0,2).map(o=>["!","#e53935",o.testName||"Critical", (o.patientCode||"")+" · "+(o.created||"")]),
+  ...low.slice(0,2).map(m=>["⚠","#f59e0b",l.low, m.name+" · "+m.stock]),
+  ...(D.notifications||[]).slice(0,3).map(n=>["i","#0b7fd4",n.title,n.body||n.created||""])];
+ const kpi=(ic,color,label,val,goV)=>`<div class="ex-kpi" onclick="go('${goV}')"><div class="ic" style="background:${color}">${ic}</div>
+   <div><small>${esc(label)}</small><b>${money(val)}</b></div></div>`;
+ const mini=(a,b,c)=>`<div class="ex-mini"><div><b>${money(a[0])}</b><small>${esc(a[1])}</small></div>
+   <div><b>${money(b[0])}</b><small>${esc(b[1])}</small></div><div><b>${typeof c[0]==="number"?money(c[0]):esc(c[0])}</b><small>${esc(c[1])}</small></div></div>`;
+ const labPend=(D.orders||[]).filter(o=>o.status==="paid").length;
+ const labDone=(D.orders||[]).filter(o=>o.status==="completed"&&String(o.created).startsWith(today)).length;
+ const rxPend=(D.prescriptions||[]).filter(r=>String(r.created||"").startsWith(today)).length;
+ const salesToday=(D.sales||[]).filter(s=>String(s.created||"").startsWith(today)).reduce((s2,s)=>s2+Number(s.total||s.amount||0),0);
+ const apptToday=(D.appointments||[]).filter(a=>a.date===today&&a.status!=="cancelled");
+ const perf=D.orders&&D.orders.length?Math.round((D.orders.filter(o=>o.status==="completed").length)/D.orders.length*100):0;
+ return topBar()
+ +`<div class="ex-kpis">
+   ${kpi("👥","#0b7fd4",l.total,(D.patients||[]).length,"patients")}
+   ${kpi("🛏️","#19b36b",l.inp,adm.length,"beds")}
+   ${kpi("🛌","#7c5cd6",l.beds,bedsFree,"beds")}
+   ${kpi("✚","#f97316",l.surg,ops.length,"operations")}
+   ${kpi("🩺","#0e9bb5",l.docs,docs.length,"staff")}</div>`
+ +`<div class="ex-row">
+   <div class="ex-card ex-overview"><img src="${BANNER}" onerror="this.onerror=null;this.src='banner.jpg'" alt="">
+    <div class="shade"></div><div class="in"><h3>${esc(l.overview)} <span class="ex-live">● ${esc(l.live)}</span></h3>
+    <div class="ex-stat-chip">🚑 ${esc(l.emerg)}<b>${money(emerg)} ${esc(l.patients)}</b></div>
+    <div class="ex-stat-chip">💓 ${esc(l.icu)}<b>${money(icuAdm)} ${esc(l.patients)}</b></div>
+    <div class="ex-stat-chip">🏥 ${esc(l.oproom)}<b>${money(ops.length)} ${esc(l.inprog)}</b></div>
+    <button onclick="go('command')">${esc(l.viewall)}</button></div></div>
+   <div class="ex-card"><h3>${esc(l.stats)} <a>${esc(l.week)}</a></h3>
+    <div class="small"><span style="color:#0b7fd4">●</span> ${esc(l.admissions)} &nbsp;<span style="color:#19b36b">●</span> ${esc(l.discharges)}</div>
+    ${lineChart(admWeek,disWeek)}
+    <div class="ex-barlbl">${days.map(d=>`<span>${esc(d.slice(5))}</span>`).join("")}</div></div>
+   <div class="ex-card"><h3>${esc(l.alerts)} <a onclick="go('notifications')">${esc(l.viewall)}</a></h3>
+    ${alerts.length?alerts.slice(0,5).map(([ic,c,t,s])=>`<div class="ex-alert"><div class="dot" style="background:${c}">${ic}</div>
+      <div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`).join("")
+      :`<p class="small">—</p>`}</div></div>`
+ +`<div class="ex-row2">
+   <div class="ex-card"><h3>${esc(l.revenue)} <span>🪙</span></h3><b style="font-size:28px;color:#0a2e4f">${money(income)} AFN</b>
+    <div class="small">${esc(l.today)}</div>${bars(revWeek,days.map(d=>d.slice(8)))}</div>
+   <div class="ex-card"><h3>${esc(l.occupancy)}</h3>
+    <div class="ex-donut" style="background:conic-gradient(#0b7fd4 ${occPct}%,#dbeaf6 0)"><div><b>${occPct}%</b><span>${esc(l.occupied)}</span></div></div>
+    <div class="small" style="text-align:center"><span style="color:#0b7fd4">●</span> ${esc(l.occupied)} ${occPct}% ·
+     <span style="color:#9fc6e2">●</span> ${esc(l.available)} ${100-occPct}%</div></div>
+   <div class="ex-card"><h3>${esc(l.deptact)}</h3>
+    ${deptRows.length?bars(deptRows.map(r=>r[1]),deptRows.map(r=>String(r[0]).slice(0,7))):`<p class="small">—</p>`}</div>
+   <div class="ex-card ex-future"><h3>ESHIS</h3><p>${esc(l.futureT)}</p>
+    <button class="btn2" onclick="go('eshis')">${esc(l.viewall)}</button></div></div>`
+ +`<div class="ex-row3">
+   <div class="ex-card"><h3>🩺 ${esc(l.doctor)} <a onclick="go('doctor')">${esc(l.viewall)}</a></h3>
+    ${mini([apptToday.length,l.appt],[labPend,l.lab],[crit.length,l.urgent])}
+    <table class="ex-list">${apptToday.slice(0,4).map(a=>`<tr><td>${esc(a.patientCode||a.patientName||"")}</td>
+      <td>${esc(a.patientName||"")}</td><td>${esc(a.time||"")}</td>
+      <td><span class="ex-pill" style="background:#e6f4ea;color:#0d5c28">${esc(a.status||"")}</span></td></tr>`).join("")||`<tr><td>—</td></tr>`}</table></div>
+   <div class="ex-card"><h3>👩‍⚕️ ${esc(l.nurse)} <a onclick="go('beds')">${esc(l.viewall)}</a></h3>
+    ${mini([adm.length,l.patients],[(D.medAdministrations||[]).length,"eMAR"],[crit.length,l.urgent])}
+    <table class="ex-list">${adm.slice(0,4).map(a=>`<tr><td>${esc(a.patientCode||"")}</td><td>${esc(a.patientName||"")}</td>
+      <td>${esc(a.ward||"")} ${esc(a.bedName||"")}</td></tr>`).join("")||`<tr><td>—</td></tr>`}</table></div>
+   <div class="ex-card"><h3>🔬 ${esc(l.labd)} <a onclick="go('department')">${esc(l.viewall)}</a></h3>
+    ${mini([labPend,l.pending],[labDone,l.completed],[crit.length,l.urgent])}
+    <table class="ex-list">${(D.orders||[]).slice(0,4).map(o=>`<tr><td>${esc(o.patientCode||"")}</td><td>${esc(o.testName||"")}</td>
+      <td><span class="ex-pill" style="background:${o.status==="completed"?"#e6f4ea":"#fff3cd"}">${esc(o.status||"")}</span></td></tr>`).join("")||`<tr><td>—</td></tr>`}</table></div>
+   <div class="ex-card"><h3>💊 ${esc(l.pharmd)} <a onclick="go('pharmacy')">${esc(l.viewall)}</a></h3>
+    ${mini([rxPend,"Rx"],[low.length,l.low],[money(salesToday)+" AFN",l.sales])}
+    <table class="ex-list">${(D.medicines||[]).slice(0,4).map(m=>`<tr><td>${esc(m.name)}</td><td>${money(m.stock)}</td>
+      <td><span class="ex-pill" style="background:${m.stock<=m.lowThreshold?"#fde8e8":"#e6f4ea"}">${m.stock<=m.lowThreshold?esc(l.low):"OK"}</span></td></tr>`).join("")||`<tr><td>—</td></tr>`}</table></div></div>`
+ +`<div class="ex-row3">
+   <div class="ex-card ex-welcome"><h3>${esc(l.welcome)}</h3><p><b>${esc(l.priority)}</b></p>
+    <button class="btn2" onclick="go('patients')">🧑 ${esc(l.patients)}</button>
+    <button class="btn2" onclick="go('queue')">📅 ${esc(l.appt)}</button>
+    <button class="btn2" onclick="go('results')">🔬 ${esc(l.lab)}</button>
+    <button class="btn2" onclick="go('doctor')">💊 Rx</button></div>
+   <div class="ex-card ex-map"><img src="${BANNER}" onerror="this.onerror=null;this.src='banner.jpg'" alt="">
+    <div class="in"><h3>${esc(l.map)}</h3></div>
+    <div class="ex-legend"><span style="color:#e53935">■</span> ${esc(l.occupied)} ${bedsOcc}<br>
+     <span style="color:#39e07a">■</span> ${esc(l.available)} ${bedsFree}<br>
+     <span style="color:#f59e0b">■</span> ${esc(l.cleaning)} ${(D.beds||[]).filter(b=>b.state==="cleaning").length}<br>
+     <span style="color:#f97316">■</span> ${esc(l.maint)} ${(D.beds||[]).filter(b=>["maintenance","blocked"].includes(b.state)).length}</div></div>
+   <div class="ex-card"><h3>${esc(l.analytics)} <a onclick="go('reports')">${esc(l.viewall)}</a></h3>
+    ${bars(revWeek,days.map(d=>d.slice(8)))}
+    <div class="ex-donut" style="width:104px;height:104px;background:conic-gradient(#0b7fd4 ${perf}%,#dbeaf6 0)">
+     <div style="width:72px;height:72px"><b>${perf}%</b></div></div>
+    <div class="small" style="text-align:center">${esc(l.performance)}</div></div>
+   <div class="ex-card ex-brand"><h3>${esc(l.branding)}</h3>
+    <img src="${BANNER}" onerror="this.onerror=null;this.src='banner.jpg'" alt="">
+    <p class="small">✅ ${esc(D.hospital)}<br>✅ ${esc(l.settings)}<br>✅ پښتو / دری / English</p>
+    <button class="btn2" onclick="go('settings')">⚙️ ${esc(l.settings)}</button></div></div>`;
+}
+const _vdExact=window.vDashboard;
+window.vDashboard=function(){try{return exactDashboard()+_vdExact();}catch(e){return _vdExact();}};
+function bottomNav(){const l=x();let el=document.getElementById("exBottom");
+ if(!el){el=document.createElement("div");el.id="exBottom";el.className="ex-bottom";document.body.appendChild(el);}
+ if(!D||!D.user){el.style.display="none";return;}
+ el.style.display="";
+ el.innerHTML=[["dashboard","⌂",l.home],["patients","👥",l.patients],["reports","📊",l.reports],["settings","☰",l.more]]
+  .map(([v,ic,lb])=>`<button class="${view===v?"on":""}" onclick="go('${v}')"><span>${ic}</span>${esc(lb)}</button>`).join("");}
+const _rnExact=window.renderNav;
+window.renderNav=function(){_rnExact();document.body.classList.toggle("logged-in",!!(D&&D.user));
+ try{renderSide("");}catch(e){} bottomNav();};
+const mo=new MutationObserver(()=>bottomNav());
+mo.observe(document.getElementById("main"),{childList:true});
+})();
+</script>
+<style>
+@media(min-width:1100px){body.logged-in header,body.logged-in nav#nav,body.logged-in #crumbs{display:none!important}
+ body.logged-in main{padding-top:16px}}
+.ex-role-hero{border-radius:16px;color:#fff;padding:22px;margin-bottom:12px;position:relative;overflow:hidden;
+background:linear-gradient(120deg,#07305f,#0b7fd4);box-shadow:0 8px 22px rgba(4,30,66,.25)}
+.ex-role-hero h2{color:#fff!important;border:0!important;margin:0 0 4px;font-size:25px}
+.ex-role-hero p{color:#d6efff;margin:0}
+.ex-role-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:700px){.ex-role-kpis{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* Second ESHIS image: Doctor / Patient / Laboratory / Pharmacy / Radiology dashboards */
+(function(){
+const BANNER="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/banner.jpg";
+function kpis(items){return `<div class="ex-role-kpis">${items.map(([ic,c,lb,v])=>
+ `<div class="ex-kpi"><div class="ic" style="background:${c}">${ic}</div><div><b>${typeof v==="number"?money(v):esc(v)}</b><small>${esc(lb)}</small></div></div>`).join("")}</div>`;}
+function hero(title,sub){return `<div class="ex-role-hero"><h2>${esc(title)}</h2><p>${esc(sub)} · ${esc(D.hospital)} · ${esc(shamsiToday())}</p></div>`;}
+function wrap(name,htmlFn){const orig=window[name];if(typeof orig!=="function")return;
+ window[name]=function(){try{return htmlFn()+orig();}catch(e){return orig();}};}
+const today=()=>todayKabul();
+wrap("vDoctor",()=>{const t=today();
+ const appt=(D.appointments||[]).filter(a=>a.date===t&&a.status!=="cancelled");
+ const crit=(D.orders||[]).filter(o=>o.critical&&!o.criticalAck);
+ return hero("🩺 Doctor Dashboard — "+(D.user.name||""),"My Patients · Appointments · Prescriptions · Lab Results · Radiology")
+ +kpis([["👥","#0b7fd4","Today Patients",appt.length],["✚","#19b36b","New Patients",(D.patients||[]).filter(p=>String(p.created||"").startsWith(t)).length],
+  ["📅","#7c5cd6","Follow-ups",appt.filter(a=>/follow/i.test(a.type||a.status||"")).length],["⚠","#e53935","Critical Cases",crit.length]])
+ +`<div class="ex-row"><div class="ex-card"><h3>My Schedule</h3><table class="ex-list">
+   ${appt.slice(0,6).map(a=>`<tr><td>${esc(a.time||"")}</td><td>${esc(a.patientName||a.patientCode||"")}</td>
+    <td><span class="ex-pill" style="background:#e6f4ea;color:#0d5c28">${esc(a.status||"")}</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table></div>
+  <div class="ex-card"><h3>Patient Summary</h3><div class="ex-donut" style="background:conic-gradient(#0b7fd4 ${appt.length?Math.round(appt.filter(a=>a.status!=="cancelled").length/appt.length*100):0}%,#dbeaf6 0)">
+   <div><b>${appt.length?Math.round(appt.filter(a=>a.status!=="cancelled").length/appt.length*100):0}%</b><span>On Time</span></div></div></div>
+  <div class="ex-card ex-overview" style="min-height:190px"><img src="${BANNER}" onerror="this.onerror=null;this.src='banner.jpg'" alt="">
+   <div class="shade"></div><div class="in"><h3>${esc(D.hospital)}</h3></div></div></div>`;});
+wrap("vDepartment",()=>{const t=today();const orders=D.orders||[];
+ const isRad=["xray","ultrasound","ecg"].includes(D.user.role);
+ const done=orders.filter(o=>o.status==="completed").length;
+ const pend=orders.filter(o=>o.status==="paid").length;
+ const crit=orders.filter(o=>o.critical&&!o.criticalAck).length;
+ const byType={};for(const o of orders)byType[o.deptName||o.dept||"—"]=(byType[o.deptName||o.dept||"—"]||0)+1;
+ const rows=Object.entries(byType).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const total=Math.max(1,orders.length);
+ return hero(isRad?"🩻 Radiology Dashboard":"🔬 Laboratory Dashboard",isRad?"Orders · Images · Reports · Archive":"Lab Orders · Sample Collection · Results · Quality Control")
+ +kpis([["🧪","#0b7fd4",isRad?"Radiology Orders":"Total Tests",orders.length],["✅","#19b36b","Completed",done],
+  ["⏳","#f59e0b","Pending",pend],["⚠","#e53935","Critical",crit]])
+ +`<div class="ex-row"><div class="ex-card"><h3>${isRad?"Imaging Types":"Tests by Type"}</h3>
+   <div class="ex-donut" style="background:conic-gradient(#0b7fd4 ${Math.round(done/total*100)}%,#19c2e6 ${Math.round(done/total*100)}% ${Math.round((done+pend)/total*100)}%,#dbeaf6 0)">
+    <div><b>${orders.length}</b><span>Total</span></div></div>
+   ${rows.map(([k,v])=>`<div class="small">● ${esc(k)} — ${Math.round(v/total*100)}%</div>`).join("")}</div>
+  <div class="ex-card" style="grid-column:span 2"><h3>Recent Results</h3><table class="ex-list">
+   <tr><th>Patient</th><th>Test</th><th>Result</th><th>Status</th></tr>
+   ${orders.slice(0,6).map(o=>`<tr><td>${esc(o.patientCode||"")}</td><td>${esc(o.testName||"")}</td>
+    <td>${esc(o.resultText||"—")}</td><td><span class="ex-pill" style="background:${o.status==="completed"?"#e6f4ea":"#fff3cd"}">${esc(o.status||"")}</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table></div></div>`;});
+wrap("vPharmacy",()=>{const t=today();const meds=D.medicines||[];
+ const low=meds.filter(m=>m.stock<=m.lowThreshold);
+ const exp=meds.filter(m=>m.expiry&&m.expiry<=t);
+ const sales=(D.sales||[]).filter(s=>String(s.created||"").startsWith(t)).reduce((s2,s)=>s2+Number(s.total||s.amount||0),0);
+ return hero("💊 Pharmacy Management","Prescriptions · Inventory · Dispensing · Suppliers")
+ +kpis([["💊","#0b7fd4","Prescriptions",(D.prescriptions||[]).length],["⚠","#f59e0b","Low Stock",low.length],
+  ["⏳","#f97316","Expiring Soon",exp.length],["🪙","#19b36b","Sales Today",money(sales)+" AFN"]])
+ +`<div class="ex-row"><div class="ex-card" style="grid-column:span 2"><h3>Medicine Inventory</h3><table class="ex-list">
+   <tr><th>Medicine</th><th>Stock</th><th>Status</th></tr>
+   ${meds.slice(0,8).map(m=>`<tr><td>${esc(m.name)}</td><td>${money(m.stock)}</td>
+    <td><span class="ex-pill" style="background:${m.stock<=0?"#fde8e8":m.stock<=m.lowThreshold?"#fff3cd":"#e6f4ea"}">${m.stock<=0?"Critical":m.stock<=m.lowThreshold?"Low":"OK"}</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table></div>
+  <div class="ex-card ex-future"><h3>🛡️ Safe Medicine,</h3><p>Better Care · ${esc(D.hospital)}</p></div></div>`;});
+/* Patient Portal welcome (second image) */
+const _rp=window.renderPortal;
+if(typeof _rp==="function")window.renderPortal=function(){_rp();
+ try{const m=document.getElementById("main");
+  if(m&&portal&&!m.querySelector(".ex-patient-hero")){
+   m.insertAdjacentHTML("afterbegin",`<div class="ex-role-hero ex-patient-hero">
+    <h2>Welcome Back, ${esc(portal.patient?portal.patient.name:"")}</h2>
+    <p>Your Health, Our Priority · ESHIS Patient Portal · ${esc(portal.patient?portal.patient.code:"")}</p></div>
+   <div class="ex-role-kpis">
+    <div class="ex-kpi"><div class="ic" style="background:#0b7fd4">📅</div><div><b>${(portal.appointments||[]).length}</b><small>Appointments</small></div></div>
+    <div class="ex-kpi"><div class="ic" style="background:#19b36b">📋</div><div><b>${(portal.orders||[]).length}</b><small>Lab Results</small></div></div>
+    <div class="ex-kpi"><div class="ic" style="background:#f97316">💊</div><div><b>${(portal.prescriptions||[]).length}</b><small>Prescriptions</small></div></div>
+    <div class="ex-kpi"><div class="ic" style="background:#7c5cd6">💰</div><div><b>${(portal.payments||[]).length}</b><small>Payments</small></div></div>
+   </div>`);}}catch(e){}};
+})();
+</script>
