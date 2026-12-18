@@ -581,7 +581,7 @@ function orderTable(orders,portalMode=false){
     <td>${esc(o.deptName)}</td><td>${money(o.price)}</td><td>${statusPill(o.status)}</td>
     <td style="white-space:pre-wrap;max-width:340px">${esc(o.resultText||"—")}</td>
     <td>${o.hasAttachment?`<button class="btn2" onclick="openAttach(${o.id},${portalMode})">ضمیمه</button>`:""}
-    ${o.status==="completed"?`<button class="btn2" onclick="printReport(${o.id},${portalMode})">راپور چاپ</button>`:""}</td></tr>`).join("")}
+    ${o.status==="completed"?`<button class="btn2" onclick="printOrderReport(${o.id},${portalMode})">راپور چاپ</button>`:""}</td></tr>`).join("")}
   </table></div>`;
 }
 async function openAttach(orderId,portalMode){
@@ -594,7 +594,7 @@ async function openAttach(orderId,portalMode){
   }catch(e){ alert(e.message); }
 }
 function findOrder(id,portalMode){ return (portalMode?portal.orders:D.orders).find(o=>o.id===id); }
-function printReport(orderId,portalMode){
+function printOrderReport(orderId,portalMode){
   const o=findOrder(orderId,portalMode); if(!o) return;
   const hosp=portalMode?portal.hospital:D.hospital;
   printHTML(`<div class="report"><div class="rhead"><div><h2><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="">${esc(hosp)}</h2>
@@ -3178,7 +3178,7 @@ orderTable=function(orders,portalMode=false){
     <td>${esc(o.deptName)}</td><td>${money(o.price)}</td><td>${stagePill(o)}${o.critical?' <span class="badge">CRITICAL</span>':""}</td>
     <td style="white-space:pre-wrap;max-width:340px;${o.resultFlag==="abnormal"||o.resultFlag==="critical"?"color:#b3261e;font-weight:800":""}">${esc(stageOf(o)==="verified"?o.resultText||"—":"—")}</td>
     <td>${o.hasAttachment&&stageOf(o)==="verified"?`<button class="btn2" onclick="openAttach(${o.id},${portalMode})">ضمیمه</button>`:""}
-    ${stageOf(o)==="verified"?`<button class="btn2" onclick="printReport(${o.id},${portalMode})">🖨️ راپور چاپ</button>`:""}</td></tr>`).join("")}
+    ${stageOf(o)==="verified"?`<button class="btn2" onclick="printOrderReport(${o.id},${portalMode})">🖨️ راپور چاپ</button>`:""}</td></tr>`).join("")}
   </table></div>`;
 };
 // ---- COMMISSION (optional) settings card + report ----
