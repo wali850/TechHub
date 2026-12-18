@@ -1944,6 +1944,8 @@ async function savePayPolicy(){
     "✅ ده پیسو پالیسي سیو شوه.");
   view="settings"; renderNav(); render(); }
 </script>
+
+
 </body></html>
 <script>
 // ===== OT / inpatient / dossier / professional additions (override views) =====
@@ -4565,5 +4567,83 @@ if(typeof _rp==="function")window.renderPortal=function(){_rp();
     <div class="ex-kpi"><div class="ic" style="background:#f97316">💊</div><div><b>${(portal.prescriptions||[]).length}</b><small>Prescriptions</small></div></div>
     <div class="ex-kpi"><div class="ic" style="background:#7c5cd6">💰</div><div><b>${(portal.payments||[]).length}</b><small>Payments</small></div></div>
    </div>`);}}catch(e){}};
+})();
+</script>
+<style id="oneMenuOnly">
+/* ===== ONE MENU ONLY: sidebar (desktop) / bottom+drawer (mobile) =====
+   Removed duplicates: top pill menu, header menu button, dashboard
+   module-card grid, quick-actions row, users banner. */
+nav#nav,#topSearchOut{display:none!important}
+body.logged-in header{display:none!important}
+.modgrid{display:none!important}
+@media(max-width:1099px){
+ body.logged-in{padding-bottom:78px}
+ body.logged-in .ex-bottom{display:flex!important;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;z-index:1200;box-shadow:0 -6px 20px rgba(4,30,66,.18);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ body.logged-in .ex-bottom button{flex:1;background:transparent!important;color:#5b7180!important;
+  box-shadow:none;font-size:11px;padding:6px 2px;border-radius:12px}
+ body.logged-in .ex-bottom button.on{color:#0b7fd4!important;background:#eaf5fd!important}
+ body.logged-in .ex-bottom button span{display:block;font-size:21px}
+}
+@media(min-width:1100px){
+ .ex-bottom{display:none!important}
+ body.logged-in{padding-inline-start:240px}
+ body.logged-in #sideBar{transform:none!important;width:240px}
+}
+@media print{#sideBar,.ex-bottom{display:none!important}body{padding:0!important}}
+</style>
+<script>
+/* ONE MENU: sidebar holds ALL role modules + extras; bottom bar (mobile)
+   is the same menu — More opens the sidebar drawer. */
+(function(){
+ const ICON="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png";
+ window.renderSide=function(q){
+  const side=document.getElementById("sideBar");if(!side)return;
+  let items=[];try{items=navItems();}catch(e){}
+  const unread=(typeof D!=="undefined"&&D&&D.notifications)?D.notifications.filter(n=>!n.read).length:0;
+  const f=items.filter(([v,l])=>!q||String(l).toLowerCase().includes(q.toLowerCase())||v.includes(q.toLowerCase()));
+  side.innerHTML=`<div class="ex-logo"><img src="${ICON}" onerror="this.onerror=null;this.src='icon-192.png'" alt="ESHIS">
+   <div><b>ESHIS</b><span>Smart Hospital System</span></div>
+   <button style="width:auto;margin-inline-start:auto;background:transparent;box-shadow:none" onclick="toggleSide(false)" aria-label="بند کړه">✕</button></div>
+  <div class="ex-menu">
+   <input type="search" placeholder="🔍 برخه ولټوه / Search…" value="${esc(q||"")}"
+    oninput="renderSide(this.value);const i=document.querySelector('#sideBar input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"
+    style="width:100%;padding:9px 12px;border-radius:10px;border:0;margin-bottom:8px">
+   ${f.map(([v,l])=>`<button class="${view===v?"on":""}" onclick="toggleSide(false);go('${v}')"><span>${(typeof NAV_ICONS!=="undefined"&&NAV_ICONS[v])||"▦"}</span>${esc(String(l).replace(/^[^ ]+ /,""))}${v==="notifications"&&unread?` <span class="badge">${unread}</span>`:""}</button>`).join("")}
+   <hr style="border-color:rgba(255,255,255,.2)">
+   <button onclick="enablePush()"><span>🔔</span>${esc(t("enableNotif"))}</button>
+   <div style="padding:6px 4px">${langSwitcher()}</div>
+   <button onclick="toggleTheme()"><span>🌙</span>تیاره / روښانه</button>
+   <button onclick="logout()"><span>⏻</span>${esc(t("logout"))}</button>
+  </div>
+  <div class="ex-better"><div class="plus">✚</div><b>Better Care</b>Brighter Future</div>
+  <div class="ex-credit">جوړه ونکی essamohammad Ahmad zai<br><span dir="ltr">Phone number 0707680236</span></div>`;
+ };
+ /* bottom bar = same one menu on mobile; More opens drawer */
+ window.bottomNav=function(){
+  let el=document.getElementById("exBottom");
+  if(!el){el=document.createElement("div");el.id="exBottom";el.className="ex-bottom";document.body.appendChild(el);}
+  if(typeof D==="undefined"||!D||!D.user){el.style.display="none";return;}
+  el.style.display="";
+  el.innerHTML=[["dashboard","⌂","کور"],["patients","👥","ناروغان"],["reports","📊","راپورونه"]]
+   .map(([v,ic,lb])=>`<button class="${view===v?"on":""}" onclick="go('${v}')"><span>${ic}</span>${lb}</button>`).join("")
+   +`<button onclick="toggleSide(true)"><span>☰</span>مینیو</button>`;
+ };
+ const _rn=window.renderNav;
+ window.renderNav=function(){_rn();document.body.classList.toggle("logged-in",!!(typeof D!=="undefined"&&D&&D.user));
+  try{renderSide("");}catch(e){} bottomNav();};
+ /* strip dashboard menu duplicates after every render */
+ function stripDupes(){
+  document.querySelectorAll(".modgrid").forEach(e=>e.remove());
+  document.querySelectorAll("#main h3").forEach(h3=>{
+   if(/چټک کارونه|Quick Actions/.test(h3.textContent)){
+    const row=h3.nextElementSibling; if(row)row.remove(); h3.remove();}});
+  document.querySelectorAll("#main > button").forEach(b=>{
+   if(/یوزران — هر کارمند/.test(b.textContent))b.remove();});
+ }
+ const mo=new MutationObserver(()=>{stripDupes();bottomNav();});
+ mo.observe(document.getElementById("main"),{childList:true});
+ stripDupes();
 })();
 </script>
