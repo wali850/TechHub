@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ps" dir="rtl"><head>
-<script>/* CACHE-BUST 20261219-4: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
-(function(){var V="20261219-4";try{
+<script>/* CACHE-BUST 20261219-5: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
+(function(){var V="20261219-5";try{
  if("caches" in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){});
  if(location.protocol.indexOf("http")===0){
   var u=new URL(location.href);
@@ -353,7 +353,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)||!("PushManager" in window)) throw new Error("دا براوزر نوټیفیکیشن نه ملاتړ کوي. اپ په موبایل کې نصب کړئ (Add to Home Screen).");
     const perm=await Notification.requestPermission();
     if(perm!=="granted") throw new Error("نوټیفیکیشن اجازه رد شوه. د براوزر په تنظیماتو کې اجازه ورکړئ.");
-    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-4");
+    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-5");
     await navigator.serviceWorker.ready;
     const key=D.vapidPublicKey; if(!key) throw new Error("د نوټیفیکیشن کیلي نشته.");
     const raw=atob(key.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1886,7 +1886,7 @@ if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.
 else{
   const qp=new URLSearchParams(location.search).get("patient");
   boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-4").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-5").catch(()=>{});
 }
 </script>
 
@@ -5566,11 +5566,21 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
 </style>
 <!-- LANG-BAR 2026-12-19: visible language selector header+login+profile, persists -->
 <style id="lang-bar-style">
-#hsLangBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:6px;
- padding:7px 10px;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex-wrap:wrap}
-#hsLangBar .lbl{font-weight:800;font-size:14px}
-#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;
- padding:7px 16px;font-weight:900;font-size:15px;min-height:38px;cursor:pointer}
+/* LANG-STABLE 2026-12-19: fixed bar, fixed height, one row, no layout shift/shake */
+html{scroll-padding-top:52px}
+body{padding-top:52px!important}
+header{top:52px!important}
+nav{top:52px!important}
+#sideBar{top:52px!important}
+#hsLangBar{position:fixed;top:0;left:0;right:0;height:52px;min-height:52px;max-height:52px;z-index:9999;
+ display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr;flex-wrap:nowrap;overflow:hidden;
+ padding:6px 8px;margin:0;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);
+ transform:none;transition:none;contain:layout style}
+#hsLangBar .lbl{font-weight:800;font-size:14px;white-space:nowrap;flex:0 1 auto;overflow:hidden}
+#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;flex:0 0 auto;
+ padding:6px 14px;font-weight:900;font-size:15px;height:38px;min-height:38px;min-width:78px;cursor:pointer;
+ white-space:nowrap;transition:none}
+@media(max-width:560px){#hsLangBar .lbl{display:none}#hsLangBar button{min-width:84px;padding:6px 10px}}
 #hsLangBar button.on{background:#0ea5e9;border-color:#fff}
 #hsLangProfile{border:2px solid #38bdf8}
 #hsLangProfile button{border:2px solid #38bdf8;background:#eff6ff;color:#021a3a;border-radius:99px;
@@ -5598,6 +5608,7 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
  function ensure(){
   if(!document.getElementById("hsLangBar")){
    var bar=document.createElement("div");bar.id="hsLangBar";
+   bar.setAttribute("dir","ltr");bar.setAttribute("data-no-translate","1");
    bar.innerHTML='<span class="lbl">🌐 ژبه / زبان / Language:</span>'+btns();
    document.body.insertBefore(bar,document.body.firstChild);}
   // profile/settings card
@@ -5609,11 +5620,11 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
     c.innerHTML="<h2>🌐 ژبه / زبان / Language</h2><div>"+btns()+"</div>";
     main.insertBefore(c,main.firstChild);}
   }catch(e){}
-  // keep active state synced, never hidden
-  var bar2=document.getElementById("hsLangBar");
-  if(bar2){bar2.style.display="flex";}
+  // keep active state synced only when changed (no DOM churn / shake)
+  var L=cur();
   document.querySelectorAll("[data-hslang]").forEach(function(b){
-   b.classList.toggle("on",b.getAttribute("data-hslang")===cur())});
+   var on=b.getAttribute("data-hslang")===L;
+   if(b.classList.contains("on")!==on)b.classList.toggle("on",on)});
  }
  new MutationObserver(function(){clearTimeout(window.__hsLangT);window.__hsLangT=setTimeout(ensure,80)})
   .observe(document.documentElement,{childList:true,subtree:true});
