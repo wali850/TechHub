@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ps" dir="rtl"><head>
-<script>/* CACHE-BUST 20261219-3: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
-(function(){var V="20261219-3";try{
+<script>/* CACHE-BUST 20261219-4: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
+(function(){var V="20261219-4";try{
  if("caches" in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){});
  if(location.protocol.indexOf("http")===0){
   var u=new URL(location.href);
@@ -353,7 +353,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)||!("PushManager" in window)) throw new Error("دا براوزر نوټیفیکیشن نه ملاتړ کوي. اپ په موبایل کې نصب کړئ (Add to Home Screen).");
     const perm=await Notification.requestPermission();
     if(perm!=="granted") throw new Error("نوټیفیکیشن اجازه رد شوه. د براوزر په تنظیماتو کې اجازه ورکړئ.");
-    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-3");
+    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-4");
     await navigator.serviceWorker.ready;
     const key=D.vapidPublicKey; if(!key) throw new Error("د نوټیفیکیشن کیلي نشته.");
     const raw=atob(key.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1886,7 +1886,7 @@ if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.
 else{
   const qp=new URLSearchParams(location.search).get("patient");
   boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-3").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-4").catch(()=>{});
 }
 </script>
 
@@ -2167,6 +2167,31 @@ function enhance(){
 new MutationObserver(()=>{clearTimeout(window.__f51t);window.__f51t=setTimeout(enhance,60)})
   .observe(document.body,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",enhance); enhance();
+})();
+</script>
+<style id="menu-toggle-fix">
+body.menu-hidden #sideBar{transform:translateX(110%)!important}
+html[dir=ltr] body.menu-hidden #sideBar{transform:translateX(-110%)!important}
+@media(min-width:1100px){body.logged-in.menu-hidden{padding-inline-start:0!important}}
+</style>
+<script>/* MENU TOGGLE: tap opens, tap again hides (mobile drawer + desktop sidebar) */
+(function(){
+ var orig=window.toggleSide;
+ window.toggleSide=function(open){
+  var side=document.getElementById("sideBar");if(!side)return;
+  var isOpen=side.classList.contains("open")&&!document.body.classList.contains("menu-hidden");
+  var desktop=window.innerWidth>=1100&&document.body.classList.contains("logged-in");
+  if(desktop&&!side.classList.contains("open"))isOpen=!document.body.classList.contains("menu-hidden");
+  var next=(typeof open==="boolean")?open:!isOpen;
+  document.body.classList.toggle("menu-hidden",!next);
+  side.classList.toggle("open",next);
+  if(next&&window.renderSide)renderSide("");
+ };
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("button");if(!b)return;
+  var oc=b.getAttribute("onclick")||"";
+  if(oc.indexOf("toggleSide(true)")>-1){e.preventDefault();e.stopPropagation();window.toggleSide();}
+ },true);
 })();
 </script>
 </body></html>
