@@ -165,7 +165,7 @@ input,select,textarea,button{max-width:100%}
 @media(max-width:360px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="menuRowFix">
-/* Menu like Shopzy: ONE line at top, hand-swipe horizontal scroll */
+/* Menu: ONE line at top, hand-swipe horizontal scroll */
 nav#nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;max-width:100vw;padding:8px 10px;gap:8px;position:sticky;top:0;z-index:50}
 nav#nav::-webkit-scrollbar{display:none}
 nav#nav .navgroup{display:none!important}
@@ -489,23 +489,32 @@ function initGoogleBtn(){
   if(m){ history.replaceState(null,"",location.pathname+location.search);
     onGoogleCred({credential:decodeURIComponent(m[1])}); }
 }
-// Afghan Kitabtoon token/client (not Afghan Media): GIS with Kitabtoon
-// Client ID. GIS only accepts authorized origins, so the Google button runs
-// on the Kitabtoon/Shopzy authorized domain
-// (authorized origin) in a popup and sends the credential back here.
-const GOOGLE_HELPER="https://www.shopzy.dpdns.org/hospital-google.html";
-function googleSignIn(){
+// Direct Google Identity Services with the hospital system's OWN new
+// Client ID. Authorized origin: https://wali850.github.io — no helper page.
+const GOOGLE_CLIENT_ID="781265461654-ng2tqaqgmqt4b7p1ovbst9hdrlitjjso.apps.googleusercontent.com";
+function loadGis(){return new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.id)return res();
+  const s=document.createElement("script");
+  s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;
+  s.onload=()=>res();s.onerror=()=>rej(new Error("Google load failed"));
+  document.head.appendChild(s);});}
+async function googleSignIn(){
   const hn=(($("g_hosp")||{}).value||"").trim();
-  if(hn) localStorage.setItem("hs_new_hospital",hn);
-  const url=GOOGLE_HELPER+"?return="+encodeURIComponent(location.href.split("#")[0]);
-  const w=window.open(url,"hospitalGoogle","width=460,height=640");
-  if(!w) location.href=url;
+  if(hn)localStorage.setItem("hs_new_hospital",hn);
+  try{
+    await loadGis();
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCred,
+      ux_mode:"popup",auto_select:false,cancel_on_tap_outside:true});
+    const g=$("gBtn");
+    if(g){g.innerHTML="";google.accounts.id.renderButton(g,
+      {theme:"outline",size:"large",width:320,text:"continue_with",shape:"pill"});}
+    google.accounts.id.prompt(n=>{
+      if(n&&(n.isNotDisplayed()||n.isSkippedMoment())){
+        const b=g&&g.querySelector("div[role=button]");
+        if(b)b.click();
+      }});
+  }catch(e){flash("ګوګل بار نه شو — انټرنټ وګوره او بیا هڅه وکړه.",false);}
 }
-window.addEventListener("message",e=>{
-  if(e.origin!=="https://www.shopzy.dpdns.org") return;
-  if(e.data&&e.data.type==="hospital-google-credential"&&e.data.credential)
-    onGoogleCred({credential:e.data.credential});
-});
 async function onGoogleCred(resp){
   try{
     const hn=(($("g_hosp")||{}).value||localStorage.getItem("hs_new_hospital")||"").trim();
@@ -1066,19 +1075,71 @@ function vDoctor(){
   return `<div class="card"><h2>زما ناروغان (${mine.length})</h2>${patientTable(mine.slice(0,50))}</div>
   <div class="card"><h2>💊 نسخه — یوازې درمل</h2>
   <label>ناروغ *</label>${patientSelect("rx_patient")}<div id="rx_allergy"></div>
+  <label>📋 تیار قالب (وټاکئ، بیا یې سم کړئ)</label>
+  <select id="rx_tpl" onchange="applyRxTpl(this.value)"><option value="">— قالب وټاکئ —</option>
+  ${RX_TEMPLATES.map((t,i)=>`<option value="${i}">${t.name}</option>`).join("")}</select>
+  <input type="hidden" id="rx_edit_id" value="">
   <label>تشخیص (ICD-10 کوډ هم لټولای شئ)</label>
   <input id="rx_diag" list="icdList" placeholder="مثال: I10 Hypertension">
   <datalist id="icdList">${(D.icd||[]).map(([c,n])=>`<option value="${c} ${esc(n)}">`).join("")}</datalist>
   <div id="medRows">${medRow()}${medRow()}${medRow()}</div>
   <button class="btn2" onclick="addMedRow()">+ بل درمل</button>
   <label>مشوره / یادښت</label><textarea id="rx_notes" rows="2"></textarea>
-  <div class="row"><button onclick="saveRx(false)">نسخه ثبت کړه</button>
+  <label>🖨️ چاپ اندازه</label><select id="rx_print_size"><option value="A4">A4</option><option value="A5">A5</option><option value="A6">A6</option><option value="thermal">Thermal 80mm حرارتي</option></select><div class="row"><button onclick="saveRx(false)">نسخه ثبت کړه</button>
   <button onclick="saveRx(true)">نسخه ثبت + چاپ کړه</button></div></div>
-  ${testSearchCard("doc")}`;
+  ${testSearchCard("doc")}
+  <div class="card"><h2>📝 زما نسخې — سمون او بیا چاپ</h2>
+  ${(D.prescriptions||[]).filter(r=>r.doctorId===D.user.id).slice(0,30).map(r=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0">
+    <span><b>${esc(r.patientName||"")}</b> (${esc(r.patientCode||"")}) — ${esc(r.diagnosis||"")} · ${esc((r.created||"").slice(0,10))}${r.editedAt?" · ✏️ سم شوی":""}${(r.history||[]).length?" · تاریخچه: "+r.history.length:""}</span>
+    <span><button class="btn2" onclick="editRx(${r.id})">✏️ سم کړه</button>
+    <button class="btn2" onclick="reprintRx(${r.id})">🖨️ بیا چاپ</button></span></div>`).join("")||"<p>نسخه نشته.</p>"}</div>`;
 }
 const COMMON_MEDS=["Paracetamol 500mg","Amoxicillin 500mg","Ampicillin 500mg","Ceftriaxone 1g Inj","Cefixime 200mg","Azithromycin 250mg","Metronidazole 400mg","Ciprofloxacin 500mg","Doxycycline 100mg","Ibuprofen 400mg","Diclofenac 50mg","Omeprazole 20mg","Metformin 500mg","Amlodipine 5mg","Enalapril 5mg","Atenolol 50mg","Furosemide 40mg","Salbutamol Inhaler","Prednisolone 5mg","Dexamethasone Inj","Hydrocortisone Inj","ORS","Zinc 20mg","Ferrous Sulfate","Folic Acid 5mg","Vitamin B Complex","Multivitamin","Cetirizine 10mg","Loratadine 10mg","Domperidone 10mg","Ondansetron 4mg","Hyoscine 10mg","Tramadol 50mg","Morphine Inj","Diazepam 5mg","Phenobarbital","Carbamazepine 200mg","Insulin","Oxytocin Inj","Magnesium Sulfate Inj","Tranexamic Acid 500mg","Vitamin K Inj","Normal Saline 1000ml","Ringer Lactate 1000ml","Dextrose 5% 1000ml","Chlorpheniramine 4mg","Albendazole 400mg","Mebendazole 100mg","Artemether-Lumefantrine","Chloroquine","Anti-TB Kit","Fluconazole 150mg","Clotrimazole Cream","Hydrocortisone Cream","Silver Sulfadiazine Cream","Chloramphenicol Eye Drops","Timolol Eye Drops"];
+const RX_TEMPLATES=[
+ {name:"تبه / زکام (Fever / URTI)",diag:"J06 Upper respiratory infection",notes:"ډېرې اوبه وڅښئ، استراحت وکړئ.",items:[["Paracetamol 500mg","1x3","5 ورځې","له خوراک وروسته"],["Cetirizine 10mg","1x1","5 ورځې","د شپې"]]},
+ {name:"نس ناستی (Diarrhoea)",diag:"A09 Diarrhoea",notes:"ORS هر ځل وروسته وڅښئ.",items:[["ORS","1 packet","3 ورځې","په اوبو کې"],["Zinc 20mg","1x1","10 ورځې",""],["Metronidazole 400mg","1x3","5 ورځې","له خوراک وروسته"]]},
+ {name:"لوړ فشار (Hypertension)",diag:"I10 Hypertension",notes:"مالګه کمه کړئ، هره ورځ فشار وګورئ.",items:[["Amlodipine 5mg","1x1","30 ورځې","سهار"]]},
+ {name:"شکر (Diabetes)",diag:"E11 Type 2 diabetes",notes:"خواږه بند، هره ورځ قدم وهل.",items:[["Metformin 500mg","1x2","30 ورځې","له خوراک سره"]]},
+ {name:"ساه بندي (Asthma)",diag:"J45 Asthma",notes:"ان هېلر سم وکاروئ.",items:[["Salbutamol Inhaler","2 puffs","필요","د ساه بندۍ پر وخت"],["Prednisolone 5mg","1x1","5 ورځې","سهار"]]},
+ {name:"درد (Pain)",diag:"M54 Back pain",notes:"درانه مه پورته کوئ.",items:[["Ibuprofen 400mg","1x3","5 ورځې","له خوراک وروسته"],["Omeprazole 20mg","1x1","5 ورځې","له خوراک مخکې"]]},
+ {name:"تشاب عفونت (UTI)",diag:"N39 Urinary tract infection",notes:"ډېرې اوبه وڅښئ.",items:[["Ciprofloxacin 500mg","1x2","7 ورځې",""],["Paracetamol 500mg","1x3","3 ورځې",""]]},
+ {name:"وینه کمي (Anaemia)",diag:"D50 Iron deficiency anaemia",notes:"غوښه او شنه سبزي وخورئ.",items:[["Ferrous Sulfate","1x2","30 ورځې",""],["Folic Acid 5mg","1x1","30 ورځې",""]]},
+ {name:"امیدواري (Antenatal)",diag:"Z34 Antenatal care",notes:"هره میاشت معاینه.",items:[["Ferrous Sulfate","1x1","30 ورځې",""],["Folic Acid 5mg","1x1","30 ورځې",""]]},
+ {name:"معدې درد (Gastritis)",diag:"K29 Gastritis",notes:"تېز او ترش خواړه بند.",items:[["Omeprazole 20mg","1x2","14 ورځې","له خوراک مخکې"],["Domperidone 10mg","1x3","7 ورځې","له خوراک مخکې"]]}
+];
+function applyRxTpl(i){ if(i==="")return; const t=RX_TEMPLATES[Number(i)]; if(!t)return;
+  $("rx_diag").value=t.diag; $("rx_notes").value=t.notes;
+  $("medRows").innerHTML=t.items.map(()=>medRow()).join("");
+  [...document.querySelectorAll(".medrow")].forEach((r,n)=>{const it=t.items[n];
+    r.querySelector(".m_name").value=it[0];r.querySelector(".m_dose").value=it[1];
+    r.querySelector(".m_dur").value=it[2]==="필요"?"PRN":it[2];r.querySelector(".m_inst").value=it[3];});
+}
+function editRx(id){ const r=(D.prescriptions||[]).find(x=>x.id===id); if(!r)return;
+  $("rx_edit_id").value=id; $("rx_patient").value=r.patientId;
+  $("rx_diag").value=r.diagnosis||""; $("rx_notes").value=r.notes||"";
+  $("medRows").innerHTML=(r.items||[]).map(()=>medRow()).join("")||medRow();
+  [...document.querySelectorAll(".medrow")].forEach((row,n)=>{const it=r.items[n]; if(!it)return;
+    row.querySelector(".m_name").value=it.medicine;row.querySelector(".m_dose").value=it.dose;
+    row.querySelector(".m_dur").value=it.duration;row.querySelector(".m_inst").value=it.instructions||"";});
+  window.scrollTo({top:0,behavior:"smooth"});
+  flash("✏️ نسخه سمون ته چمتو ده — بدلون وکړئ او «نسخه ثبت کړه» ووهئ."); render.__keep=1;
+  const m=document.querySelector("main"); if(m){const d=document.createElement("div");d.className="ok";d.textContent="✏️ نسخه سمون ته چمتو ده — بدلون وکړئ او ثبت یې کړئ.";m.prepend(d);}
+}
+function reprintRx(id){ const r=(D.prescriptions||[]).find(x=>x.id===id); if(!r)return;
+  const pat=D.patients.find(p=>p.id===r.patientId); printRx(r,pat,[],false); }
+/* Medicine smart search catalog: base drugs x strengths/forms.
+   Honest count shown in UI = generated catalog entries. */
+const MED_BASES=["Paracetamol","Amoxicillin","Ampicillin","Ceftriaxone","Cefixime","Cefuroxime","Azithromycin","Clarithromycin","Metronidazole","Ciprofloxacin","Levofloxacin","Doxycycline","Tetracycline","Erythromycin","Gentamicin","Amikacin","Vancomycin","Meropenem","Imipenem","Piperacillin-Tazobactam","Ibuprofen","Diclofenac","Naproxen","Ketorolac","Tramadol","Morphine","Codeine","Omeprazole","Pantoprazole","Esomeprazole","Ranitidine","Famotidine","Metformin","Glibenclamide","Glimepiride","Insulin Regular","Insulin Glargine","Amlodipine","Enalapril","Lisinopril","Losartan","Valsartan","Atenolol","Metoprolol","Bisoprolol","Furosemide","Hydrochlorothiazide","Spironolactone","Digoxin","Nitroglycerin","Aspirin","Clopidogrel","Warfarin","Heparin","Enoxaparin","Salbutamol","Prednisolone","Dexamethasone","Hydrocortisone","Methylprednisolone","Cetirizine","Loratadine","Fexofenadine","Chlorpheniramine","Domperidone","Ondansetron","Metoclopramide","Hyoscine","Drotaverine","Loperamide","ORS","Zinc","Ferrous Sulfate","Folic Acid","Vitamin B Complex","Vitamin C","Vitamin D3","Calcium Carbonate","Multivitamin","Albendazole","Mebendazole","Fluconazole","Itraconazole","Clotrimazole","Acyclovir","Oseltamivir","Artemether-Lumefantrine","Chloroquine","Primaquine","Isoniazid","Rifampicin","Pyrazinamide","Ethambutol","Diazepam","Lorazepam","Phenobarbital","Carbamazepine","Valproate","Levetiracetam","Phenytoin","Gabapentin","Pregabalin","Amitriptyline","Fluoxetine","Sertraline","Haloperidol","Risperidone","Oxytocin","Magnesium Sulfate","Tranexamic Acid","Vitamin K","Misoprostol","Methylergometrine","Normal Saline","Ringer Lactate","Dextrose","Potassium Chloride","Sodium Bicarbonate","Calcium Gluconate","Adrenaline","Noradrenaline","Dopamine","Atropine","Lidocaine","Bupivacaine","Ketamine","Propofol","Midazolam","Neostigmine","Timolol","Chloramphenicol","Ciprofloxacin Eye","Hydrocortisone Cream","Silver Sulfadiazine","Betamethasone Cream","Mupirocin","Povidone Iodine","Lactulose","Bisacodyl","Senna","Simethicone","Sucralfate","Ursodeoxycholic Acid","Atorvastatin","Rosuvastatin","Fenofibrate","Allopurinol","Colchicine","Levothyroxine","Carbimazole","Tamsulosin","Finasteride","Sildenafil","Oxybutynin","Montelukast","Theophylline","Ipratropium","Budesonide","Fluticasone","Beclomethasone","Methotrexate","Hydroxychloroquine","Sulfasalazine","Mesalazine","Warfarin","Dabigatran","Rivaroxaban","Apixaban","Clopidogrel","Ticagrelor","Isosorbide Mononitrate","Hydralazine","Methyldopa","Nifedipine","Verapamil","Diltiazem","Carvedilol","Labetalol","Prazosin","Doxazosin"];
+const MED_FORMS=[["250mg","1x3","5 ورځې"],["500mg","1x3","5 ورځې"],["100mg","1x2","7 ورځې"],["50mg","1x2","7 ورځې"],["20mg","1x1","14 ورځې"],["10mg","1x1","30 ورځې"],["5mg","1x1","30 ورځې"],["1g Inj","1x2","5 ورځې"],["Syrup 100ml","5ml x3","5 ورځې"],["Cream 15g","2x1","7 ورځې"],["Drops 10ml","2 drops x3","7 ورځې"],["Inhaler","2 puffs","PRN"],["Capsule 250mg","1x3","5 ورځې"],["Tablet 400mg","1x2","7 ورځې"],["Suspension 60ml","5ml x3","5 ورځې"],["Ointment 15g","2x1","7 ورځې"]];
+const MED_CATALOG=[]; const MED_DOSE={};
+for(const b of MED_BASES) for(const f of MED_FORMS){ const n=b+" "+f[0]; MED_CATALOG.push(n); MED_DOSE[n]=[f[1],f[2]]; }
+for(const m of COMMON_MEDS) if(!MED_DOSE[m]){MED_CATALOG.push(m);MED_DOSE[m]=["1x3","5 ورځې"];}
+function autoDose(input){ const row=input.closest(".medrow"); if(!row)return;
+  const d=MED_DOSE[input.value.trim()]; if(!d)return;
+  const dose=row.querySelector(".m_dose"),dur=row.querySelector(".m_dur");
+  if(dose&&!dose.value)dose.value=d[0]; if(dur&&!dur.value)dur.value=d[1]; }
 function medRow(){ return `<div class="row medrow">
-  <input class="m_name" list="medList" placeholder="درمل (سرچ)"><datalist id="medList">${COMMON_MEDS.map(m=>`<option value="${m}">`).join("")}</datalist><input class="m_dose" placeholder="مقدار (1x3)">
+  <input class="m_name" list="medList" placeholder="درمل سرچ (${MED_CATALOG.length} درمل)" onchange="autoDose(this)" oninput="autoDose(this)"><datalist id="medList">${MED_CATALOG.map(m=>`<option value="${m}">`).join("")}</datalist><input class="m_dose" placeholder="مقدار (1x3)">
   <input class="m_dur" placeholder="موده"><input class="m_inst" placeholder="لارښوونه"></div>`; }
 function addMedRow(){ $("medRows").insertAdjacentHTML("beforeend",medRow()); }
 function updTotal(){ let s=0; document.querySelectorAll(".testchk:checked")
@@ -1103,7 +1164,10 @@ async function saveRx(print){
     const hits=(D.interactions||[]).filter(p=>names.some(m=>m.includes(p.a))&&names.some(m=>m.includes(p.b)));
     if(hits.length&&!confirm("⚠️ د درملو ټکر خبرداری:\n"+
       hits.map(h=>h.a+" + "+h.b+" — "+h.note).join("\n")+"\n\nبیا هم نسخه ثبت کړم؟")) return;
-    const rxRes=await api("savePrescription",{patientId,diagnosis:$("rx_diag").value,
+    const editId=Number(($("rx_edit_id")||{}).value||0);
+    const rxRes=editId?await api("editPrescription",{rxId:editId,diagnosis:$("rx_diag").value,
+      notes:$("rx_notes").value,items,reason:"ډاکټر سمون"})
+      :await api("savePrescription",{patientId,diagnosis:$("rx_diag").value,
       notes:$("rx_notes").value,items});
     const rx=rxRes.prescription;
     if(rxRes.warnings&&rxRes.warnings.length)
@@ -1111,7 +1175,7 @@ async function saveRx(print){
     const pat=D.patients.find(p=>p.id===patientId);
     await refresh();
     if(print) printRx(rx,pat,[],false);
-    else { flash("✅ نسخه ثبت شوه."); render(); }
+    else { flash(editId?"✅ نسخه سمه شوه — تاریخچه ساتل شوه.":"✅ نسخه ثبت شوه."); render(); }
   }catch(e){ flash(e.message,false); render(); }
 }
 function rxFieldValues(rx,pat,orders){
@@ -1134,7 +1198,9 @@ function printRx(rx,pat,orders,withBg){
   } else {
     const colors={teal:"#0b6e6e",blue:"#0a4d8c",minimal:"#333"};
     const col=colors[pad.template]||colors.teal;
-    printHTML(`<div class="report"><div class="rhead" style="border-color:${col}">
+    const psz=(document.getElementById("rx_print_size")||{}).value||"A4";
+    const pw={A4:"210mm",A5:"148mm",A6:"105mm",thermal:"80mm"}[psz]||"210mm";
+    printHTML(`<style>@page{size:${psz==="thermal"?"80mm auto":psz};margin:${psz==="thermal"?"3mm":"10mm"}}</style><div class="report" style="width:${pw};max-width:100%;margin:auto;${psz==="thermal"?"font-size:12px":""}"><div class="rhead" style="border-color:${col}">
       <div><h2 style="color:${col}"><img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="">${esc(D.hospital)}</h2><div>ډاکټر ${esc(D.user.name)}</div></div>
       <div>${esc(vals.date)}</div></div>
       <p>ناروغ: <b>${esc(vals.patient_name)}</b> (<span dir="ltr">${esc(vals.patient_id)}</span>)
@@ -3852,14 +3918,17 @@ const _roleModulesPerm=roleModules;
 roleModules=function(){ let m=_roleModulesPerm();
   m=m.filter(v=>{ if(v==="pharmacy") return hasPerm("pharmacy.sale")||hasPerm("pharmacy.purchase");
     const pk=VIEW_PERM[v]; return !pk||hasPerm(pk); });
-  // granted sections appear even if role normally lacks them
-  for(const [v,pk] of Object.entries(VIEW_PERM)) if(pk&&hasPerm(pk)&&MODULES[v]&&!m.includes(v)) m.push(v);
-  if((hasPerm("pharmacy.sale")||hasPerm("pharmacy.purchase"))&&!m.includes("pharmacy")) m.push("pharmacy");
-  if(!m.includes("eshis")) m.push("eshis");
+  // ONLY Admin-granted (override) sections appear beyond the role menu —
+  // default perms must not widen a doctor/reception/dept menu (isolation).
+  const ov=(D.user&&D.user.permOverrides)||{};
+  for(const [v,pk] of Object.entries(VIEW_PERM)) if(pk&&ov[pk]===true&&MODULES[v]&&!m.includes(v)) m.push(v);
+  if((ov["pharmacy.sale"]===true||ov["pharmacy.purchase"]===true)&&!m.includes("pharmacy")) m.push("pharmacy");
+  if(["admin","administration","medical_director"].includes(D.user.role)&&!m.includes("eshis")) m.push("eshis");
   return [...new Set(m)]; };
 const _navItemsPerm=navItems;
 navItems=function(){ let n=_navItemsPerm().filter(([v])=>{ const pk=VIEW_PERM[v]; return !pk||hasPerm(pk); });
-  for(const [v,pk] of Object.entries(VIEW_PERM)) if(pk&&hasPerm(pk)&&!n.some(x=>x[0]===v)&&I18N[v]) n.push([v,t(v)]);
+  const ov=(D.user&&D.user.permOverrides)||{};
+  for(const [v,pk] of Object.entries(VIEW_PERM)) if(pk&&ov[pk]===true&&!n.some(x=>x[0]===v)&&I18N[v]) n.push([v,t(v)]);
   return n; };
 const _printHTMLPerm=printHTML;
 printHTML=function(html){ if(D&&!hasPerm("print")){ flash("⛔ تاسو ته د چاپ اجازه نشته — اډمین دې اجازه درکړي.",false); render(); return; } _printHTMLPerm(html); };
@@ -5331,5 +5400,407 @@ new MutationObserver(function(){clearTimeout(window.__gfixt);window.__gfixt=setT
  .observe(document.body,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",enhance);enhance();
 var n=0,iv=setInterval(function(){enhance();if(++n>14)clearInterval(iv)},700);
+})();
+</script>
+<!-- i18n-full-layer -->
+<script>
+/* FULL i18n layer 2026-12-19: translates every screen/menu/form/dashboard.
+   Dictionary longest-first over text nodes + placeholders/titles/aria.
+   User-entered data in inputs is never touched. */
+(function(){
+var D=[
+["د روغتون ډاټابیس سیستم — آنلاین","Hospital Database System — Online","سیستم دیتابیس شفاخانه — آنلاین"],
+["د روغتون هوښیار سیستم","Smart Hospital System","سیستم هوشمند شفاخانه"],
+["د روغتون سیستم","Hospital System","سیستم شفاخانه"],
+["جوړه ونکی","Creator","سازنده"],
+["کمانډ سنټر","Command Center","مرکز فرمان"],
+["ډاکټر او څانګې","Doctor & Departments","داکتر و بخش‌ها"],
+["بستر، عملیات او ولادت","Beds, Operations & Delivery","بستر، عملیات و ولادت"],
+["دواخانه او معاینات","Pharmacy & Tests","دواخانه و آزمایش‌ها"],
+["اداره او تنظیمات","Administration & Settings","اداره و تنظیمات"],
+["حسابونه او کارکوونکي","Accounts & Staff","حساب‌ها و کارمندان"],
+["نوی روغتون جوړ کړه","Create New Hospital","ساخت شفاخانه جدید"],
+["نوی روغتون","New Hospital","شفاخانه جدید"],
+["د کارکوونکو ننوتل","Staff Login","ورود کارمندان"],
+["کارمندان","Staff","کارمندان"],
+["ناروغ: خپل نمبر یا ایډي داخل کړه","Patient: enter your number or ID","بیمار: شماره موبایل یا آی‌دی خود را وارد کنید"],
+["یوازې ستاسو خپل معلومات ښکاري","Only your own information is shown","فقط معلومات خود شما نمایش داده می‌شود"],
+["زما ټول معلومات وګوره","View All My Information","مشاهده همه معلومات من"],
+["د روغتون نوم ولیکه","Write hospital name","نام شفاخانه را بنویسید"],
+["د روغتون نوم","Hospital Name","نام شفاخانه"],
+["د اډمین ایمیل","Admin Email","ایمیل مدیر"],
+["پاسورډ هېر شوی؟","Forgot password?","رمز را فراموش کرده‌اید؟"],
+["ده ګوګل له لارې ننوځه","Continue with Google","ادامه با گوگل"],
+["د ګوګل له لارې ننوځه","Continue with Google","ادامه با گوگل"],
+["په ایمیل او پاسورډ ننوځه (اډمین)","Login with Email & Password (Admin)","ورود با ایمیل و رمز (مدیر)"],
+["موبایل نمبر یا ایډي (ID)","Mobile Number or ID","شماره موبایل یا آی‌دی (ID)"],
+["د کارت کوډ","Card Code","کد کارت"],
+["محرمیت (Privacy)","Privacy","حریم خصوصی"],
+["شرایط","Terms","شرایط"],
+["امنیت","Security","امنیت"],
+["ملاتړ","Support","پشتیبانی"],
+["نرخ","Pricing","قیمت"],
+["ډیمو","Demo","دمو"],
+["لارښود","Guide","راهنما"],
+["اسناد","Documents","اسناد"],
+["حالت","Status","حالت"],
+["ډانلوډ","Download","دانلود"],
+["ننوتل","Login","ورود"],
+["ننوځه","Login","ورود"],
+["وتل","Logout","خروج"],
+["یوزرنېم","Username","نام کاربری"],
+["پاسورډ","Password","رمز عبور"],
+["ډشبورډ","Dashboard","داشبورد"],
+["کور","Home","خانه"],
+["ناروغان","Patients","بیماران"],
+["ناروغ","Patient","بیمار"],
+["رسیپشن — تادیات","Reception — Payments","پذیرش — پرداخت‌ها"],
+["رسیپشن","Reception","پذیرش"],
+["زما بخش — معاینات او نتایج","My Department — Tests & Results","بخش من — آزمایش‌ها و نتایج"],
+["ډاکټر — نسخه او معاینات","Doctor — Prescription & Tests","داکتر — نسخه و آزمایش‌ها"],
+["زما د نسخې پیډ","My Prescription Pad","سربرگ نسخه من"],
+["نسخې پیډ","Prescription Pad","سربرگ نسخه"],
+["ایمرجنسي","Emergency","عاجل"],
+["بیړنۍ څانګه","Emergency Department","بخش عاجل"],
+["دواخانه — پرچیز (یوازې پرچیز)","Pharmacy — Purchase (Purchase Only)","دواخانه — خرید (فقط خرید)"],
+["دواخانه — پلور (یوازې سیل)","Pharmacy — Sales (Sales Only)","دواخانه — فروش (فقط فروش)"],
+["دواخانه — سټاک","Pharmacy — Stock","دواخانه — موجودی"],
+["دواخانه","Pharmacy","دواخانه"],
+["معاینات او نرخونه","Tests & Prices","آزمایش‌ها و قیمت‌ها"],
+["له ایکسل څخه پورته کول","Excel Import","بارگذاری از اکسل"],
+["حسابونه","Accounts","حساب‌ها"],
+["یوزران","Users","کاربران"],
+["آډیټ لاګ","Audit Log","گزارش بازرسی"],
+["تنظیمات او بیک اپ","Settings & Backup","تنظیمات و پشتیبان"],
+["تنظیمات","Settings","تنظیمات"],
+["نوبت / ټوکن","Appointments / Tokens","نوبت / توکن"],
+["بسترونه او عملیات","Beds & Operations","بسترها و عملیات"],
+["د وینې بانک","Blood Bank","بانک خون"],
+["وینه بانک","Blood Bank","بانک خون"],
+["کارکوونکي — حاضري او معاش","Staff — Attendance & Salary","کارمندان — حاضری و معاش"],
+["کارکوونکي","Staff","کارمندان"],
+["کارکوونکی","Staff Member","کارمند"],
+["نوټیفیکیشنونه","Notifications","اطلاعیه‌ها"],
+["نوټیفیکیشن","Notification","اطلاعیه"],
+["خبرتیاوې","Notifications","اطلاعیه‌ها"],
+["خبرتیا","Notification","اطلاعیه"],
+["مرسته","Help","کمک"],
+["مینیون","Menu","منو"],
+["مینیو","Menu","منو"],
+["بند کړه","Close","بستن"],
+["نورې برخې","More Sections","بخش‌های بیشتر"],
+["نور","More","بیشتر"],
+["برخه ولټوه","Search section","جستجوی بخش"],
+["لټون","Search","جستجو"],
+["ولټوه","Search","جستجو"],
+["ثبت کړه","Save","ثبت کن"],
+["ثبت شو","Saved","ثبت شد"],
+["ثبت","Register","ثبت"],
+["ترمیم","Edit","ویرایش"],
+["سمول","Edit","ویرایش"],
+["حذف","Delete","حذف"],
+["لغوه","Cancel","لغو"],
+["چاپ کړه","Print","چاپ کن"],
+["چاپ","Print","چاپ"],
+["پرینټ","Print","چاپ"],
+["سیو","Save","ذخیره"],
+["وګوره","View","مشاهده"],
+["فعال کړه","Enable","فعال کن"],
+["فعال","Active","فعال"],
+["غیرفعال","Inactive","غیرفعال"],
+["بشپړ","Complete","کامل"],
+["خالي","Empty","خالی"],
+["نشسته","None","نیست"],
+["په تمه","Pending","در انتظار"],
+["رابلل شوی","Called","صدا شده"],
+["پاتې","Remaining","باقی"],
+["تادیه پاتې","Payment Due","پرداخت باقی"],
+["تادیه","Payment","پرداخت"],
+["پیسې","Money","پول"],
+["مبلغ","Amount","مبلغ"],
+["جمله","Total","مجموع"],
+["ټولټال","Grand Total","مجموع کل"],
+["ټول","Total","مجموع"],
+["قیمت","Price","قیمت"],
+["نرخونه","Prices","قیمت‌ها"],
+["افغانۍ","AFN","افغانی"],
+["کمیشن","Commission","کمیسیون"],
+["ریفنډ","Refund","بازپرداخت"],
+["تخفیف","Discount","تخفیف"],
+["رسید","Receipt","رسید"],
+["بل","Bill","بل"],
+["راپورونه","Reports","گزارش‌ها"],
+["راپور","Report","گزارش"],
+["ورځنی","Daily","روزانه"],
+["اوونیز","Weekly","هفتگی"],
+["میاشتنی","Monthly","ماهانه"],
+["نن","Today","امروز"],
+["پرون","Yesterday","دیروز"],
+["نېټه","Date","تاریخ"],
+["وخت","Time","وقت"],
+["نوم","Name","نام"],
+["د ناروغ نوم","Patient Name","نام بیمار"],
+["د پلار نوم","Father's Name","نام پدر"],
+["پلار","Father","پدر"],
+["موبایل نمبر","Mobile Number","شماره موبایل"],
+["موبایل","Mobile","موبایل"],
+["پته","Address","آدرس"],
+["عمر / جنس","Age / Sex","سن / جنس"],
+["عمر","Age","سن"],
+["جنس","Sex","جنس"],
+["نارینه","Male","مرد"],
+["ښځینه","Female","زن"],
+["هلک","Boy","پسر"],
+["نجلۍ","Girl","دختر"],
+["تشخیص","Diagnosis","تشخیص"],
+["مشوره / یادښت","Advice / Note","مشوره / یادداشت"],
+["مشوره","Advice","مشوره"],
+["یادښت","Note","یادداشت"],
+["درمل (نسخه)","Medicines (Prescription)","دواها (نسخه)"],
+["درمل (سرچ)","Medicines (Search)","دواها (جستجو)"],
+["درمل","Medicine","دوا"],
+["نسخه","Prescription","نسخه"],
+["نسخې","Prescriptions","نسخه‌ها"],
+["معاینات","Tests","آزمایش‌ها"],
+["معاینه","Test","آزمایش"],
+["نتیجې","Results","نتایج"],
+["نتیجه","Result","نتیجه"],
+["لابراتوار","Laboratory","لابراتوار"],
+["الټراساونډ","Ultrasound","التراسوند"],
+["ایکسرې","X-Ray","اکسری"],
+["اکسري","X-Ray","اکسری"],
+["نور معاینات","Other Tests","آزمایش‌های دیگر"],
+["ډاکټر","Doctor","داکتر"],
+["نرس","Nurse","نرس"],
+["سکرب نرس","Scrub Nurse","نرس اسکراب"],
+["اډمین","Admin","مدیر"],
+["اداره","Administration","اداره"],
+["څانګه","Department","بخش"],
+["څانګې","Departments","بخش‌ها"],
+["بخش","Department","بخش"],
+["برخې","Sections","بخش‌ها"],
+["برخه","Section","بخش"],
+["رول","Role","نقش"],
+["اختیارات","Permissions","صلاحیت‌ها"],
+["اختیار","Permission","صلاحیت"],
+["لیدل","View","مشاهده"],
+["جوړول","Create","ایجاد"],
+["بستر","Bed","بستر"],
+["وارډ","Ward","بخش بستری"],
+["د بستر نوم","Bed Name","نام بستر"],
+["عملیات خونه","Operation Theatre","اتاق عملیات"],
+["عملیات","Operation","عملیات"],
+["ولادت خانه","Delivery Ward","بخش ولادت"],
+["ولادت","Delivery","ولادت"],
+["سیزارین","Cesarean","سزارین"],
+["عادي","Normal","نورمال"],
+["حیاتي نښې","Vital Signs","علائم حیاتی"],
+["نبض","Pulse","نبض"],
+["تودوخه","Temperature","حرارت"],
+["وینه","Blood","خون"],
+["الرجي","Allergy","حساسیت"],
+["خبرداری","Alert","هشدار"],
+["بحراني","Critical","بحرانی"],
+["غیرنارمل","Abnormal","غیرنورمال"],
+["نارمل","Normal","نورمال"],
+["سټاک","Stock","موجودی"],
+["موجودي","Inventory","موجودی"],
+["مقدار","Quantity","مقدار"],
+["ډول","Type","نوع"],
+["تفصیل","Details","جزئیات"],
+["عمل","Action","عمل"],
+["حاضر","Present","حاضر"],
+["غیرحاضر","Absent","غایب"],
+["رخصتي","Leave","رخصتی"],
+["حاضري","Attendance","حاضری"],
+["معاش","Salary","معاش"],
+["لوګو","Logo","لوگو"],
+["فایل وټاکئ","Choose file","فایل را انتخاب کنید"],
+["فایل","File","فایل"],
+["ایکسل","Excel","اکسل"],
+["بیک اپ","Backup","پشتیبان"],
+["آنلاین","Online","آنلاین"],
+["افلاین","Offline","آفلاین"],
+["انټرنېټ","Internet","انترنت"],
+["مثال","Example","مثال"],
+["نوی ناروغ ثبت کړئ","Register New Patient","ثبت بیمار جدید"],
+["نوی ناروغ","New Patient","بیمار جدید"],
+["ناروغ وټاکئ","Select patient","بیمار را انتخاب کنید"],
+["وټاکئ","Select","انتخاب کنید"],
+["وټاکه","Select","انتخاب کن"],
+["ولیکه","Write","بنویسید"],
+["ولیکئ","Write","بنویسید"],
+["داخل کړه","Enter","وارد کنید"],
+["داخل","Enter","وارد"],
+["جوړ کړه","Create","ایجاد کن"],
+["جوړ شو","Created","ایجاد شد"],
+["استول","Send","ارسال"],
+["واستول شول","Sent","ارسال شد"],
+["ترلاسه","Receive","دریافت"],
+["ورکړه","Give","بدهید"],
+["اخیستل","Take","گرفتن"],
+["پاکول","Clear","پاک کردن"],
+["بېرته","Back","بازگشت"],
+["مخکې","Before","قبل"],
+["وروسته","After","بعد"],
+["له خوراک وروسته","After food","بعد از غذا"],
+["له خوراک مخکې","Before food","قبل از غذا"],
+["ورځې","Days","روز"],
+["ورځ","Day","روز"],
+["اوونۍ","Week","هفته"],
+["میاشت","Month","ماه"],
+["کال","Year","سال"],
+["ساعت","Hour","ساعت"],
+["دقیقې","Minutes","دقیقه"],
+["هو","Yes","بلی"],
+["لپاره","for","برای"],
+["سره","with","با"],
+["یوازې","only","فقط"],
+["ټولې","All","همه"],
+["هر","Every","هر"],
+["نوی","New","جدید"],
+["زوړ","Old","قدیمی"],
+["لوی","Large","بزرگ"],
+["کوچنی","Small","کوچک"],
+["ښه","Good","خوب"],
+["خراب","Bad","خراب"],
+["ژوندی","Live","زنده"],
+["مړ","Dead","مرده"],
+["نیول شوی","Occupied","اشغال شده"],
+["ریزرف","Reserved","رزرو"],
+["داخلېدل","Admission","بستری شدن"],
+["رخصت","Discharge","ترخیص"],
+["انتقال","Transfer","انتقال"],
+["نوبت","Appointment","نوبت"],
+["ټوکن","Token","توکن"],
+["صف","Queue","صف"],
+["انتظار","Waiting","انتظار"],
+["بیړنۍ","Emergency","عاجل"],
+["جراحي","Surgery","جراحی"],
+["جراح","Surgeon","جراح"],
+["انستیزي","Anesthesia","بیهوشی"],
+["قابله","Midwife","قابله"],
+["غاښونه","Dental","دندان"],
+["سترګې","Eye","چشم"],
+["غوږ","ENT","گوش"],
+["زړه","Cardiology","قلب"],
+["ماشومان","Pediatrics","اطفال"],
+["ښځینه ناروغۍ","Gynecology","نسایی"],
+["پوستکی","Dermatology","جلدی"],
+["هډوکي","Orthopedics","ارتوپیدی"],
+["اعصاب","Neurology","عصبی"],
+["پښتورګي","Kidney","کلیه"],
+["سرطان","Cancer","سرطان"],
+["حسابداري","Accounting","حسابداری"],
+["ګودام","Warehouse","گدام"],
+["تدارکات","Procurement","تدارکات"],
+["بیمه","Insurance","بیمه"],
+["کیفیت","Quality","کیفیت"],
+["خوندیتوب","Safety","مصونیت"],
+["پاکول","Cleaning","پاک‌کاری"],
+["ساتنه","Maintenance","نگهداری"],
+["امبولانس","Ambulance","امبولانس"],
+["پخلنځی","Kitchen","آشپزخانه"],
+["امنیتي","Security","امنیتی"],
+["مړی خونه","Mortuary","سردخانه"],
+["لیدونکي","Visitors","ملاقات‌کنندگان"],
+["اسناد","Documents","اسناد"],
+["عکس","Photo","عکس"],
+["لاسلیک","Signature","امضا"],
+["مهر","Stamp","مهر"],
+["کوډ","Code","کد"],
+["شمېره","Number","شماره"],
+["نمبر","Number","شماره"],
+["ایډي","ID","آی‌دی"],
+["ایمیل","Email","ایمیل"],
+["پروفایل","Profile","پروفایل"],
+["ژبه","Language","زبان"],
+["تیاره","Dark","تاریک"],
+["روښانه","Light","روشن"],
+["رنګ","Color","رنگ"],
+["نوم لیکنه","Registration","ثبت‌نام"],
+["ثبت نام","Registration","ثبت‌نام"],
+["تایید","Confirm","تأیید"],
+["منل","Accept","قبول"],
+["رد","Reject","رد"],
+["بند","Locked","قفل"],
+["خلاص","Open","باز"],
+["بندول","Block","مسدود کردن"],
+["خلاصول","Unblock","باز کردن"],
+["بدلول","Change","تغییر"],
+["نوي کول","Update","به‌روزرسانی"],
+["اپډیټ","Update","به‌روزرسانی"],
+["نسخه (Version)","Version","نسخه"],
+["ازمایښت","Trial","آزمایشی"],
+["وړیا","Free","رایگان"],
+["بیه","Price","قیمت"],
+["پلان","Plan","پلان"],
+["اشتراک","Subscription","اشتراک"],
+["لایسنس","License","لایسنس"],
+["بریالی","Successful","موفق"],
+["ناکام","Failed","ناموفق"],
+["تېروتنه","Error","خطا"],
+["سم","Correct","درست"],
+["غلط","Wrong","غلط"],
+["بیا هڅه وکړئ","Try again","دوباره تلاش کنید"],
+["بیا","Again","دوباره"],
+["هڅه","Try","تلاش"],
+["مهرباني","Please","لطفاً"],
+["مننه","Thank you","تشکر"],
+["ښه راغلاست","Welcome","خوش آمدید"],
+["سلام","Hello","سلام"],
+["سهار","Morning","صبح"],
+["ماښام","Evening","شام"],
+["شپه","Night","شب"]
+];
+var sorted=D.slice().sort(function(a,b){return b[0].length-a[0].length});
+function lang(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
+function tr(s){
+ var L=lang(); if(L==="ps"||!s)return s;
+ var idx=L==="en"?1:2, out=s;
+ for(var i=0;i<sorted.length;i++){
+   var ps=sorted[i][0]; if(out.indexOf(ps)>-1) out=out.split(ps).join(sorted[i][idx]);
+ }
+ return out;
+}
+var busy=false;
+function apply(){
+ if(busy)return; busy=true;
+ try{
+  var L=lang();
+  document.documentElement.lang=L; document.documentElement.dir=L==="en"?"ltr":"rtl";
+  document.querySelectorAll("select").forEach(function(sel){
+    var vals=[].map.call(sel.options,function(o){return o.value});
+    if(vals.indexOf("ps")>-1&&vals.indexOf("en")>-1&&vals.indexOf("fa")>-1&&sel.value!==L)sel.value=L;
+  });
+  if(L!=="ps"){
+   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+     var p=n.parentElement; if(!p)return 2;
+     var tag=p.tagName; if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA")return 2;
+     if(p.closest&&p.closest("#static-landing"))return 2;
+     return /[\u0600-\u06FF]/.test(n.nodeValue)?1:2;}});
+   var nodes=[]; while(w.nextNode())nodes.push(w.currentNode);
+   nodes.forEach(function(n){var v=tr(n.nodeValue); if(v!==n.nodeValue)n.nodeValue=v;});
+   document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+     ["placeholder","title","aria-label"].forEach(function(a){
+       var v=el.getAttribute(a); if(v&&/[\u0600-\u06FF]/.test(v))el.setAttribute(a,tr(v));});
+   });
+   if(/[\u0600-\u06FF]/.test(document.title))document.title=tr(document.title);
+  }
+ }finally{busy=false;}
+}
+var t=null;
+new MutationObserver(function(){clearTimeout(t);t=setTimeout(apply,60)})
+ .observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener("change",function(e){
+ var sel=e.target;
+ if(sel&&sel.tagName==="SELECT"&&["ps","fa","en"].indexOf(sel.value)>-1){
+   try{localStorage.setItem("hs_lang",sel.value)}catch(err){}
+   setTimeout(apply,80); setTimeout(apply,400);
+ }
+},true);
+document.addEventListener("DOMContentLoaded",apply);
+apply(); setInterval(apply,1500);
+window.__i18nFull={apply:apply,tr:tr,count:D.length};
 })();
 </script>
