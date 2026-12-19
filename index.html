@@ -5818,3 +5818,61 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 160px;min-width:0}
 @media(max-width:640px){.card{padding:12px!important}button{padding:10px 12px}}
 </style>
+<!-- LANG-BAR 2026-12-19: visible language selector header+login+profile, persists -->
+<style id="lang-bar-style">
+#hsLangBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:6px;
+ padding:7px 10px;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex-wrap:wrap}
+#hsLangBar .lbl{font-weight:800;font-size:14px}
+#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;
+ padding:7px 16px;font-weight:900;font-size:15px;min-height:38px;cursor:pointer}
+#hsLangBar button.on{background:#0ea5e9;border-color:#fff}
+#hsLangProfile{border:2px solid #38bdf8}
+#hsLangProfile button{border:2px solid #38bdf8;background:#eff6ff;color:#021a3a;border-radius:99px;
+ padding:9px 18px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}
+#hsLangProfile button.on{background:#0ea5e9;color:#fff}
+@media print{#hsLangBar,#hsLangProfile{display:none!important}}
+</style>
+<script>
+(function(){
+ function cur(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
+ function btns(cls){var L=cur();
+  return [["ps","پښتو"],["fa","دري"],["en","English"]].map(function(x){
+   return '<button type="button" data-hslang="'+x[0]+'" class="'+(L===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");}
+ function pick(l){try{localStorage.setItem("hs_lang",l)}catch(e){}
+  if(typeof window.setLang==="function"){try{window.setLang(l)}catch(e){}}
+  document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl";
+  document.querySelectorAll("[data-hslang]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-hslang")===l)});
+  if(window.__i18nFull&&window.__i18nFull.apply){setTimeout(window.__i18nFull.apply,60);setTimeout(window.__i18nFull.apply,400);}
+  // if app did not re-render in new language, reload once (language persists)
+  setTimeout(function(){if(cur()===l&&document.documentElement.lang!==l)location.reload()},600);}
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-hslang]");
+  if(b){e.preventDefault();pick(b.getAttribute("data-hslang"));}});
+ function ensure(){
+  if(!document.getElementById("hsLangBar")){
+   var bar=document.createElement("div");bar.id="hsLangBar";
+   bar.innerHTML='<span class="lbl">🌐 ژبه / زبان / Language:</span>'+btns();
+   document.body.insertBefore(bar,document.body.firstChild);}
+  // profile/settings card
+  try{
+   var main=document.getElementById("main");
+   if(main&&window.D&&typeof view!=="undefined"&&(view==="settings"||view==="profile")
+      &&!document.getElementById("hsLangProfile")){
+    var c=document.createElement("div");c.className="card";c.id="hsLangProfile";
+    c.innerHTML="<h2>🌐 ژبه / زبان / Language</h2><div>"+btns()+"</div>";
+    main.insertBefore(c,main.firstChild);}
+  }catch(e){}
+  // keep active state synced, never hidden
+  var bar2=document.getElementById("hsLangBar");
+  if(bar2){bar2.style.display="flex";}
+  document.querySelectorAll("[data-hslang]").forEach(function(b){
+   b.classList.toggle("on",b.getAttribute("data-hslang")===cur())});
+ }
+ new MutationObserver(function(){clearTimeout(window.__hsLangT);window.__hsLangT=setTimeout(ensure,80)})
+  .observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("DOMContentLoaded",ensure);ensure();setInterval(ensure,2000);
+ window.__hsLang={pick:pick,cur:cur};
+})();
+</script>
+
