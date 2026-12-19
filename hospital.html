@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="ps" dir="rtl"><head><meta charset="utf-8">
+<html lang="ps" dir="rtl"><head>
+<script>/* CACHE-BUST 20261219-5: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
+(function(){var V="20261219-5";try{
+ if("caches" in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){});
+ if(location.protocol.indexOf("http")===0){
+  var u=new URL(location.href);
+  if(u.searchParams.get("v")!==V){u.searchParams.set("v",V);location.replace(u.toString());}
+ }
+}catch(e){}})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESHIS — د روغتون سیستم | Enterprise Smart Hospital Information System</title>
 <meta name="description" content="ESHIS Enterprise Smart Hospital Information System — روغتون ډاټابیس سیستم: ننوتل (Login)، ناروغ ثبت، نسخه، لابراتوار، رادیولوژي، دواخانه، راپورونه. Patient portal by ID/mobile. جوړه ونکی essamohammad Ahmad zai / Phone number 0707680236">
@@ -244,7 +256,7 @@ text-align:right;box-shadow:0 1px 4px rgba(16,42,51,.06)}
 .report th{background:#eef4f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head><body>
-<header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
+<header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName" data-no-translate="1">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
 <main id="main">
@@ -341,7 +353,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)||!("PushManager" in window)) throw new Error("دا براوزر نوټیفیکیشن نه ملاتړ کوي. اپ په موبایل کې نصب کړئ (Add to Home Screen).");
     const perm=await Notification.requestPermission();
     if(perm!=="granted") throw new Error("نوټیفیکیشن اجازه رد شوه. د براوزر په تنظیماتو کې اجازه ورکړئ.");
-    const reg=await navigator.serviceWorker.register("sw.js");
+    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-5");
     await navigator.serviceWorker.ready;
     const key=D.vapidPublicKey; if(!key) throw new Error("د نوټیفیکیشن کیلي نشته.");
     const raw=atob(key.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1874,7 +1886,7 @@ if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.
 else{
   const qp=new URLSearchParams(location.search).get("patient");
   boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-5").catch(()=>{});
 }
 </script>
 
@@ -2155,6 +2167,31 @@ function enhance(){
 new MutationObserver(()=>{clearTimeout(window.__f51t);window.__f51t=setTimeout(enhance,60)})
   .observe(document.body,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",enhance); enhance();
+})();
+</script>
+<style id="menu-toggle-fix">
+body.menu-hidden #sideBar{transform:translateX(110%)!important}
+html[dir=ltr] body.menu-hidden #sideBar{transform:translateX(-110%)!important}
+@media(min-width:1100px){body.logged-in.menu-hidden{padding-inline-start:0!important}}
+</style>
+<script>/* MENU TOGGLE: tap opens, tap again hides (mobile drawer + desktop sidebar) */
+(function(){
+ var orig=window.toggleSide;
+ window.toggleSide=function(open){
+  var side=document.getElementById("sideBar");if(!side)return;
+  var isOpen=side.classList.contains("open")&&!document.body.classList.contains("menu-hidden");
+  var desktop=window.innerWidth>=1100&&document.body.classList.contains("logged-in");
+  if(desktop&&!side.classList.contains("open"))isOpen=!document.body.classList.contains("menu-hidden");
+  var next=(typeof open==="boolean")?open:!isOpen;
+  document.body.classList.toggle("menu-hidden",!next);
+  side.classList.toggle("open",next);
+  if(next&&window.renderSide)renderSide("");
+ };
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("button");if(!b)return;
+  var oc=b.getAttribute("onclick")||"";
+  if(oc.indexOf("toggleSide(true)")>-1){e.preventDefault();e.stopPropagation();window.toggleSide();}
+ },true);
 })();
 </script>
 </body></html>
@@ -5421,6 +5458,8 @@ function tr(s){
  /* Phrase replacements are parked in private-use tokens so a Dari/English
     result that itself contains a source phrase/word is NEVER re-translated
     (that cascade caused "انجامش بده انجامش بده…" / "دادن دادن…" loops). */
+ ["ولی شیفا معالجوي روغتون","ولی شیفا","essamohammad Ahmad zai"].forEach(function(nm){
+   if(out.indexOf(nm)>-1){var tk="\uE000"+toks.length+"\uE001";toks.push(nm);out=out.split(nm).join(tk);}});
  for(var i=0;i<sorted.length;i++){var ps=sorted[i][0];
    if(ps&&out.indexOf(ps)>-1){var tok="\uE000"+toks.length+"\uE001";toks.push(sorted[i][idx]);out=out.split(ps).join(tok);}}
  if(/[\u0600-\u06FF]/.test(out)){
@@ -5472,7 +5511,7 @@ function apply(){
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
     var p=n.parentElement;if(!p)return 2;
     var tag=p.tagName;if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA")return 2;
-    if(p.closest&&(p.closest("#hsLangBar")||p.closest("#hsLangProfile")))return 2;
+    if(p.closest&&(p.closest("#hsLangBar")||p.closest("#hsLangProfile")||p.closest("[data-no-translate]")))return 2;
     return (nodeRec.has(n)||/[\u0600-\u06FF]/.test(n.nodeValue))?1:2;}});
   var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(function(n){xlateNode(n,L);});
@@ -5511,7 +5550,7 @@ window.confirm=function(m){return _confirm(tr(String(m)))};
 window.prompt=function(m,d){return _prompt(tr(String(m)),d)};
 document.addEventListener("DOMContentLoaded",apply);
 apply();setInterval(apply,1500);
-window.__i18nFull={apply:apply,tr:tr,count:P.length,words:Object.keys(W).length,version:"2026-12-19-loopfix"};
+window.__i18nFull={apply:apply,tr:tr,count:P.length,words:Object.keys(W).length,version:"2026-12-19-cachebust3"};
 })();
 </script>
 <style id="pro-polish-20261219">
@@ -5527,11 +5566,21 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
 </style>
 <!-- LANG-BAR 2026-12-19: visible language selector header+login+profile, persists -->
 <style id="lang-bar-style">
-#hsLangBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:6px;
- padding:7px 10px;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex-wrap:wrap}
-#hsLangBar .lbl{font-weight:800;font-size:14px}
-#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;
- padding:7px 16px;font-weight:900;font-size:15px;min-height:38px;cursor:pointer}
+/* LANG-STABLE 2026-12-19: fixed bar, fixed height, one row, no layout shift/shake */
+html{scroll-padding-top:52px}
+body{padding-top:52px!important}
+header{top:52px!important}
+nav{top:52px!important}
+#sideBar{top:52px!important}
+#hsLangBar{position:fixed;top:0;left:0;right:0;height:52px;min-height:52px;max-height:52px;z-index:9999;
+ display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr;flex-wrap:nowrap;overflow:hidden;
+ padding:6px 8px;margin:0;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);
+ transform:none;transition:none;contain:layout style}
+#hsLangBar .lbl{font-weight:800;font-size:14px;white-space:nowrap;flex:0 1 auto;overflow:hidden}
+#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;flex:0 0 auto;
+ padding:6px 14px;font-weight:900;font-size:15px;height:38px;min-height:38px;min-width:78px;cursor:pointer;
+ white-space:nowrap;transition:none}
+@media(max-width:560px){#hsLangBar .lbl{display:none}#hsLangBar button{min-width:84px;padding:6px 10px}}
 #hsLangBar button.on{background:#0ea5e9;border-color:#fff}
 #hsLangProfile{border:2px solid #38bdf8}
 #hsLangProfile button{border:2px solid #38bdf8;background:#eff6ff;color:#021a3a;border-radius:99px;
@@ -5559,6 +5608,7 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
  function ensure(){
   if(!document.getElementById("hsLangBar")){
    var bar=document.createElement("div");bar.id="hsLangBar";
+   bar.setAttribute("dir","ltr");bar.setAttribute("data-no-translate","1");
    bar.innerHTML='<span class="lbl">🌐 ژبه / زبان / Language:</span>'+btns();
    document.body.insertBefore(bar,document.body.firstChild);}
   // profile/settings card
@@ -5570,11 +5620,11 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
     c.innerHTML="<h2>🌐 ژبه / زبان / Language</h2><div>"+btns()+"</div>";
     main.insertBefore(c,main.firstChild);}
   }catch(e){}
-  // keep active state synced, never hidden
-  var bar2=document.getElementById("hsLangBar");
-  if(bar2){bar2.style.display="flex";}
+  // keep active state synced only when changed (no DOM churn / shake)
+  var L=cur();
   document.querySelectorAll("[data-hslang]").forEach(function(b){
-   b.classList.toggle("on",b.getAttribute("data-hslang")===cur())});
+   var on=b.getAttribute("data-hslang")===L;
+   if(b.classList.contains("on")!==on)b.classList.toggle("on",on)});
  }
  new MutationObserver(function(){clearTimeout(window.__hsLangT);window.__hsLangT=setTimeout(ensure,80)})
   .observe(document.documentElement,{childList:true,subtree:true});
