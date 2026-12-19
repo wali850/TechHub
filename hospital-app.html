@@ -5946,4 +5946,46 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
  document.addEventListener("DOMContentLoaded",ensure);setInterval(ensure,2000);
 })();
 </script>
+<!-- ASAN-DESIGN 2026-12-19: simple clear sections, own logo/credit/Google kept -->
+<style id="asan-design-style">
+body{background:#f4f7fb!important}
+.card{background:#fff!important;border:1px solid #dbe7f3!important;border-radius:16px!important;
+ box-shadow:0 2px 10px rgba(2,26,58,.06)!important}
+#asanSections{border-top:6px solid #f5b301!important}
+#asanSections h2{margin:0 0 4px;color:#063a6b}
+#asanSections .sub{color:#5b7683;margin:0 0 12px}
+.asan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.asan-grid button{background:#fff;border:2px solid #dbe7f3;border-radius:14px;padding:18px 10px;
+ font-size:17px;font-weight:900;color:#063a6b;cursor:pointer;min-height:84px;line-height:1.5}
+.asan-grid button:hover,.asan-grid button:active{border-color:#0ea5e9;background:#eff6ff}
+.asan-grid .ic{font-size:30px;display:block}
+@media(max-width:640px){.asan-grid{grid-template-columns:1fr 1fr}.asan-grid button{font-size:16px;padding:14px 6px}}
+</style>
+<script>
+(function(){
+ function ensure(){
+  try{
+   if(!window.D||typeof view==="undefined"||view!=="dashboard")return;
+   var main=document.getElementById("main");if(!main)return;
+   if(document.getElementById("asanSections"))return;
+   var mods=[];
+   try{mods=roleModules()}catch(e){}
+   if(!mods||!mods.length)return;
+   var cards=mods.map(function(v){
+     var m=(typeof MODULES!=="undefined"?MODULES:{})[v]; if(!m)return "";
+     return '<button type="button" onclick="go(\''+v+'\')"><span class="ic">'+m[0]+'</span>'+m[1]+'</button>';
+   }).join("");
+   if(!cards)return;
+   var d=document.createElement("div");d.className="card";d.id="asanSections";
+   d.innerHTML='<h2>🏥 برخې — هره برخه جلا او واضح</h2>'+
+     '<p class="sub">یوازې ستا خپلې برخې ښکاري. په برخه ټک وکړه.</p>'+
+     '<div class="asan-grid">'+cards+'</div>';
+   main.insertBefore(d,main.firstChild);
+  }catch(e){}
+ }
+ new MutationObserver(function(){clearTimeout(window.__asanT);window.__asanT=setTimeout(ensure,100)})
+  .observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("DOMContentLoaded",ensure);setInterval(ensure,2000);
+})();
+</script>
 
