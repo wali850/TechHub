@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ps" dir="rtl"><head>
-<script>/* CACHE-BUST 20261219-5: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
-(function(){var V="20261219-5";try{
+<script>/* CACHE-BUST 20261219-6: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
+(function(){var V="20261219-6";try{
  if("caches" in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){});
  if(location.protocol.indexOf("http")===0){
   var u=new URL(location.href);
@@ -257,7 +257,7 @@ text-align:right;box-shadow:0 1px 4px rgba(16,42,51,.06)}
 </style>
 </head><body>
 <header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName" data-no-translate="1">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
-<div class="sub" id="hUser"></div></header>
+<div id="hsLangInHeader" dir="ltr" data-no-translate="1"><button type="button" data-hslang="ps">پښتو</button><button type="button" data-hslang="fa">دري</button><button type="button" data-hslang="en">English</button></div><div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
 <main id="main">
 <section id="static-landing" style="max-width:980px;margin:auto">
@@ -353,7 +353,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)||!("PushManager" in window)) throw new Error("دا براوزر نوټیفیکیشن نه ملاتړ کوي. اپ په موبایل کې نصب کړئ (Add to Home Screen).");
     const perm=await Notification.requestPermission();
     if(perm!=="granted") throw new Error("نوټیفیکیشن اجازه رد شوه. د براوزر په تنظیماتو کې اجازه ورکړئ.");
-    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-5");
+    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-6");
     await navigator.serviceWorker.ready;
     const key=D.vapidPublicKey; if(!key) throw new Error("د نوټیفیکیشن کیلي نشته.");
     const raw=atob(key.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1886,7 +1886,7 @@ if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.
 else{
   const qp=new URLSearchParams(location.search).get("patient");
   boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-5").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-6").catch(()=>{});
 }
 </script>
 
@@ -5564,34 +5564,27 @@ h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 160px;min-width:0}
 @media(max-width:640px){.card{padding:12px!important}button{padding:10px 12px}}
 </style>
-<!-- LANG-BAR 2026-12-19: visible language selector header+login+profile, persists -->
+<!-- LANG-IN-HEADER 2026-12-19: language buttons inside header, no separate fixed/sticky bar -->
 <style id="lang-bar-style">
-/* LANG-STABLE 2026-12-19: fixed bar, fixed height, one row, no layout shift/shake */
-html{scroll-padding-top:52px}
-body{padding-top:52px!important}
-header{top:52px!important}
-nav{top:52px!important}
-#sideBar{top:52px!important}
-#hsLangBar{position:fixed;top:0;left:0;right:0;height:52px;min-height:52px;max-height:52px;z-index:9999;
- display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr;flex-wrap:nowrap;overflow:hidden;
- padding:6px 8px;margin:0;background:#021a3a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);
- transform:none;transition:none;contain:layout style}
-#hsLangBar .lbl{font-weight:800;font-size:14px;white-space:nowrap;flex:0 1 auto;overflow:hidden}
-#hsLangBar button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;flex:0 0 auto;
- padding:6px 14px;font-weight:900;font-size:15px;height:38px;min-height:38px;min-width:78px;cursor:pointer;
- white-space:nowrap;transition:none}
-@media(max-width:560px){#hsLangBar .lbl{display:none}#hsLangBar button{min-width:84px;padding:6px 10px}}
-#hsLangBar button.on{background:#0ea5e9;border-color:#fff}
+html{scroll-padding-top:0}
+body{padding-top:0!important}
+header{position:static!important;top:auto!important}
+#hsLangBar{display:none!important}
+#hsLangInHeader{display:flex;align-items:center;gap:6px;direction:ltr;flex-wrap:nowrap;flex:0 0 auto}
+#hsLangInHeader button{border:2px solid #38bdf8;background:#0b2a52;color:#fff;border-radius:99px;
+ padding:6px 14px;font-weight:900;font-size:15px;height:38px;min-height:38px;min-width:74px;cursor:pointer;white-space:nowrap}
+#hsLangInHeader button.on{background:#0ea5e9;border-color:#fff}
+@media(max-width:560px){#hsLangInHeader button{min-width:64px;padding:6px 8px;font-size:14px}}
 #hsLangProfile{border:2px solid #38bdf8}
 #hsLangProfile button{border:2px solid #38bdf8;background:#eff6ff;color:#021a3a;border-radius:99px;
  padding:9px 18px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}
 #hsLangProfile button.on{background:#0ea5e9;color:#fff}
-@media print{#hsLangBar,#hsLangProfile{display:none!important}}
+@media print{#hsLangInHeader,#hsLangProfile{display:none!important}}
 </style>
 <script>
 (function(){
  function cur(){try{return localStorage.getItem("hs_lang")||"ps"}catch(e){return "ps"}}
- function btns(cls){var L=cur();
+ function btns(){var L=cur();
   return [["ps","پښتو"],["fa","دري"],["en","English"]].map(function(x){
    return '<button type="button" data-hslang="'+x[0]+'" class="'+(L===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");}
  function pick(l){try{localStorage.setItem("hs_lang",l)}catch(e){}
@@ -5599,19 +5592,17 @@ nav{top:52px!important}
   document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl";
   document.querySelectorAll("[data-hslang]").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-hslang")===l)});
-  if(window.__i18nFull&&window.__i18nFull.apply){setTimeout(window.__i18nFull.apply,60);setTimeout(window.__i18nFull.apply,400);}
-  // if app did not re-render in new language, reload once (language persists)
-  setTimeout(function(){if(cur()===l&&document.documentElement.lang!==l)location.reload()},600);}
+  if(window.__i18nFull&&window.__i18nFull.apply){setTimeout(window.__i18nFull.apply,60);setTimeout(window.__i18nFull.apply,400);}}
  document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-hslang]");
   if(b){e.preventDefault();pick(b.getAttribute("data-hslang"));}});
  function ensure(){
-  if(!document.getElementById("hsLangBar")){
-   var bar=document.createElement("div");bar.id="hsLangBar";
-   bar.setAttribute("dir","ltr");bar.setAttribute("data-no-translate","1");
-   bar.innerHTML='<span class="lbl">🌐 ژبه / زبان / Language:</span>'+btns();
-   document.body.insertBefore(bar,document.body.firstChild);}
-  // profile/settings card
+  var old=document.getElementById("hsLangBar"); if(old)old.remove();
+  if(!document.getElementById("hsLangInHeader")){
+   var h=document.querySelector("header"); if(!h)return;
+   var d=document.createElement("div");d.id="hsLangInHeader";
+   d.setAttribute("dir","ltr");d.setAttribute("data-no-translate","1");
+   d.innerHTML=btns(); h.appendChild(d);}
   try{
    var main=document.getElementById("main");
    if(main&&window.D&&typeof view!=="undefined"&&(view==="settings"||view==="profile")
@@ -5620,14 +5611,11 @@ nav{top:52px!important}
     c.innerHTML="<h2>🌐 ژبه / زبان / Language</h2><div>"+btns()+"</div>";
     main.insertBefore(c,main.firstChild);}
   }catch(e){}
-  // keep active state synced only when changed (no DOM churn / shake)
   var L=cur();
   document.querySelectorAll("[data-hslang]").forEach(function(b){
    var on=b.getAttribute("data-hslang")===L;
    if(b.classList.contains("on")!==on)b.classList.toggle("on",on)});
  }
- new MutationObserver(function(){clearTimeout(window.__hsLangT);window.__hsLangT=setTimeout(ensure,80)})
-  .observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener("DOMContentLoaded",ensure);ensure();setInterval(ensure,2000);
  window.__hsLang={pick:pick,cur:cur};
 })();
