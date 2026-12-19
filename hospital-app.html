@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="ps" dir="rtl"><head><meta charset="utf-8">
+<html lang="ps" dir="rtl"><head>
+<script>/* CACHE-BUST 20261219-3: GitHub Pages caches 10min; force fresh page + clear old caches/SW */
+(function(){var V="20261219-3";try{
+ if("caches" in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){});
+ if(location.protocol.indexOf("http")===0){
+  var u=new URL(location.href);
+  if(u.searchParams.get("v")!==V){u.searchParams.set("v",V);location.replace(u.toString());}
+ }
+}catch(e){}})();
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESHIS — د روغتون سیستم | Enterprise Smart Hospital Information System</title>
 <meta name="description" content="ESHIS Enterprise Smart Hospital Information System — روغتون ډاټابیس سیستم: ننوتل (Login)، ناروغ ثبت، نسخه، لابراتوار، رادیولوژي، دواخانه، راپورونه. Patient portal by ID/mobile. جوړه ونکی essamohammad Ahmad zai / Phone number 0707680236">
@@ -244,7 +256,7 @@ text-align:right;box-shadow:0 1px 4px rgba(16,42,51,.06)}
 .report th{background:#eef4f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head><body>
-<header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
+<header><div class="brand"><img src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src='icon-192.png'" alt="لوګو"><div><h1><span id="hName" data-no-translate="1">روغتون</span></h1><div class="sub">د روغتون ډاټابیس سیستم — آنلاین</div></div></div>
 <div class="sub" id="hUser"></div></header>
 <nav id="nav" style="display:none"></nav>
 <main id="main">
@@ -341,7 +353,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)||!("PushManager" in window)) throw new Error("دا براوزر نوټیفیکیشن نه ملاتړ کوي. اپ په موبایل کې نصب کړئ (Add to Home Screen).");
     const perm=await Notification.requestPermission();
     if(perm!=="granted") throw new Error("نوټیفیکیشن اجازه رد شوه. د براوزر په تنظیماتو کې اجازه ورکړئ.");
-    const reg=await navigator.serviceWorker.register("sw.js");
+    const reg=await navigator.serviceWorker.register("sw.js?v=20261219-3");
     await navigator.serviceWorker.ready;
     const key=D.vapidPublicKey; if(!key) throw new Error("د نوټیفیکیشن کیلي نشته.");
     const raw=atob(key.replace(/-/g,"+").replace(/_/g,"/"));
@@ -1874,7 +1886,7 @@ if((location.pathname.endsWith("/display")||location.pathname.endsWith("display.
 else{
   const qp=new URLSearchParams(location.search).get("patient");
   boot().then(()=>{ if(qp&&$("p_ident")) $("p_ident").value=qp; });
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=20261219-3").catch(()=>{});
 }
 </script>
 
@@ -5421,6 +5433,8 @@ function tr(s){
  /* Phrase replacements are parked in private-use tokens so a Dari/English
     result that itself contains a source phrase/word is NEVER re-translated
     (that cascade caused "انجامش بده انجامش بده…" / "دادن دادن…" loops). */
+ ["ولی شیفا معالجوي روغتون","ولی شیفا","essamohammad Ahmad zai"].forEach(function(nm){
+   if(out.indexOf(nm)>-1){var tk="\uE000"+toks.length+"\uE001";toks.push(nm);out=out.split(nm).join(tk);}});
  for(var i=0;i<sorted.length;i++){var ps=sorted[i][0];
    if(ps&&out.indexOf(ps)>-1){var tok="\uE000"+toks.length+"\uE001";toks.push(sorted[i][idx]);out=out.split(ps).join(tok);}}
  if(/[\u0600-\u06FF]/.test(out)){
@@ -5472,7 +5486,7 @@ function apply(){
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
     var p=n.parentElement;if(!p)return 2;
     var tag=p.tagName;if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA")return 2;
-    if(p.closest&&(p.closest("#hsLangBar")||p.closest("#hsLangProfile")))return 2;
+    if(p.closest&&(p.closest("#hsLangBar")||p.closest("#hsLangProfile")||p.closest("[data-no-translate]")))return 2;
     return (nodeRec.has(n)||/[\u0600-\u06FF]/.test(n.nodeValue))?1:2;}});
   var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(function(n){xlateNode(n,L);});
@@ -5511,7 +5525,7 @@ window.confirm=function(m){return _confirm(tr(String(m)))};
 window.prompt=function(m,d){return _prompt(tr(String(m)),d)};
 document.addEventListener("DOMContentLoaded",apply);
 apply();setInterval(apply,1500);
-window.__i18nFull={apply:apply,tr:tr,count:P.length,words:Object.keys(W).length,version:"2026-12-19-loopfix"};
+window.__i18nFull={apply:apply,tr:tr,count:P.length,words:Object.keys(W).length,version:"2026-12-19-cachebust3"};
 })();
 </script>
 <style id="pro-polish-20261219">
