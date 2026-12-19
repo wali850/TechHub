@@ -165,7 +165,7 @@ input,select,textarea,button{max-width:100%}
 @media(max-width:360px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="menuRowFix">
-/* Menu like Shopzy: ONE line at top, hand-swipe horizontal scroll */
+/* Menu: ONE line at top, hand-swipe horizontal scroll */
 nav#nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;max-width:100vw;padding:8px 10px;gap:8px;position:sticky;top:0;z-index:50}
 nav#nav::-webkit-scrollbar{display:none}
 nav#nav .navgroup{display:none!important}
@@ -489,23 +489,32 @@ function initGoogleBtn(){
   if(m){ history.replaceState(null,"",location.pathname+location.search);
     onGoogleCred({credential:decodeURIComponent(m[1])}); }
 }
-// Afghan Kitabtoon token/client (not Afghan Media): GIS with Kitabtoon
-// Client ID. GIS only accepts authorized origins, so the Google button runs
-// on the Kitabtoon/Shopzy authorized domain
-// (authorized origin) in a popup and sends the credential back here.
-const GOOGLE_HELPER="https://www.shopzy.dpdns.org/hospital-google.html";
-function googleSignIn(){
+// Direct Google Identity Services with the hospital system's OWN new
+// Client ID. Authorized origin: https://wali850.github.io — no helper page.
+const GOOGLE_CLIENT_ID="781265461654-ng2tqaqgmqt4b7p1ovbst9hdrlitjjso.apps.googleusercontent.com";
+function loadGis(){return new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.id)return res();
+  const s=document.createElement("script");
+  s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;
+  s.onload=()=>res();s.onerror=()=>rej(new Error("Google load failed"));
+  document.head.appendChild(s);});}
+async function googleSignIn(){
   const hn=(($("g_hosp")||{}).value||"").trim();
-  if(hn) localStorage.setItem("hs_new_hospital",hn);
-  const url=GOOGLE_HELPER+"?return="+encodeURIComponent(location.href.split("#")[0]);
-  const w=window.open(url,"hospitalGoogle","width=460,height=640");
-  if(!w) location.href=url;
+  if(hn)localStorage.setItem("hs_new_hospital",hn);
+  try{
+    await loadGis();
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCred,
+      ux_mode:"popup",auto_select:false,cancel_on_tap_outside:true});
+    const g=$("gBtn");
+    if(g){g.innerHTML="";google.accounts.id.renderButton(g,
+      {theme:"outline",size:"large",width:320,text:"continue_with",shape:"pill"});}
+    google.accounts.id.prompt(n=>{
+      if(n&&(n.isNotDisplayed()||n.isSkippedMoment())){
+        const b=g&&g.querySelector("div[role=button]");
+        if(b)b.click();
+      }});
+  }catch(e){flash("ګوګل بار نه شو — انټرنټ وګوره او بیا هڅه وکړه.",false);}
 }
-window.addEventListener("message",e=>{
-  if(e.origin!=="https://www.shopzy.dpdns.org") return;
-  if(e.data&&e.data.type==="hospital-google-credential"&&e.data.credential)
-    onGoogleCred({credential:e.data.credential});
-});
 async function onGoogleCred(resp){
   try{
     const hn=(($("g_hosp")||{}).value||localStorage.getItem("hs_new_hospital")||"").trim();
