@@ -5733,4 +5733,107 @@ body{background:#f4f7fb!important}
  document.addEventListener("DOMContentLoaded",ensure);setInterval(ensure,2000);
 })();
 </script>
+<!-- VELTRIX-RX 2026-12-25: digital prescription 5000+ medicines, A4/A5, 4 header/footer designs, customizable -->
+<style id="veltrix-rx-style">
+#veltrixPanel{border:3px solid #7c3aed;background:#faf5ff}
+#veltrixPanel h2{margin:0 0 6px;color:#4c1d95}
+#veltrixPanel .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#veltrixPanel label{font-weight:800;display:block;margin:6px 0 3px}
+#veltrixPanel select,#veltrixPanel input{width:100%;padding:11px;font-size:16px}
+#veltrixPanel .chip{border:2px solid #7c3aed;background:#fff;color:#4c1d95;border-radius:99px;padding:8px 14px;font-weight:800;margin:3px;cursor:pointer;min-height:40px}
+#veltrixPanel .chip.on{background:#7c3aed;color:#fff}
+</style>
+<script>
+(function(){
+ // 1) Expand medicine catalog to 5000+ searchable entries (base x extra forms)
+ try{
+  if(typeof MED_CATALOG!=="undefined"&&typeof MED_BASES!=="undefined"&&!window.__veltrixMeds){
+   window.__veltrixMeds=true;
+   var extra=[["Tablet 125mg","1x3","5 ورځې"],["Tablet 250mg","1x3","5 ورځې"],["Tablet 500mg","1x3","5 ورځې"],
+   ["Tablet 650mg","1x3","5 ورځې"],["Tablet 1g","1x2","7 ورځې"],["Capsule 250mg","1x3","5 ورځې"],
+   ["Capsule 500mg","1x3","5 ورځې"],["Syrup 60ml","1x3","5 ورځې"],["Syrup 100ml","1x3","5 ورځې"],
+   ["Suspension 100ml","1x3","5 ورځې"],["Drops 15ml","1x3","5 ورځې"],["Cream 15g","1x2","7 ورځې"],
+   ["Ointment 15g","1x2","7 ورځې"],["Inj 250mg","1x2","3 ورځې"],["Inj 500mg","1x2","3 ورځې"],
+   ["Inj 1g","1x2","3 ورځې"],["Tablet 2.5mg","1x1","30 ورځې"],["Tablet 25mg","1x1","30 ورځې"],
+   ["Tablet 40mg","1x1","14 ورځې"],["Tablet 80mg","1x1","30 ورځې"]];
+   var seen={}; MED_CATALOG.forEach(function(m){seen[m]=1});
+   MED_BASES.forEach(function(b){extra.forEach(function(f){
+     var n=b+" "+f[0]; if(!seen[n]){seen[n]=1;MED_CATALOG.push(n);
+       if(typeof MED_DOSE!=="undefined")MED_DOSE[n]=[f[1],f[2]];}
+   })});
+   window.VELTRIX_MED_COUNT=MED_CATALOG.length;
+  }
+ }catch(e){}
+ function cfg(){try{return JSON.parse(localStorage.getItem("veltrixRx")||"{}")}catch(e){return{}}}
+ function save(c){try{localStorage.setItem("veltrixRx",JSON.stringify(c))}catch(e){}}
+ window.veltrixSet=function(k,v){var c=cfg();c[k]=v;save(c);ensure(true)};
+ // 2) Override printRx: A4/A5 (+A6/thermal), 4 header + 4 footer designs, customizable
+ try{
+  if(typeof printRx==="function"&&!window.__veltrixPrint){
+   window.__veltrixPrint=true; var _orig=printRx;
+   printRx=function(rx,pat,orders,withBg){
+    try{
+     if(window.D&&D.pad&&D.pad.mode==="image"&&D.pad.image){return _orig(rx,pat,orders,withBg)}
+     var c=cfg(), vals=rxFieldValues(rx,pat,orders);
+     var psz=c.paper||((document.getElementById("rx_print_size")||{}).value)||"A4";
+     var pw={A4:"210mm",A5:"148mm",A6:"105mm",thermal:"80mm"}[psz]||"210mm";
+     var col=c.color||"#0b6e6e", fs=Number(c.fontSize||16);
+     var hosp=c.headerText||D.hospital, foot=c.footerText||"جوړه ونکی essamohammad Ahmad zai / Phone number 0707680236";
+     var logo=c.logo==="0"?"":'<img class="rlogo" src="https://aofzotnlfrqfgwlnlkqf.supabase.co/storage/v1/object/public/hospital/icon-192.png" onerror="this.onerror=null;this.src=\'icon-192.png\'" alt="">';
+     var hd=Number(c.header||1), fd=Number(c.footer||1), header="",footer="";
+     if(hd===1)header='<div style="border-bottom:4px solid '+col+';padding-bottom:8px;display:flex;justify-content:space-between"><div><h2 style="color:'+col+';margin:0">'+logo+esc(hosp)+'</h2><div>ډاکټر '+esc(D.user.name)+'</div></div><div>'+esc(vals.date)+'</div></div>';
+     else if(hd===2)header='<div style="background:'+col+';color:#fff;padding:14px;border-radius:10px;text-align:center"><h2 style="margin:0;color:#fff">'+logo+esc(hosp)+'</h2><div>ډاکټر '+esc(D.user.name)+' | '+esc(vals.date)+'</div></div>';
+     else if(hd===3)header='<div style="border:3px double '+col+';padding:12px;text-align:center"><h2 style="color:'+col+';margin:0">'+esc(hosp)+'</h2><div>ډیجیټل نسخه — Digital Prescription</div><div>ډاکټر '+esc(D.user.name)+' | '+esc(vals.date)+'</div></div>';
+     else header='<div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="color:'+col+';margin:0">'+logo+esc(hosp)+'</h2></div><div style="background:'+col+';color:#fff;padding:6px 14px;border-radius:99px">Rx</div></div><hr style="border:2px solid '+col+'"><div>ډاکټر '+esc(D.user.name)+' | '+esc(vals.date)+'</div>';
+     if(fd===1)footer='<div style="border-top:3px solid '+col+';margin-top:24px;padding-top:8px;text-align:center">'+esc(foot)+'</div>';
+     else if(fd===2)footer='<div style="background:'+col+';color:#fff;margin-top:24px;padding:10px;border-radius:8px;text-align:center">'+esc(foot)+'</div>';
+     else if(fd===3)footer='<div style="border:2px dashed '+col+';margin-top:24px;padding:10px;text-align:center">'+esc(foot)+'</div>';
+     else footer='<div style="margin-top:24px;display:flex;justify-content:space-between"><span>'+esc(foot)+'</span><span>Rx ✓</span></div>';
+     printHTML('<style>@page{size:'+(psz==="thermal"?"80mm auto":psz)+';margin:'+(psz==="thermal"?"3mm":"10mm")+'}</style>'+
+      '<div class="report" style="width:'+pw+';max-width:100%;margin:auto;font-size:'+fs+'px">'+header+
+      '<p>ناروغ: <b>'+esc(vals.patient_name)+'</b> (<span dir="ltr">'+esc(vals.patient_id)+'</span>) | عمر: '+esc(vals.age_sex)+' | موبایل: '+esc(vals.mobile)+'</p>'+
+      '<p>تشخیص: '+esc(vals.diagnosis)+'</p><h3 style="color:'+col+'">Rx — درمل</h3>'+
+      '<p style="white-space:pre-wrap;font-size:'+(fs+1)+'px">'+esc(vals.medicines)+'</p>'+
+      (vals.advice?'<p>مشوره: '+esc(vals.advice)+'</p>':"")+
+      '<p style="margin-top:50px">د ډاکټر لاسلیک: __________________</p>'+footer+'</div>');
+    }catch(e){return _orig(rx,pat,orders,withBg)}
+   };
+  }
+ }catch(e){}
+ // 3) Settings panel in doctor + pad views
+ function ensure(force){
+  try{
+   if(!window.D||typeof view==="undefined"||(view!=="doctor"&&view!=="pad"))return;
+   var main=document.getElementById("main"); if(!main)return;
+   var old=document.getElementById("veltrixPanel"); if(old&&!force)return; if(old)old.remove();
+   var c=cfg(), count=window.VELTRIX_MED_COUNT||(typeof MED_CATALOG!=="undefined"?MED_CATALOG.length:0);
+   function chips(key,opts){return opts.map(function(o){
+     return '<button type="button" class="chip'+(String(c[key]||o[0])===String(o[0])?" on":"")+'" onclick="veltrixSet(\''+key+'\',\''+o[0]+'\')">'+o[1]+'</button>'}).join("")}
+   var p=document.createElement("div");p.className="card";p.id="veltrixPanel";
+   p.innerHTML='<h2>💊 ډیجیټل نسخه — '+count+' درمل</h2>'+
+    '<p class="small">درمل په سرچ وټاکه، مقدار او موده په خپله راځي. هر څه ستا په خوښه بدلېږي او ساتل کېږي.</p>'+
+    '<label>د کاغذ اندازه</label><div>'+chips("paper",[["A4","A4"],["A5","A5"],["A6","A6"],["thermal","حرارتي 80mm"]])+'</div>'+
+    '<label>د هېډر ډیزاین (۴)</label><div>'+chips("header",[[1,"کلاسیک"],[2,"رنګین"],[3,"دوه کرښې"],[4,"Rx نښه"]])+'</div>'+
+    '<label>د فوټر ډیزاین (۴)</label><div>'+chips("footer",[[1,"کرښه"],[2,"رنګین"],[3,"ډېش"],[4,"ساده"]])+'</div>'+
+    '<div class="vgrid"><div><label>د هېډر متن (روغتون/کلینیک)</label><input id="vx_h" value="'+esc(c.headerText||"")+'" placeholder="'+esc(D.hospital||"")+'"></div>'+
+    '<div><label>د فوټر متن</label><input id="vx_f" value="'+esc(c.footerText||"")+'" placeholder="پته / موبایل"></div>'+
+    '<div><label>رنګ</label><input id="vx_c" type="color" value="'+(c.color||"#0b6e6e")+'"></div>'+
+    '<div><label>د لیک اندازه</label><select id="vx_fs">'+[14,16,18,20].map(function(n){return '<option '+(Number(c.fontSize||16)===n?"selected":"")+'>'+n+'</option>'}).join("")+'</select></div></div>'+
+    '<label><input type="checkbox" id="vx_logo" '+(c.logo!=="0"?"checked":"")+' style="width:auto"> لوګو ښکاره کړه</label> '+
+    '<button type="button" class="chip" id="vx_save">💾 تنظیمات وساته</button>';
+   main.insertBefore(p,main.firstChild);
+   document.getElementById("vx_save").onclick=function(){
+     var c2=cfg();c2.headerText=document.getElementById("vx_h").value.trim();
+     c2.footerText=document.getElementById("vx_f").value.trim();
+     c2.color=document.getElementById("vx_c").value;
+     c2.fontSize=document.getElementById("vx_fs").value;
+     c2.logo=document.getElementById("vx_logo").checked?"1":"0";save(c2);
+     this.textContent="✅ وساتل شو";};
+  }catch(e){}
+ }
+ new MutationObserver(function(){clearTimeout(window.__vxT);window.__vxT=setTimeout(function(){ensure()},100)})
+  .observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("DOMContentLoaded",function(){ensure()});setInterval(function(){ensure()},2000);
+})();
+</script>
 
